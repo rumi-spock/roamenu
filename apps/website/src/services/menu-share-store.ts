@@ -54,7 +54,7 @@ function nullableStringValue(value: unknown, field: string): string | null {
   return stringValue(value, field);
 }
 
-function normaliseMenu(value: unknown): SharedMenu {
+export function normaliseMenu(value: unknown): SharedMenu {
   if (typeof value === "string") {
     try {
       return normaliseMenu(JSON.parse(value) as unknown);
