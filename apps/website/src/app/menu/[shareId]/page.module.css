@@ -62,3 +62,17 @@
   font-size: 0.85rem;
   margin-top: 24px;
 }
+
+.installLinks {
+  display: flex;
+  flex-wrap: wrap;
+  font-family: ui-sans-serif, system-ui, sans-serif;
+  gap: 16px;
+  margin-top: 16px;
+}
+
+.installLinks a {
+  color: var(--accent);
+  font-size: 0.9rem;
+  font-weight: 800;
+}

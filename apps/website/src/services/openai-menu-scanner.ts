@@ -1,0 +1,76 @@
+import { menuPrompt, menuResponseJsonSchema, normaliseMenuPayload, type MenuScanInput, type MenuScanResult, type MenuScanner, type MenuScanUsage, MenuScannerConfigurationError, MenuScannerProviderError } from "./menu-scanner";
+import { logDebug } from "@/lib/observability";
+import { getMenuScanConfig } from "./menu-scan-config";
+
+const defaultOpenAiModel = "gpt-5.6-luna";
+const defaultRequestTimeoutMilliseconds = 120_000;
+const defaultImageDetail = "low";
+
+type OpenAiResponse = { choices?: Array<{ message?: { content?: string | null } }>; usage?: { prompt_tokens?: number; completion_tokens?: number; total_tokens?: number } };
+
+export function createOpenAiMenuScanner(apiKey: string | undefined, model = defaultOpenAiModel): MenuScanner {
+  if (!apiKey) throw new MenuScannerConfigurationError("OPENAI_API_KEY is not configured");
+  const scanner: MenuScanner = {
+    async scan(input: MenuScanInput): Promise<MenuScanResult> {
+      const response = await fetch("https://api.openai.com/v1/chat/completions", {
+        method: "POST",
+        headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
+        signal: AbortSignal.timeout(requestTimeoutMilliseconds()),
+        body: JSON.stringify({
+          model,
+          messages: [{
+            role: "user",
+            content: [
+              { type: "text", text: menuPrompt(input.language) },
+              { type: "image_url", image_url: { url: `data:${input.mimeType};base64,${input.dataBase64}`, detail: imageDetail() } },
+            ],
+          }],
+          response_format: {
+            type: "json_schema",
+            json_schema: { name: "menu_scan", strict: true, schema: menuResponseJsonSchema },
+          },
+          ...(isGpt5Model(model) ? { max_completion_tokens: getMenuScanConfig().maxOutputTokens } : { max_tokens: getMenuScanConfig().maxOutputTokens, temperature: 0.1 }),
+        }),
+      });
+      if (!response.ok) throw new MenuScannerProviderError(response.status, await providerErrorDetail(response));
+      const body = await response.json() as OpenAiResponse;
+      scanner.usage = { inputTokens: body.usage?.prompt_tokens, outputTokens: body.usage?.completion_tokens, totalTokens: body.usage?.total_tokens } satisfies MenuScanUsage;
+      const text = body.choices?.[0]?.message?.content?.trim();
+      if (!text) throw new Error("OpenAI returned no menu data");
+      logDebug("openai_menu_provider_response", { model, responseText: text, usage: scanner.usage });
+      return normaliseMenuPayload(JSON.parse(text) as unknown);
+    },
+  };
+  return scanner;
+}
+
+function isGpt5Model(model: string): boolean {
+  return model.toLowerCase().startsWith("gpt-5");
+}
+
+function requestTimeoutMilliseconds(): number {
+  const configuredTimeout = Number(process.env.OPENAI_SCAN_TIMEOUT_MS);
+  return Number.isInteger(configuredTimeout) && configuredTimeout >= 5_000 && configuredTimeout <= 120_000
+    ? configuredTimeout
+    : defaultRequestTimeoutMilliseconds;
+}
+
+function imageDetail(): "low" | "high" {
+  return process.env.OPENAI_IMAGE_DETAIL === "high" ? "high" : defaultImageDetail;
+}
+
+async function providerErrorDetail(response: Response): Promise<string | undefined> {
+  try {
+    const body = await response.json() as unknown;
+    if (!isRecord(body) || !isRecord(body.error)) return undefined;
+    const error = body.error;
+    const parts = [error.type, error.code, error.param].filter((value): value is string => typeof value === "string");
+    return parts.length > 0 ? parts.join("/") : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}

@@ -1,0 +1,123 @@
+import { randomBytes, randomUUID, scrypt as scryptCallback, timingSafeEqual } from "node:crypto";
+import { getDatabaseClient } from "@/services/database-client";
+
+const keyLength = 64;
+const cost = 16_384;
+const blockSize = 8;
+const parallelization = 1;
+const minimumPasswordLength = 12;
+const maximumPasswordLength = 128;
+
+type PasswordAccount = {
+  userId: string;
+  email: string;
+  passwordHash: string;
+};
+
+const memoryAccounts = new Map<string, PasswordAccount>();
+let schemaReady: Promise<void> | null = null;
+
+function getDatabaseUrl(): string | undefined {
+  return process.env.DATABASE_URL ?? process.env.POSTGRES_URL;
+}
+
+function normaliseEmail(email: string): string {
+  return email.trim().toLowerCase();
+}
+
+function deriveKey(password: string, salt: Buffer, length: number, options: { N: number; r: number; p: number }): Promise<Buffer> {
+  return new Promise((resolve, reject) => {
+    scryptCallback(password, salt, length, options, (error, derivedKey) => {
+      if (error) reject(error);
+      else resolve(derivedKey as Buffer);
+    });
+  });
+}
+
+async function ensureSchema(databaseUrl: string): Promise<void> {
+  if (!schemaReady) {
+    const sql = getDatabaseClient(databaseUrl);
+    schemaReady = sql`
+      CREATE TABLE IF NOT EXISTS password_accounts (
+        user_id TEXT PRIMARY KEY,
+        email TEXT NOT NULL UNIQUE,
+        password_hash TEXT NOT NULL,
+        created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+      )
+    `.then(() => undefined).catch((error: unknown) => {
+      schemaReady = null;
+      throw error;
+    });
+  }
+  await schemaReady;
+}
+
+export function validatePassword(password: string): string | null {
+  if (password.length < minimumPasswordLength) return `Password must be at least ${minimumPasswordLength} characters.`;
+  if (password.length > maximumPasswordLength) return `Password must be ${maximumPasswordLength} characters or fewer.`;
+  return null;
+}
+
+export async function hashPassword(password: string): Promise<string> {
+  const salt = randomBytes(16);
+  const derivedKey = await deriveKey(password, salt, keyLength, { N: cost, r: blockSize, p: parallelization });
+  return `scrypt$${cost}$${blockSize}$${parallelization}$${salt.toString("base64url")}$${derivedKey.toString("base64url")}`;
+}
+
+export async function verifyPassword(password: string, encodedHash: string): Promise<boolean> {
+  const [algorithm, encodedCost, encodedBlockSize, encodedParallelization, encodedSalt, encodedKey] = encodedHash.split("$");
+  if (algorithm !== "scrypt" || !encodedCost || !encodedBlockSize || !encodedParallelization || !encodedSalt || !encodedKey) return false;
+
+  const salt = Buffer.from(encodedSalt, "base64url");
+  const expectedKey = Buffer.from(encodedKey, "base64url");
+  const derivedKey = await deriveKey(password, salt, expectedKey.length, {
+    N: Number(encodedCost),
+    r: Number(encodedBlockSize),
+    p: Number(encodedParallelization),
+  });
+  return derivedKey.length === expectedKey.length && timingSafeEqual(derivedKey, expectedKey);
+}
+
+export async function createPasswordAccount(email: string, password: string): Promise<{ userId: string; email: string }> {
+  const normalisedEmail = normaliseEmail(email);
+  const passwordHash = await hashPassword(password);
+  const account = { userId: randomUUID(), email: normalisedEmail, passwordHash };
+  const databaseUrl = getDatabaseUrl();
+
+  if (databaseUrl) {
+    await ensureSchema(databaseUrl);
+    const sql = getDatabaseClient(databaseUrl);
+    const rows = await sql<Array<{ user_id: string; email: string }>>`
+      INSERT INTO password_accounts (user_id, email, password_hash)
+      VALUES (${account.userId}, ${account.email}, ${account.passwordHash})
+      RETURNING user_id, email
+    `;
+    if (!rows[0]) throw new Error("Unable to create the account.");
+    return { userId: rows[0].user_id, email: rows[0].email };
+  }
+
+  if (memoryAccounts.has(normalisedEmail)) throw new Error("ACCOUNT_EXISTS");
+  memoryAccounts.set(normalisedEmail, account);
+  return { userId: account.userId, email: account.email };
+}
+
+export async function authenticatePasswordAccount(email: string, password: string): Promise<{ userId: string; email: string } | null> {
+  const normalisedEmail = normaliseEmail(email);
+  const databaseUrl = getDatabaseUrl();
+  let account: PasswordAccount | undefined;
+
+  if (databaseUrl) {
+    await ensureSchema(databaseUrl);
+    const sql = getDatabaseClient(databaseUrl);
+    const rows = await sql<Array<{ user_id: string; email: string; password_hash: string }>>`
+      SELECT user_id, email, password_hash FROM password_accounts WHERE email = ${normalisedEmail} LIMIT 1
+    `;
+    const row = rows[0];
+    account = row ? { userId: row.user_id, email: row.email, passwordHash: row.password_hash } : undefined;
+  } else {
+    account = memoryAccounts.get(normalisedEmail);
+  }
+
+  if (!account || !(await verifyPassword(password, account.passwordHash))) return null;
+  return { userId: account.userId, email: account.email };
+}

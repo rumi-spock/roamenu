@@ -1,0 +1,84 @@
+import { NextResponse } from "next/server";
+import { isMenuScanLanguage, type MenuScanLanguage } from "@/lib/language";
+import { corsJson, corsOptions } from "@/lib/cors";
+import { getClientIp, hasAllowedImageSignature } from "@/lib/request-security";
+import { getRequestId, logError, logEvent } from "@/lib/observability";
+import { allowAiScan } from "@/services/scan-rate-limit";
+import { getMobileTokenFromRequest } from "@/services/mobile-auth-token";
+import { createGeminiMenuScanner, geminiMenuTimeoutMilliseconds, MenuScannerConfigurationError, MenuScannerProviderError } from "@/services/menu-scanner";
+import { createOpenAiMenuScanner } from "@/services/openai-menu-scanner";
+import { AiScanConfigurationError, selectAiScanProvider, type AiScanProviderConfig } from "@/services/ai-scan-provider";
+import { getMenuScanConfig } from "@/services/menu-scan-config";
+
+const allowedMimeTypes = new Set(["image/jpeg", "image/png", "image/webp"]);
+
+function openAiTimeoutMilliseconds(): number {
+  const configuredTimeout = Number(process.env.OPENAI_SCAN_TIMEOUT_MS);
+  return Number.isInteger(configuredTimeout) && configuredTimeout >= 5_000 && configuredTimeout <= 120_000 ? configuredTimeout : 30_000;
+}
+
+export async function POST(request: Request): Promise<NextResponse> {
+  const startedAt = Date.now();
+  const requestId = getRequestId(request);
+  const { maxUploadBytes } = getMenuScanConfig();
+  if (request.headers.get("x-client") !== "mobile") return corsJson(request, { error: "Menu scanning is available in the mobile app." }, { status: 403 });
+  if (!request.headers.get("content-type")?.startsWith("multipart/form-data")) return corsJson(request, { error: "Upload a menu image to scan." }, { status: 400 });
+  const contentLength = Number(request.headers.get("content-length") ?? 0);
+  if (contentLength > maxUploadBytes + 64 * 1024) return corsJson(request, { error: `Menu image is too large. Use an image under ${Math.round(maxUploadBytes / (1024 * 1024))} MB.` }, { status: 413 });
+  const formData = await request.formData();
+  const file = formData.get("menu");
+  if (!(file instanceof File)) return corsJson(request, { error: "Upload a menu image to scan." }, { status: 400 });
+  if (!allowedMimeTypes.has(file.type) || file.size > maxUploadBytes) return corsJson(request, { error: `Menu image must be a JPEG, PNG, or WebP under ${Math.round(maxUploadBytes / (1024 * 1024))} MB.` }, { status: 400 });
+  const requestedLanguage = formData.get("language");
+  const language: MenuScanLanguage = typeof requestedLanguage === "string" && isMenuScanLanguage(requestedLanguage) ? requestedLanguage : "en";
+  const ipAddress = getClientIp(request);
+  const deviceId = request.headers.get("x-device-id")?.slice(0, 128) || "unknown";
+  const scanAccess = await allowAiScan(ipAddress, deviceId, false, { client: "mobile", userId: getMobileTokenFromRequest(request)?.sub });
+  if (scanAccess === "authentication-required") return corsJson(request, { code: "authentication_required", error: "Sign in or create an account to continue scanning." }, { status: 401 });
+  if (scanAccess !== "allowed") return corsJson(request, { code: "rate_limited", error: "AI scan limit reached. Try again later." }, { status: 429 });
+  let selectedProvider: AiScanProviderConfig | undefined;
+  try {
+    const bytes = new Uint8Array(await file.arrayBuffer());
+    if (!hasAllowedImageSignature(bytes, file.type)) return corsJson(request, { error: "The uploaded image could not be verified." }, { status: 400 });
+    selectedProvider = selectAiScanProvider();
+    const scanner = selectedProvider.provider === "gemini"
+      ? createGeminiMenuScanner(selectedProvider.apiKey, selectedProvider.model)
+      : createOpenAiMenuScanner(selectedProvider.apiKey, selectedProvider.model);
+    logEvent("menu_scan_provider_started", {
+      requestId,
+      provider: selectedProvider.provider,
+      model: selectedProvider.model,
+      bytes: bytes.byteLength,
+    });
+    const result = await scanner.scan({ mimeType: file.type, dataBase64: Buffer.from(bytes).toString("base64"), language });
+    logEvent("menu_scan_completed", {
+      requestId,
+      elapsedMs: Date.now() - startedAt,
+      itemCount: result.items.length,
+      provider: selectedProvider.provider,
+      model: selectedProvider.model,
+      usage: scanner.usage,
+    });
+    return corsJson(request, result);
+  } catch (error) {
+    logError("menu_scan_failed", error, {
+      requestId,
+      elapsedMs: Date.now() - startedAt,
+      provider: selectedProvider?.provider,
+      model: selectedProvider?.model,
+      timeoutMs: selectedProvider?.provider === "openai"
+        ? openAiTimeoutMilliseconds()
+        : selectedProvider?.provider === "gemini"
+          ? geminiMenuTimeoutMilliseconds()
+          : undefined,
+    });
+    if (error instanceof AiScanConfigurationError || error instanceof MenuScannerConfigurationError) return corsJson(request, { error: "AI menu scanning is not configured." }, { status: 503 });
+    if (error instanceof MenuScannerProviderError) {
+      const providerName = selectedProvider?.provider === "openai" ? "OpenAI" : "Gemini";
+      return corsJson(request, { error: `AI menu scan failed while contacting ${providerName}.` }, { status: 502 });
+    }
+    return corsJson(request, { error: "AI menu scan failed. Please try again." }, { status: 502 });
+  }
+}
+
+export function OPTIONS(request: Request): NextResponse { return corsOptions(request); }

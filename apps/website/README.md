@@ -1,6 +1,6 @@
 # Roamenu Website
 
-Minimal public handoff site for shared Roamenu menu links. It does not scan menus, authenticate users, or render menu data in the browser.
+Public handoff site and standalone API for Roamenu. The API provides mobile authentication without depending on Split Mesa.
 
 ## Local development
 
@@ -9,7 +9,20 @@ npm install
 npm run dev
 ```
 
-Copy `.env.example` to `.env.local` when changing the native app scheme.
+The local website and API run at `http://localhost:3001`.
+
+Copy `.env.example` to `.env.local` when configuring the native app scheme, mobile token secret, database, or local CORS origins.
+
+The mobile app should use `EXPO_PUBLIC_API_URL=http://192.168.1.173:3001` for phone testing.
+
+Add `GEMINI_API_KEY` or `OPENAI_API_KEY` to `.env.local` to enable real menu scans. Without a configured provider, `/api/menu-scan` intentionally returns a JSON `503` configuration error.
+
+Available API routes:
+
+- `GET /api/health`
+- `POST /api/mobile-auth/mock`
+- `POST /api/mobile-auth/password/register`
+- `POST /api/mobile-auth/password/login`
 
 ## Vercel
 
@@ -17,6 +30,9 @@ Use the project root as the Vercel root directory and set:
 
 ```text
 NEXT_PUBLIC_ROAMENU_APP_SCHEME=roamenu
+# Add the published native app URLs for the no-app-installed fallback.
+NEXT_PUBLIC_IOS_APP_STORE_URL=https://apps.apple.com/app/your-app-id
+NEXT_PUBLIC_ANDROID_PLAY_STORE_URL=https://play.google.com/store/apps/details?id=your.package.name
 ```
 
 The mobile app should use the deployed site origin as `EXPO_PUBLIC_PUBLIC_SITE_URL`.
@@ -35,7 +51,7 @@ pnpm dev
 bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3001](http://localhost:3001) with your browser to see the result.
 
 You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
 
