@@ -1,4 +1,5 @@
 import { corsJson, corsOptions } from "@/lib/cors";
+import { getRequestId, logError, logEvent } from "@/lib/observability";
 import { createMobileAuthToken } from "@/services/mobile-auth-token";
 import { createPasswordAccount, validatePassword } from "@/services/password-auth";
 import { saveUserProfile } from "@/services/user-profile-store";
@@ -6,6 +7,8 @@ import { saveUserProfile } from "@/services/user-profile-store";
 export const runtime = "nodejs";
 
 export async function POST(request: Request): Promise<Response> {
+  const requestId = getRequestId(request);
+  logEvent("mobile_auth_request", { provider: "password", action: "register", requestId });
   let body: unknown;
   try {
     body = await request.json();
@@ -33,6 +36,7 @@ export async function POST(request: Request): Promise<Response> {
     if (message === "ACCOUNT_EXISTS" || (error && typeof error === "object" && "code" in error && error.code === "23505")) {
       return corsJson(request, { error: "An account already exists for this email address." }, { status: 409 });
     }
+    logError("mobile_auth_failure", error, { provider: "password", action: "register", requestId });
     return corsJson(request, { error: "Unable to create the account." }, { status: 500 });
   }
 }

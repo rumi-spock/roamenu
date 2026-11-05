@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { corsJson, corsOptions } from "@/lib/cors";
+import { getRequestId, logEvent } from "@/lib/observability";
 import { createMobileAuthToken } from "@/services/mobile-auth-token";
 import { saveUserProfile } from "@/services/user-profile-store";
 
@@ -25,6 +26,8 @@ function configuredGoogleClientIds(): Set<string> {
 }
 
 export async function POST(request: Request): Promise<NextResponse> {
+  const requestId = getRequestId(request);
+  logEvent("mobile_auth_request", { provider: "google", action: "login", requestId });
   let body: unknown;
   try {
     body = await request.json();

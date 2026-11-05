@@ -1,6 +1,7 @@
 import { createRemoteJWKSet, jwtVerify } from "jose";
 import { NextResponse } from "next/server";
 import { corsJson, corsOptions } from "@/lib/cors";
+import { getRequestId, logError, logEvent } from "@/lib/observability";
 import { createMobileAuthToken } from "@/services/mobile-auth-token";
 import { saveUserProfile } from "@/services/user-profile-store";
 
@@ -14,6 +15,8 @@ function configuredAppleClientId(): string {
 }
 
 export async function POST(request: Request): Promise<NextResponse> {
+  const requestId = getRequestId(request);
+  logEvent("mobile_auth_request", { provider: "apple", action: "login", requestId });
   let body: unknown;
   try {
     body = await request.json();
@@ -41,7 +44,8 @@ export async function POST(request: Request): Promise<NextResponse> {
     const profile = await saveUserProfile(userId, safeDisplayName);
     const token = createMobileAuthToken({ id: userId, name: profile.displayName, email });
     return corsJson(request, { token, profile });
-  } catch {
+  } catch (error: unknown) {
+    logError("mobile_auth_failure", error, { provider: "apple", action: "login", requestId });
     return corsJson(request, { error: "Apple identity token was rejected." }, { status: 401 });
   }
 }
