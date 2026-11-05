@@ -10,6 +10,7 @@ type GoogleUserInfo = {
   sub?: unknown;
   email?: unknown;
   name?: unknown;
+  email_verified?: unknown;
   verified_email?: unknown;
 };
 
@@ -41,10 +42,20 @@ export async function POST(request: Request): Promise<NextResponse> {
   if (!accessToken) return corsJson(request, { error: "Google access token is required." }, { status: 400 });
 
   const tokenInfoResponse = await fetch(`https://oauth2.googleapis.com/tokeninfo?access_token=${encodeURIComponent(accessToken)}`, { cache: "no-store" });
-  if (!tokenInfoResponse.ok) return corsJson(request, { error: "Google token was rejected." }, { status: 401 });
+  if (!tokenInfoResponse.ok) {
+    logEvent("mobile_auth_failure", { provider: "google", reason: "token_rejected", requestId, status: tokenInfoResponse.status });
+    return corsJson(request, { error: "Google token was rejected." }, { status: 401 });
+  }
   const tokenInfo = await tokenInfoResponse.json() as GoogleTokenInfo;
   const allowedClientIds = configuredGoogleClientIds();
   if (typeof tokenInfo.aud !== "string" || allowedClientIds.size === 0 || !allowedClientIds.has(tokenInfo.aud)) {
+    logEvent("mobile_auth_failure", {
+      provider: "google",
+      reason: "token_audience_not_configured",
+      requestId,
+      tokenAudience: typeof tokenInfo.aud === "string" ? tokenInfo.aud : "missing",
+      configuredClientCount: allowedClientIds.size,
+    });
     return corsJson(request, { error: "Google token audience is not configured for Roamenu." }, { status: 401 });
   }
 
@@ -52,10 +63,14 @@ export async function POST(request: Request): Promise<NextResponse> {
     headers: { Authorization: `Bearer ${accessToken}` },
     cache: "no-store",
   });
-  if (!response.ok) return corsJson(request, { error: "Google token was rejected." }, { status: 401 });
+  if (!response.ok) {
+    logEvent("mobile_auth_failure", { provider: "google", reason: "userinfo_rejected", requestId, status: response.status });
+    return corsJson(request, { error: "Google token was rejected." }, { status: 401 });
+  }
 
   const user = await response.json() as GoogleUserInfo;
-  if (typeof user.sub !== "string" || typeof user.email !== "string" || user.verified_email !== true) {
+  const emailVerified = user.email_verified === true || user.verified_email === true;
+  if (typeof user.sub !== "string" || typeof user.email !== "string" || !emailVerified) {
     return corsJson(request, { error: "Google account information is incomplete." }, { status: 401 });
   }
 
