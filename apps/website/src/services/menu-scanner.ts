@@ -139,8 +139,8 @@ function normaliseMenuTuple(item: unknown[], index: number): MenuScanItem {
 function normaliseBounds(value: unknown): MenuItemBounds | null {
   if (!isRecord(value)) return null;
   const values = [value.x, value.y, value.width, value.height];
-  if (!values.every((entry) => typeof entry === "number" && Number.isFinite(entry))) return null;
-  let [x, y, width, height] = values as number[];
+  if (!values.every((entry): entry is number => typeof entry === "number" && Number.isFinite(entry))) return null;
+  let [x, y, width, height] = values;
   if (values.some((entry) => entry > 1)) {
     if (values.some((entry) => entry < 0 || entry > 1000)) return null;
     [x, y, width, height] = values.map((entry) => entry / 1000) as [number, number, number, number];
