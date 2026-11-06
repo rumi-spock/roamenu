@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { createMenuShare, getMenuShare, normaliseMenu, type SharedMenu } from "../src/services/menu-share-store";
 
 const menu: SharedMenu = {
@@ -22,6 +22,7 @@ describe("menu share store", () => {
   beforeEach(() => {
     process.env.DATABASE_URL = "";
     process.env.POSTGRES_URL = "";
+    delete process.env.MENU_SHARE_TTL_HOURS;
   });
 
   it("creates and retrieves a shared menu in the local fallback store", async () => {
@@ -40,5 +41,17 @@ describe("menu share store", () => {
 
   it("returns null for an unknown share ID", async () => {
     await expect(getMenuShare("missing-share")).resolves.toBeNull();
+  });
+
+  it("returns null for an expired local share", async () => {
+    vi.useFakeTimers();
+    try {
+      process.env.MENU_SHARE_TTL_HOURS = "0.001";
+      const shareId = await createMenuShare(menu);
+      vi.advanceTimersByTime(3_601);
+      await expect(getMenuShare(shareId)).resolves.toBeNull();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });

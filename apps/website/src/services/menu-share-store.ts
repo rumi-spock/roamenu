@@ -20,8 +20,18 @@ export type SharedMenu = {
   items: SharedMenuItem[];
 };
 
-const memoryStore = new Map<string, SharedMenu>();
+const memoryStore = new Map<string, { menu: SharedMenu; createdAt: number }>();
 let schemaReady: Promise<void> | null = null;
+
+function getMenuShareTtlMs(): number {
+  const configuredHours = Number(process.env.MENU_SHARE_TTL_HOURS ?? "2");
+  const ttlHours = Number.isFinite(configuredHours) && configuredHours > 0 ? configuredHours : 2;
+  return ttlHours * 60 * 60 * 1000;
+}
+
+function getExpiryCutoff(): Date {
+  return new Date(Date.now() - getMenuShareTtlMs());
+}
 
 function getDatabaseUrl(): string | undefined {
   return process.env.DATABASE_URL ?? process.env.POSTGRES_URL;
@@ -99,9 +109,10 @@ export async function createMenuShare(value: unknown): Promise<string> {
   if (databaseUrl) {
     await ensureSchema(databaseUrl);
     const sql = getDatabaseClient(databaseUrl);
+    await sql`DELETE FROM menu_shares WHERE created_at < ${getExpiryCutoff()}`;
     await sql`INSERT INTO menu_shares (share_id, menu) VALUES (${shareId}, ${JSON.stringify(menu)}::jsonb)`;
   } else {
-    memoryStore.set(shareId, menu);
+    memoryStore.set(shareId, { menu, createdAt: Date.now() });
   }
   return shareId;
 }
@@ -111,8 +122,17 @@ export async function getMenuShare(shareId: string): Promise<SharedMenu | null> 
   if (databaseUrl) {
     await ensureSchema(databaseUrl);
     const sql = getDatabaseClient(databaseUrl);
-    const rows = await sql`SELECT menu FROM menu_shares WHERE share_id = ${shareId}` as Array<{ menu: unknown }>;
+    const expiryCutoff = getExpiryCutoff();
+    await sql`DELETE FROM menu_shares WHERE created_at < ${expiryCutoff}`;
+    const rows = await sql`SELECT menu FROM menu_shares WHERE share_id = ${shareId} AND created_at >= ${expiryCutoff}` as Array<{ menu: unknown }>;
     return rows[0] ? normaliseMenu(rows[0].menu) : null;
   }
-  return memoryStore.get(shareId) ?? null;
+  const stored = memoryStore.get(shareId);
+  if (!stored) return null;
+  const expiryCutoff = Date.now() - getMenuShareTtlMs();
+  if (stored.createdAt < expiryCutoff) {
+    memoryStore.delete(shareId);
+    return null;
+  }
+  return stored.menu;
 }

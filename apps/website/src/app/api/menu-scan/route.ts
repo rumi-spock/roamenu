@@ -6,16 +6,11 @@ import { getRequestId, logError, logEvent } from "@/lib/observability";
 import { allowAiScan } from "@/services/scan-rate-limit";
 import { getMobileTokenFromRequest } from "@/services/mobile-auth-token";
 import { createGeminiMenuScanner, geminiMenuTimeoutMilliseconds, MenuScannerConfigurationError, MenuScannerProviderError } from "@/services/menu-scanner";
-import { createOpenAiMenuScanner } from "@/services/openai-menu-scanner";
+import { createOpenAiMenuScanner, openAiMenuTimeoutMilliseconds } from "@/services/openai-menu-scanner";
 import { AiScanConfigurationError, selectAiScanProvider, type AiScanProviderConfig } from "@/services/ai-scan-provider";
 import { getMenuScanConfig } from "@/services/menu-scan-config";
 
 const allowedMimeTypes = new Set(["image/jpeg", "image/png", "image/webp"]);
-
-function openAiTimeoutMilliseconds(): number {
-  const configuredTimeout = Number(process.env.OPENAI_SCAN_TIMEOUT_MS);
-  return Number.isInteger(configuredTimeout) && configuredTimeout >= 5_000 && configuredTimeout <= 120_000 ? configuredTimeout : 30_000;
-}
 
 export async function POST(request: Request): Promise<NextResponse> {
   const startedAt = Date.now();
@@ -67,7 +62,7 @@ export async function POST(request: Request): Promise<NextResponse> {
       provider: selectedProvider?.provider,
       model: selectedProvider?.model,
       timeoutMs: selectedProvider?.provider === "openai"
-        ? openAiTimeoutMilliseconds()
+        ? openAiMenuTimeoutMilliseconds()
         : selectedProvider?.provider === "gemini"
           ? geminiMenuTimeoutMilliseconds()
           : undefined,
