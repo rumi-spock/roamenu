@@ -5,7 +5,7 @@ import { getClientIp, hasAllowedImageSignature } from "@/lib/request-security";
 import { getRequestId, logError, logEvent } from "@/lib/observability";
 import { allowAiScan } from "@/services/scan-rate-limit";
 import { getMobileTokenFromRequest } from "@/services/mobile-auth-token";
-import { createGeminiMenuScanner, geminiMenuTimeoutMilliseconds, MenuScannerConfigurationError, MenuScannerProviderError } from "@/services/menu-scanner";
+import { createGeminiMenuScanner, geminiMenuTimeoutMilliseconds, MenuScannerConfigurationError, MenuScannerOutputLimitError, MenuScannerProviderError } from "@/services/menu-scanner";
 import { createOpenAiMenuScanner, openAiMenuTimeoutMilliseconds } from "@/services/openai-menu-scanner";
 import { AiScanConfigurationError, selectAiScanProvider, type AiScanProviderConfig } from "@/services/ai-scan-provider";
 import { getMenuScanConfig } from "@/services/menu-scan-config";
@@ -68,6 +68,7 @@ export async function POST(request: Request): Promise<NextResponse> {
           : undefined,
     });
     if (error instanceof AiScanConfigurationError || error instanceof MenuScannerConfigurationError) return corsJson(request, { error: "AI menu scanning is not configured." }, { status: 503 });
+    if (error instanceof MenuScannerOutputLimitError) return corsJson(request, { code: "menu_too_large", error: "This menu has too many items to scan all at once. Try scanning one section at a time." }, { status: 422 });
     if (error instanceof MenuScannerProviderError) {
       const providerName = selectedProvider?.provider === "openai" ? "OpenAI" : "Gemini";
       return corsJson(request, { error: `AI menu scan failed while contacting ${providerName}.` }, { status: 502 });

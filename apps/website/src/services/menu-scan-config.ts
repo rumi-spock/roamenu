@@ -9,6 +9,7 @@ const defaults = {
   authenticatedIpRequests: 30,
   authenticatedWindowMilliseconds: 60 * 60_000,
   maxOutputTokens: 8192,
+  imageBoundsEnabled: true,
 } as const;
 
 function integerSetting(name: string, fallback: number, minimum: number, maximum: number): number {
@@ -16,7 +17,14 @@ function integerSetting(name: string, fallback: number, minimum: number, maximum
   return Number.isInteger(value) && value >= minimum && value <= maximum ? value : fallback;
 }
 
-export type MenuScanConfig = { [key in keyof typeof defaults]: number };
+function booleanSetting(name: string, fallback: boolean): boolean {
+  const value = process.env[name]?.trim().toLowerCase();
+  if (value === "1" || value === "true" || value === "yes") return true;
+  if (value === "0" || value === "false" || value === "no") return false;
+  return fallback;
+}
+
+export type MenuScanConfig = Omit<{ [key in keyof typeof defaults]: number }, "imageBoundsEnabled"> & { imageBoundsEnabled: boolean };
 
 export function getMenuScanConfig(): MenuScanConfig {
   return {
@@ -28,5 +36,6 @@ export function getMenuScanConfig(): MenuScanConfig {
     authenticatedIpRequests: integerSetting("MENU_SCAN_AUTHENTICATED_IP_REQUESTS", defaults.authenticatedIpRequests, 1, 10_000),
     authenticatedWindowMilliseconds: integerSetting("MENU_SCAN_AUTHENTICATED_WINDOW_MS", defaults.authenticatedWindowMilliseconds, 60_000, 7 * 24 * 60 * 60_000),
     maxOutputTokens: integerSetting("MENU_SCAN_MAX_OUTPUT_TOKENS", defaults.maxOutputTokens, 256, 32_768),
+    imageBoundsEnabled: booleanSetting("MENU_SCAN_IMAGE_BOUNDS_ENABLED", defaults.imageBoundsEnabled),
   };
 }

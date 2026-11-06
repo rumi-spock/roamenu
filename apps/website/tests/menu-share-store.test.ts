@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { createMenuShare, getMenuShare, normaliseMenu, type SharedMenu } from "../src/services/menu-share-store";
+import { normaliseMenuPayload } from "../src/services/menu-scanner";
 
 const menu: SharedMenu = {
   sourceLanguage: "en",
@@ -53,5 +54,28 @@ describe("menu share store", () => {
     } finally {
       vi.useRealTimers();
     }
+  });
+});
+
+describe("menu scan bounds", () => {
+  it("converts 0-1000 provider coordinates to normalized bounds", () => {
+    const result = normaliseMenuPayload({
+      sourceLanguage: "en",
+      currency: "GBP",
+      sections: [],
+      items: [{
+        number: null,
+        priceInPence: null,
+        originalName: "Pasta",
+        translatedName: "Pasta",
+        pronunciation: null,
+        description: "",
+        allergens: [],
+        section: null,
+        bounds: { x: 100, y: 200, width: 300, height: 100 },
+      }],
+    });
+
+    expect(result.items[0]?.bounds).toEqual({ x: 0.1, y: 0.2, width: 0.3, height: 0.1 });
   });
 });

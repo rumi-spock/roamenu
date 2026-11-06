@@ -17,6 +17,8 @@ The mobile app should use `EXPO_PUBLIC_API_URL=http://192.168.1.173:3001` for ph
 
 Add `GEMINI_API_KEY` or `OPENAI_API_KEY` to `.env.local` to enable real menu scans. Without a configured provider, `/api/menu-scan` intentionally returns a JSON `503` configuration error.
 
+Set `MENU_SCAN_IMAGE_BOUNDS_ENABLED=1` to request per-item image coordinates and enable the mobile `On image` view. Leave it set to `0` to reduce scan output tokens and use list-only results.
+
 Available API routes:
 
 - `GET /api/health`

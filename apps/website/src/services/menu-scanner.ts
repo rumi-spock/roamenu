@@ -3,6 +3,7 @@ import { logDebug } from "@/lib/observability";
 import { getMenuScanConfig } from "./menu-scan-config";
 
 export type MenuScanInput = { mimeType: string; dataBase64: string; language: MenuScanLanguage };
+export type MenuItemBounds = { x: number; y: number; width: number; height: number };
 export type MenuScanUsage = { inputTokens?: number; outputTokens?: number; totalTokens?: number };
 export type MenuScanItem = {
   id: string;
@@ -14,10 +15,12 @@ export type MenuScanItem = {
   description: string;
   allergens: string[];
   section: number | null;
+  bounds: MenuItemBounds | null;
 };
 export type MenuScanResult = { sourceLanguage: string; currency: string | null; sections: string[]; items: MenuScanItem[] };
 
 export class MenuScannerConfigurationError extends Error {}
+export class MenuScannerOutputLimitError extends Error {}
 export class MenuScannerProviderError extends Error {
   constructor(readonly status: number, detail?: string) { super(detail ? `Menu scanner provider returned HTTP ${status}: ${detail}` : `Menu scanner provider returned HTTP ${status}`); }
 }
@@ -27,7 +30,7 @@ export type MenuScanner = {
   usage?: MenuScanUsage;
 };
 
-type GeminiResponse = { candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }>; usageMetadata?: { promptTokenCount?: number; candidatesTokenCount?: number; totalTokenCount?: number } };
+type GeminiResponse = { candidates?: Array<{ finishReason?: string; content?: { parts?: Array<{ text?: string }> } }>; usageMetadata?: { promptTokenCount?: number; candidatesTokenCount?: number; totalTokenCount?: number } };
 
 const defaultGeminiMenuTimeoutMilliseconds = 120_000;
 
@@ -47,8 +50,8 @@ export function createGeminiMenuScanner(apiKey: string | undefined, model = "gem
         headers: { "Content-Type": "application/json" },
         signal: AbortSignal.timeout(geminiMenuTimeoutMilliseconds()),
         body: JSON.stringify({
-          contents: [{ role: "user", parts: [{ text: menuPrompt(input.language) }, { inline_data: { mime_type: input.mimeType, data: input.dataBase64 } }] }],
-          generationConfig: { responseMimeType: "application/json", responseJsonSchema: menuResponseJsonSchema, maxOutputTokens: getMenuScanConfig().maxOutputTokens, temperature: 0.1 },
+          contents: [{ role: "user", parts: [{ text: menuPrompt(input.language, getMenuScanConfig().imageBoundsEnabled) }, { inline_data: { mime_type: input.mimeType, data: input.dataBase64 } }] }],
+          generationConfig: { responseMimeType: "application/json", responseJsonSchema: menuResponseJsonSchema(getMenuScanConfig().imageBoundsEnabled), maxOutputTokens: getMenuScanConfig().maxOutputTokens, temperature: 0.1 },
         }),
       });
       if (!response.ok) throw new MenuScannerProviderError(response.status);
@@ -58,6 +61,7 @@ export function createGeminiMenuScanner(apiKey: string | undefined, model = "gem
         outputTokens: body.usageMetadata?.candidatesTokenCount,
         totalTokens: body.usageMetadata?.totalTokenCount,
       };
+      if (body.candidates?.[0]?.finishReason === "MAX_TOKENS") throw new MenuScannerOutputLimitError();
       const text = body.candidates?.[0]?.content?.parts?.map((part) => part.text ?? "").join("").trim();
       if (!text) throw new Error("Gemini returned no menu data");
       logDebug("gemini_menu_provider_response", { model, responseText: text, usage: scanner.usage });
@@ -67,18 +71,26 @@ export function createGeminiMenuScanner(apiKey: string | undefined, model = "gem
   return scanner;
 }
 
-export const menuResponseJsonSchema = {
-  type: "object", additionalProperties: false, required: ["sourceLanguage", "currency", "sections", "items"],
-  properties: {
-    currency: { type: ["string", "null"] },
-    sourceLanguage: { type: "string" },
-    sections: { type: "array", maxItems: 24, items: { type: "string" } },
-    items: { type: "array", items: { type: "array", minItems: 7, maxItems: 8, items: { type: ["array", "integer", "string", "null"] } } },
-  },
-} as const;
+export function menuResponseJsonSchema(includeBounds = true) {
+  const required = ["number", "priceInPence", "originalName", "translatedName", "pronunciation", "description", "allergens", "section", ...(includeBounds ? ["bounds"] : [])];
+  const properties = {
+    number: { type: ["string", "null"] }, priceInPence: { type: ["integer", "null"] }, originalName: { type: "string" }, translatedName: { type: "string" }, pronunciation: { type: ["string", "null"] }, description: { type: "string" }, allergens: { type: "array", items: { type: "string" } }, section: { type: ["integer", "null"] },
+    ...(includeBounds ? { bounds: { type: "object", additionalProperties: false, required: ["x", "y", "width", "height"], properties: { x: { type: "number" }, y: { type: "number" }, width: { type: "number" }, height: { type: "number" } } } } : {}),
+  };
+  return {
+    type: "object", additionalProperties: false, required: ["sourceLanguage", "currency", "sections", "items"],
+    properties: {
+      currency: { type: ["string", "null"] }, sourceLanguage: { type: "string" }, sections: { type: "array", maxItems: 24, items: { type: "string" } },
+      items: { type: "array", items: { type: "object", additionalProperties: false, required, properties } },
+    },
+  } as const;
+}
 
-export function menuPrompt(language: MenuScanLanguage): string {
-  return `Analyse this restaurant menu and return JSON only. The target language is ${menuScanLanguageNames[language]}. The translatedName, description, allergens, and every value in sections MUST be written in ${menuScanLanguageNames[language]}, even when the source menu uses another language. Do not leave translated fields in English or copy the original name into translatedName unless the dish name is genuinely the same in ${menuScanLanguageNames[language]}. Preserve original dish names exactly where legible in originalName. Identify the menu currency from its visible symbol or code and return its ISO 4217 code, such as EUR, GBP, USD, or JPY. Do not infer currency from the user's location. Group dishes under visible menu headings such as Starters, Main courses, Desserts, or Drinks. Return each translated heading once in the sections array, and use its zero-based index as the eighth item value. Use null for the eighth value when no heading is visible. Each item must be an eight-value array in this exact order: [printed number or null, price in integer minor units or null, original name, translated name, pronunciation or null, one-line description, likely allergens array, section index or null]. Use null when a number or price is not visible. If an allergen or description is inferred from common dish knowledge rather than visible text, still include it but be conservative. Return {"sourceLanguage":"...","currency":"EUR","sections":["Starters"],"items":[[null,null,"...","...",null,"...",[],0]]}.`;
+export function menuPrompt(language: MenuScanLanguage, includeBounds = true): string {
+  const boundsInstruction = includeBounds
+    ? " Include bounds for every visible dish as an object with normalized x, y, width, and height values between 0 and 1."
+    : " Do not include bounds or any image-coordinate data.";
+  return `Analyse this restaurant menu and return JSON only. The target language is ${menuScanLanguageNames[language]}. The translatedName, description, allergens, and every value in sections MUST be written in ${menuScanLanguageNames[language]}, even when the source menu uses another language. Do not leave translated fields in English or copy the original name into translatedName unless the dish name is genuinely the same in ${menuScanLanguageNames[language]}. Preserve original dish names exactly where legible in originalName. Identify the menu currency from its visible symbol or code and return its ISO 4217 code, such as EUR, GBP, USD, or JPY. Do not infer currency from the user's location. Group dishes under visible menu headings such as Starters, Main courses, Desserts, or Drinks. Use the zero-based section index in section, or null when no heading is visible. Each item must include number, priceInPence, originalName, translatedName, pronunciation, description, allergens, and section.${boundsInstruction} Use null when a number, price, or pronunciation is not visible. If an allergen or description is inferred from common dish knowledge rather than visible text, still include it but be conservative.`;
 }
 
 export function normaliseMenuPayload(value: unknown): MenuScanResult {
@@ -103,6 +115,7 @@ export function normaliseMenuPayload(value: unknown): MenuScanResult {
         description: text(entry.description),
         allergens: Array.isArray(entry.allergens) ? entry.allergens.filter((allergen): allergen is string => typeof allergen === "string").slice(0, 12) : [],
         section: normaliseSection(entry.section),
+        bounds: normaliseBounds(entry.bounds),
       };
     }).filter((item) => item.originalName.length > 0 && item.translatedName.length > 0),
   };
@@ -119,7 +132,21 @@ function normaliseMenuTuple(item: unknown[], index: number): MenuScanItem {
     description: text(item[5]),
     allergens: Array.isArray(item[6]) ? item[6].filter((allergen): allergen is string => typeof allergen === "string").slice(0, 12) : [],
     section: normaliseSection(item[7]),
+    bounds: normaliseBounds(item[8]),
   };
+}
+
+function normaliseBounds(value: unknown): MenuItemBounds | null {
+  if (!isRecord(value)) return null;
+  const values = [value.x, value.y, value.width, value.height];
+  if (!values.every((entry) => typeof entry === "number" && Number.isFinite(entry))) return null;
+  let [x, y, width, height] = values as number[];
+  if (values.some((entry) => entry > 1)) {
+    if (values.some((entry) => entry < 0 || entry > 1000)) return null;
+    [x, y, width, height] = values.map((entry) => entry / 1000) as [number, number, number, number];
+  }
+  if (width <= 0 || height <= 0 || x < 0 || y < 0 || x > 1 || y > 1) return null;
+  return { x: Math.min(x, 1), y: Math.min(y, 1), width: Math.min(width, 1 - x), height: Math.min(height, 1 - y) };
 }
 
 function normaliseSection(value: unknown): number | null {

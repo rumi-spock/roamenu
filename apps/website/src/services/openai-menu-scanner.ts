@@ -1,4 +1,4 @@
-import { menuPrompt, normaliseMenuPayload, type MenuScanInput, type MenuScanResult, type MenuScanner, type MenuScanUsage, MenuScannerConfigurationError, MenuScannerProviderError } from "./menu-scanner";
+import { menuPrompt, normaliseMenuPayload, type MenuScanInput, type MenuScanResult, type MenuScanner, type MenuScanUsage, MenuScannerConfigurationError, MenuScannerOutputLimitError, MenuScannerProviderError } from "./menu-scanner";
 import { logDebug } from "@/lib/observability";
 import { getMenuScanConfig } from "./menu-scan-config";
 
@@ -6,41 +6,30 @@ const defaultOpenAiModel = "gpt-5.6-luna";
 const defaultRequestTimeoutMilliseconds = 180_000;
 const defaultImageDetail = "low";
 
-const openAiMenuResponseJsonSchema = {
-  type: "object",
-  additionalProperties: false,
-  required: ["sourceLanguage", "currency", "sections", "items"],
-  properties: {
-    sourceLanguage: { type: "string" },
-    currency: { anyOf: [{ type: "string" }, { type: "null" }] },
-    sections: { type: "array", items: { type: "string" } },
-    items: {
-      type: "array",
-      items: {
-        type: "object",
-        additionalProperties: false,
-        required: ["number", "priceInPence", "originalName", "translatedName", "pronunciation", "description", "allergens", "section"],
-        properties: {
-          number: { anyOf: [{ type: "string" }, { type: "null" }] },
-          priceInPence: { anyOf: [{ type: "integer" }, { type: "null" }] },
-          originalName: { type: "string" },
-          translatedName: { type: "string" },
-          pronunciation: { anyOf: [{ type: "string" }, { type: "null" }] },
-          description: { type: "string" },
-          allergens: { type: "array", items: { type: "string" } },
-          section: { anyOf: [{ type: "integer" }, { type: "null" }] },
-        },
-      },
+function openAiMenuResponseJsonSchema(includeBounds: boolean) {
+  const required = ["number", "priceInPence", "originalName", "translatedName", "pronunciation", "description", "allergens", "section", ...(includeBounds ? ["bounds"] : [])];
+  const properties = {
+    number: { anyOf: [{ type: "string" }, { type: "null" }] },
+    priceInPence: { anyOf: [{ type: "integer" }, { type: "null" }] },
+    originalName: { type: "string" }, translatedName: { type: "string" }, pronunciation: { anyOf: [{ type: "string" }, { type: "null" }] }, description: { type: "string" }, allergens: { type: "array", items: { type: "string" } }, section: { anyOf: [{ type: "integer" }, { type: "null" }] },
+    ...(includeBounds ? { bounds: { type: "object", additionalProperties: false, required: ["x", "y", "width", "height"], properties: { x: { type: "number" }, y: { type: "number" }, width: { type: "number" }, height: { type: "number" } } } } : {}),
+  };
+  return {
+    type: "object", additionalProperties: false, required: ["sourceLanguage", "currency", "sections", "items"],
+    properties: {
+      sourceLanguage: { type: "string" }, currency: { anyOf: [{ type: "string" }, { type: "null" }] }, sections: { type: "array", items: { type: "string" } },
+      items: { type: "array", items: { type: "object", additionalProperties: false, required, properties } },
     },
-  },
-} as const;
+  } as const;
+}
 
-type OpenAiResponse = { choices?: Array<{ message?: { content?: string | null } }>; usage?: { prompt_tokens?: number; completion_tokens?: number; total_tokens?: number } };
+type OpenAiResponse = { choices?: Array<{ finish_reason?: string; message?: { content?: string | null } }>; usage?: { prompt_tokens?: number; completion_tokens?: number; total_tokens?: number } };
 
 export function createOpenAiMenuScanner(apiKey: string | undefined, model = defaultOpenAiModel): MenuScanner {
   if (!apiKey) throw new MenuScannerConfigurationError("OPENAI_API_KEY is not configured");
   const scanner: MenuScanner = {
     async scan(input: MenuScanInput): Promise<MenuScanResult> {
+      const imageBoundsEnabled = getMenuScanConfig().imageBoundsEnabled;
       const response = await fetch("https://api.openai.com/v1/chat/completions", {
         method: "POST",
         headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
@@ -50,13 +39,13 @@ export function createOpenAiMenuScanner(apiKey: string | undefined, model = defa
           messages: [{
             role: "user",
             content: [
-              { type: "text", text: `${menuPrompt(input.language)} For this OpenAI response, represent each item in items as an object with the fields number, priceInPence, originalName, translatedName, pronunciation, description, allergens, and section. Do not use arrays for menu items. Exhaustively process the entire menu image: extract and translate every single dish and menu item that is visible. Do not summarize, sample, merge, skip, or truncate items. Continue until all visible sections and dishes have been included, even when the menu contains 30 or more items. The number of output items must match the number of distinct visible dishes.` },
+              { type: "text", text: `${menuPrompt(input.language, imageBoundsEnabled)} For this OpenAI response, use object items. ${imageBoundsEnabled ? "Include the bounds field." : "Do not include the bounds field."} Do not use arrays for menu items. Exhaustively process the entire menu image: extract and translate every single dish and menu item that is visible. Do not summarize, sample, merge, skip, or truncate items. Continue until all visible sections and dishes have been included, even when the menu contains 30 or more items. The number of output items must match the number of distinct visible dishes.` },
               { type: "image_url", image_url: { url: `data:${input.mimeType};base64,${input.dataBase64}`, detail: imageDetail() } },
             ],
           }],
           response_format: {
             type: "json_schema",
-            json_schema: { name: "menu_scan", strict: true, schema: openAiMenuResponseJsonSchema },
+            json_schema: { name: "menu_scan", strict: true, schema: openAiMenuResponseJsonSchema(imageBoundsEnabled) },
           },
           ...(isGpt5Model(model) ? { max_completion_tokens: getMenuScanConfig().maxOutputTokens } : { max_tokens: getMenuScanConfig().maxOutputTokens, temperature: 0.1 }),
         }),
@@ -64,6 +53,7 @@ export function createOpenAiMenuScanner(apiKey: string | undefined, model = defa
       if (!response.ok) throw new MenuScannerProviderError(response.status, await providerErrorDetail(response));
       const body = await response.json() as OpenAiResponse;
       scanner.usage = { inputTokens: body.usage?.prompt_tokens, outputTokens: body.usage?.completion_tokens, totalTokens: body.usage?.total_tokens } satisfies MenuScanUsage;
+      if (body.choices?.[0]?.finish_reason === "length") throw new MenuScannerOutputLimitError();
       const text = body.choices?.[0]?.message?.content?.trim();
       if (!text) throw new Error("OpenAI returned no menu data");
       logDebug("openai_menu_provider_response", { model, responseText: text, usage: scanner.usage });
