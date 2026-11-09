@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { createMenuShare, getMenuShare, normaliseMenu, type SharedMenu } from "../src/services/menu-share-store";
-import { normaliseMenuPayload } from "../src/services/menu-scanner";
+import { menuPrompt, normaliseMenuPayload } from "../src/services/menu-scanner";
 
 const menu: SharedMenu = {
   sourceLanguage: "en",
@@ -58,6 +58,14 @@ describe("menu share store", () => {
 });
 
 describe("menu scan bounds", () => {
+  it("requires the provider to inventory the complete menu", () => {
+    const prompt = menuPrompt("en");
+
+    expect(prompt).toContain("count every distinct visible dish");
+    expect(prompt).toContain("The number of output items MUST match");
+    expect(prompt).toContain("Do not stop after the first section");
+  });
+
   it("converts 0-1000 provider coordinates to normalized bounds", () => {
     const result = normaliseMenuPayload({
       sourceLanguage: "en",
