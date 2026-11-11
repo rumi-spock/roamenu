@@ -17,7 +17,7 @@ export type MenuScanItem = {
   section: number | null;
   bounds: MenuItemBounds | null;
 };
-export type MenuScanResult = { sourceLanguage: string; currency: string | null; sections: string[]; items: MenuScanItem[] };
+export type MenuScanResult = { sourceLanguage: string; currency: string | null; currencyEvidence: string | null; sections: string[]; items: MenuScanItem[] };
 
 export class MenuScannerConfigurationError extends Error {}
 export class MenuScannerOutputLimitError extends Error {}
@@ -78,9 +78,9 @@ export function menuResponseJsonSchema(includeBounds = true) {
     ...(includeBounds ? { bounds: { type: "object", additionalProperties: false, required: ["x", "y", "width", "height"], properties: { x: { type: "number" }, y: { type: "number" }, width: { type: "number" }, height: { type: "number" } } } } : {}),
   };
   return {
-    type: "object", additionalProperties: false, required: ["sourceLanguage", "currency", "sections", "items"],
+    type: "object", additionalProperties: false, required: ["sourceLanguage", "currency", "currencyEvidence", "sections", "items"],
     properties: {
-      currency: { type: ["string", "null"] }, sourceLanguage: { type: "string" }, sections: { type: "array", maxItems: 24, items: { type: "string" } },
+      currency: { type: ["string", "null"] }, currencyEvidence: { type: ["string", "null"], description: "The exact visible currency symbol or ISO code next to a price, or null when no currency mark/code is visible." }, sourceLanguage: { type: "string" }, sections: { type: "array", maxItems: 24, items: { type: "string" } },
       items: { type: "array", items: { type: "object", additionalProperties: false, required, properties } },
     },
   } as const;
@@ -90,7 +90,7 @@ export function menuPrompt(language: MenuScanLanguage, includeBounds = true): st
   const boundsInstruction = includeBounds
     ? " Include bounds for every visible dish as an object with normalized x, y, width, and height values between 0 and 1."
     : " Do not include bounds or any image-coordinate data.";
-  return `Analyse this restaurant menu from top to bottom and return JSON only. First inspect the entire image and count every distinct visible dish, then output one item for each dish. Do not stop after the first section, sample items, summarize, merge dishes, or omit items because the menu is long. The number of output items MUST match the number of distinct visible dishes. The target language is ${menuScanLanguageNames[language]}. The translatedName, description, allergens, and every value in sections MUST be written in ${menuScanLanguageNames[language]}, even when the source menu uses another language. Do not leave translated fields in English or copy the original name into translatedName unless the dish name is genuinely the same in ${menuScanLanguageNames[language]}. Preserve original dish names exactly where legible in originalName. Identify the menu currency from its visible symbol or code and return its ISO 4217 code, such as EUR, GBP, USD, or JPY. Do not infer currency from the user's location. Group dishes under visible menu headings such as Starters, Main courses, Desserts, or Drinks. Use the zero-based section index in section, or null when no heading is visible. Each item must include number, priceInPence, originalName, translatedName, pronunciation, description, allergens, and section.${boundsInstruction} Use null when a number, price, or pronunciation is not visible. If an allergen or description is inferred from common dish knowledge rather than visible text, still include it but be conservative.`;
+  return `Analyse this restaurant menu from top to bottom and return JSON only. CURRENCY RULE - follow this before all other instructions: determine currency only from marks or ISO codes visibly printed on the menu. If the menu shows a price such as "12.50" or "12,50" with no currency mark or code, return currency: null and currencyEvidence: null. Never default to USD, US$, EUR, GBP, or any other currency. For "£12.50", return currency: "GBP" and currencyEvidence: "£". For "12.50 EUR", return currency: "EUR" and currencyEvidence: "EUR". A bare "$" is ambiguous and must not be converted to USD unless the menu explicitly prints "USD" or "US$". First inspect the entire image and count every distinct visible dish, then output one item for each dish. Do not stop after the first section, sample items, summarize, merge dishes, or omit items because the menu is long. The number of output items MUST match the number of distinct visible dishes. The target language is ${menuScanLanguageNames[language]}. The translatedName, description, allergens, and every value in sections MUST be written in ${menuScanLanguageNames[language]}, even when the source menu uses another language. Do not leave translated fields in English or copy the original name into translatedName unless the dish name is genuinely the same in ${menuScanLanguageNames[language]}. Preserve original dish names exactly where legible in originalName. Set currency to an ISO 4217 code only when a visible currency symbol or code clearly identifies it. Set currencyEvidence to the exact visible symbol or code that proves the currency, or null when no currency symbol or code is visible. A numeric amount by itself is not currency evidence. If currencyEvidence is null, currency MUST be null. Never infer currency from the user's location, language, restaurant location, or a guess. When currency is null, still return visible numeric prices in priceInPence using 100 units per whole unit so the app can show the value without a currency symbol. Group dishes under visible menu headings such as Starters, Main courses, Desserts, or Drinks. Use the zero-based section index in section, or null when no heading is visible. Each item must include number, priceInPence, originalName, translatedName, pronunciation, description, allergens, and section.${boundsInstruction} Use null when a number, price, or pronunciation is not visible. If an allergen or description is inferred from common dish knowledge rather than visible text, still include it but be conservative.`;
 }
 
 export function normaliseMenuPayload(value: unknown): MenuScanResult {
@@ -98,7 +98,8 @@ export function normaliseMenuPayload(value: unknown): MenuScanResult {
   const rawItems = Array.isArray(record.items) ? record.items : [];
   return {
     sourceLanguage: typeof record.sourceLanguage === "string" ? record.sourceLanguage : "Unknown",
-    currency: normaliseCurrency(record.currency),
+    currency: normaliseCurrency(record.currency, record.currencyEvidence),
+    currencyEvidence: normaliseCurrencyEvidence(record.currencyEvidence),
     sections: Array.isArray(record.sections)
       ? record.sections.filter((section): section is string => typeof section === "string").map((section) => section.trim()).filter(Boolean).slice(0, 24)
       : [],
@@ -153,10 +154,17 @@ function normaliseSection(value: unknown): number | null {
   return typeof value === "number" && Number.isInteger(value) && value >= 0 && value < 24 ? value : null;
 }
 
-function normaliseCurrency(value: unknown): string | null {
+function normaliseCurrency(value: unknown, evidence: unknown): string | null {
   if (typeof value !== "string") return null;
+  if (normaliseCurrencyEvidence(evidence) === null) return null;
   const currency = value.trim().toUpperCase();
   return /^[A-Z]{3}$/.test(currency) ? currency : null;
+}
+
+function normaliseCurrencyEvidence(value: unknown): string | null {
+  if (typeof value !== "string") return null;
+  const evidence = value.trim();
+  return evidence.length > 0 && evidence.length <= 12 ? evidence : null;
 }
 
 function text(value: unknown): string { return typeof value === "string" ? value.trim() : ""; }

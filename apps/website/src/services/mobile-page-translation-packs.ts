@@ -1,5 +1,5 @@
 export type MobilePageTranslationKey =
-  | "menuKicker" | "menuTitle" | "menuLead" | "menuDescription" | "scanMenu" | "scanMenuHint"
+  | "menuKicker" | "menuTitle" | "menuLead" | "menuDescription" | "scanMenu" | "scanMenuHint" | "howItWorks" | "howItWorksHint" | "howItWorksCapture" | "howItWorksCaptureHint" | "howItWorksUnderstand" | "howItWorksUnderstandHint" | "howItWorksChoose" | "howItWorksChooseHint"
   | "authTitle" | "authSubtitle" | "localAuth"
   | "analysingMenu" | "analysingMenuHint" | "scanMoment" | "menuShareTitle" | "copyMenuLink" | "shareOnWhatsApp"
   | "showMenuQr" | "savedPreferences" | "beforeScan" | "preferencesHint" | "preferencesPlaceholder"
@@ -29,7 +29,7 @@ const englishPack: MobilePageTranslationPack = {
   translations: {
     menuKicker: "INTELLIGENT MENU SCAN", menuTitle: "Choose with confidence", menuLead: "Go beyond translation.",
     menuDescription: "Understand each dish, its ingredients, and whether it suits your preferences.", scanMenu: "Scan a Menu",
-    scanMenuHint: "Take a photo or choose one from your library", analysingMenu: "Analysing your menu", analysingMenuHint: "Scanning and checking the menu...", scanMoment: "This can take a moment.",
+    scanMenuHint: "Take a photo or choose one from your library", howItWorks: "See how Roamenu helps you choose", howItWorksHint: "A quick look at what happens after you scan.", howItWorksCapture: "Capture the menu", howItWorksCaptureHint: "Take a clear photo of the dishes.", howItWorksUnderstand: "Understand each dish", howItWorksUnderstandHint: "See translations, ingredients, and useful details.", howItWorksChoose: "Choose what suits you", howItWorksChooseHint: "Use your preferences to find a better match.", analysingMenu: "Analysing your menu", analysingMenuHint: "Scanning and checking the menu...", scanMoment: "This can take a moment.",
     menuShareTitle: "Share scanned menu", copyMenuLink: "Copy menu link", shareOnWhatsApp: "Share on WhatsApp", showMenuQr: "Show menu QR code",
     savedPreferences: "Using your saved food preferences from Settings.", beforeScan: "Before we scan",
     preferencesHint: "Add any foods or ingredients you avoid, separated by commas. We use them to highlight menu items that may not suit you.",
@@ -132,6 +132,35 @@ const packs: Record<string, MobilePageTranslationPack> = {
     },
   },
 };
+
+const normalizedMenuPackTranslations: Record<string, Partial<Record<MobilePageTranslationKey, string>>> = {
+  en: { howItWorks: "From menu photo to confident choice", howItWorksHint: "See how Roamenu turns a menu into clear, personalised choices.", sharedMenuSayIt: "Say it:", sharedMenuAllergens: "May contain:" },
+  es: { howItWorks: "De la foto del menú a una elección segura", howItWorksHint: "Descubre cómo Roamenu convierte un menú en opciones claras y personalizadas.", sharedMenuSayIt: "Cómo decirlo:", sharedMenuAllergens: "Puede contener:" },
+  pt: { howItWorks: "Da foto do menu a uma escolha segura", howItWorksHint: "Veja como o Roamenu transforma um menu em escolhas claras e personalizadas.", sharedMenuSayIt: "Como dizer:", sharedMenuAllergens: "Pode conter:" },
+  nl: { howItWorks: "Van menufoto naar een zekere keuze", howItWorksHint: "Ontdek hoe Roamenu een menu omzet in duidelijke, persoonlijke keuzes.", sharedMenuSayIt: "Zo zeg je het:", sharedMenuAllergens: "Kan bevatten:" },
+  uk: { howItWorks: "Від фото меню до впевненого вибору", howItWorksHint: "Дізнайтеся, як Roamenu перетворює меню на зрозумілий вибір саме для вас.", sharedMenuSayIt: "Як вимовити:", sharedMenuAllergens: "Може містити:" },
+  ro: { howItWorks: "De la fotografia meniului la o alegere sigură", howItWorksHint: "Vezi cum Roamenu transformă un meniu în alegeri clare și personalizate.", sharedMenuSayIt: "Cum se spune:", sharedMenuAllergens: "Poate conține:" },
+  lt: { howItWorks: "Nuo meniu nuotraukos iki užtikrinto pasirinkimo", howItWorksHint: "Sužinokite, kaip Roamenu paverčia meniu aiškiais, jums pritaikytais pasirinkimais.", sharedMenuSayIt: "Kaip ištarti:", sharedMenuAllergens: "Gali būti:" },
+  sv: { howItWorks: "Från menyfoto till ett tryggt val", howItWorksHint: "Se hur Roamenu förvandlar en meny till tydliga, personliga val.", sharedMenuSayIt: "Så uttalas det:", sharedMenuAllergens: "Kan innehålla:" },
+  fi: { howItWorks: "Ruokalistan kuvasta varmaan valintaan", howItWorksHint: "Katso, miten Roamenu muuttaa ruokalistan selkeiksi, sinulle sopiviksi valinnoiksi.", sharedMenuSayIt: "Lausutaan:", sharedMenuAllergens: "Saattaa sisältää:" },
+  nb: { howItWorks: "Fra menybilde til et trygt valg", howItWorksHint: "Se hvordan Roamenu gjør en meny om til tydelige, personlige valg.", sharedMenuSayIt: "Slik sier du det:", sharedMenuAllergens: "Kan inneholde:" },
+  da: { howItWorks: "Fra menubillede til et trygt valg", howItWorksHint: "Se, hvordan Roamenu gør en menu til tydelige, personlige valg.", sharedMenuSayIt: "Sådan siger du det:", sharedMenuAllergens: "Kan indeholde:" },
+  "zh-CN": { howItWorks: "从菜单照片到放心选择", howItWorksHint: "看看 Roamenu 如何将菜单变成清晰、适合你的选择。", howItWorksCapture: "拍摄菜单", howItWorksCaptureHint: "清晰拍下菜品菜单。", howItWorksUnderstand: "了解每道菜", howItWorksUnderstandHint: "查看翻译、配料和实用信息。", howItWorksChoose: "选择适合你的菜品", howItWorksChooseHint: "使用你的偏好找到更合适的选择。", preferencesHint: "告诉我们你的饮食偏好或可能不适合你的配料，以便突出合适的菜品。", analysingMenuHint: "正在翻译菜品、检查配料并整理结果。", sharedMenuSayIt: "读法：", sharedMenuAllergens: "可能含有：" },
+  ja: { howItWorks: "メニュー写真から、納得の選択へ", howItWorksHint: "Roamenu がメニューをわかりやすく、あなたに合う選択肢に変える様子をご覧ください。", howItWorksCapture: "メニューを撮影", howItWorksCaptureHint: "料理がはっきり見える写真を撮ります。", howItWorksUnderstand: "料理を理解", howItWorksUnderstandHint: "翻訳、食材、役立つ詳細を確認できます。", howItWorksChoose: "自分に合う料理を選ぶ", howItWorksChooseHint: "好みを使って、より合う選択肢を見つけます。", preferencesHint: "好みや合わない可能性のある食材を入力すると、合う料理を目立たせます。", analysingMenuHint: "料理を翻訳し、食材を確認して結果を整理しています。", sharedMenuSayIt: "読み方：", sharedMenuAllergens: "含まれる可能性：" },
+  ko: { howItWorks: "메뉴 사진에서 자신 있는 선택까지", howItWorksHint: "Roamenu가 메뉴를 명확하고 나에게 맞는 선택으로 바꾸는 방법을 확인하세요.", howItWorksCapture: "메뉴 촬영하기", howItWorksCaptureHint: "요리가 잘 보이도록 선명하게 촬영하세요.", howItWorksUnderstand: "요리 이해하기", howItWorksUnderstandHint: "번역, 재료와 유용한 정보를 확인하세요.", howItWorksChoose: "나에게 맞는 요리 선택하기", howItWorksChooseHint: "선호를 사용해 더 잘 맞는 선택을 찾아보세요.", preferencesHint: "선호 음식이나 나에게 맞지 않을 수 있는 재료를 알려주시면 관련 요리를 표시합니다.", analysingMenuHint: "요리를 번역하고 재료를 확인한 뒤 결과를 정리하는 중입니다.", sharedMenuSayIt: "발음:", sharedMenuAllergens: "포함될 수 있음:" },
+};
+
+for (const [language, values] of Object.entries(normalizedMenuPackTranslations)) {
+  const pack = packs[language];
+  if (pack) pack.translations = { ...pack.translations, ...values };
+}
+const preferenceWarningHints: Record<string, string> = {
+  en: "Spot dishes that may not suit your preferences.", es: "Detecta platos que quizá no se adapten a tus preferencias.", pt: "Identifique pratos que podem não se adequar às suas preferências.", nl: "Spot gerechten die misschien niet bij je voorkeuren passen.", uk: "Помічайте страви, які можуть не відповідати вашим уподобанням.", ro: "Identifică preparatele care s-ar putea să nu se potrivească preferințelor tale.", lt: "Pastebėkite patiekalus, kurie gali neatitikti jūsų nuostatų.", sv: "Se vilka rätter som kanske inte passar dina önskemål.", fi: "Tunnista annokset, jotka eivät ehkä sovi mieltymyksiisi.", nb: "Se hvilke retter som kanskje ikke passer preferansene dine.", da: "Se, hvilke retter der måske ikke passer til dine præferencer.", "zh-CN": "发现可能不符合你偏好的菜品。", ja: "好みに合わない可能性のある料理を見つけます。", ko: "내 선호에 맞지 않을 수 있는 요리를 확인하세요.",
+};
+for (const [language, hint] of Object.entries(preferenceWarningHints)) {
+  const pack = packs[language];
+  if (pack) pack.translations = { ...pack.translations, howItWorksChooseHint: hint };
+}
 
 const travelPackTranslations: Record<string, Pick<Partial<Record<MobilePageTranslationKey, string>>, "journeyTitle" | "journeyDescription" | "joinTripHint" | "createTripHint">> = {
   es: { journeyTitle: "Comparte el viaje, no la hoja de cálculo.", journeyDescription: "Mantén taxis, alojamientos, comidas y actividades en un mismo viaje compartido. Añade gastos y consulta claramente el saldo de cada persona.", joinTripHint: "Usa un enlace, un código QR o una invitación compartida desde la aplicación.", createTripHint: "Configura las fechas e invita a tu grupo." },

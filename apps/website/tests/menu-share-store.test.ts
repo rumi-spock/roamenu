@@ -64,6 +64,11 @@ describe("menu scan bounds", () => {
     expect(prompt).toContain("count every distinct visible dish");
     expect(prompt).toContain("The number of output items MUST match");
     expect(prompt).toContain("Do not stop after the first section");
+    expect(prompt).toContain("If currencyEvidence is null, currency MUST be null");
+    expect(prompt).toContain("Never infer currency");
+    expect(prompt).toContain("A numeric amount by itself is not currency evidence");
+    expect(prompt).toContain('"12.50" or "12,50" with no currency mark or code, return currency: null');
+    expect(prompt).toContain("Never default to USD");
   });
 
   it("converts 0-1000 provider coordinates to normalized bounds", () => {
@@ -85,5 +90,31 @@ describe("menu scan bounds", () => {
     });
 
     expect(result.items[0]?.bounds).toEqual({ x: 0.1, y: 0.2, width: 0.3, height: 0.1 });
+  });
+
+  it("does not trust an inferred currency without visible evidence", () => {
+    const result = normaliseMenuPayload({
+      sourceLanguage: "en",
+      currency: "USD",
+      currencyEvidence: null,
+      sections: [],
+      items: [{ originalName: "Pasta", translatedName: "Pasta", priceInPence: 1250 }],
+    });
+
+    expect(result.currency).toBeNull();
+    expect(result.currencyEvidence).toBeNull();
+  });
+
+  it("keeps a currency when the provider supplies visible evidence", () => {
+    const result = normaliseMenuPayload({
+      sourceLanguage: "en",
+      currency: "GBP",
+      currencyEvidence: "£",
+      sections: [],
+      items: [{ originalName: "Pasta", translatedName: "Pasta", priceInPence: 1250 }],
+    });
+
+    expect(result.currency).toBe("GBP");
+    expect(result.currencyEvidence).toBe("£");
   });
 });
