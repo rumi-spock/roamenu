@@ -3,17 +3,9 @@ import { getDatabaseClient } from "@/services/database-client";
 import { getMenuScanConfig } from "@/services/menu-scan-config";
 import { getStorageNamespace } from "./environment";
 
-const windowMilliseconds = 5 * 60_000;
-const hourlyWindowMilliseconds = 60 * 60_000;
-const maximumHourlyRequests = 20;
+const dailyWindowMilliseconds = 24 * 60 * 60_000;
 const memoryRequests = new Map<string, number[]>();
 let schemaReady: Promise<void> | null = null;
-
-function scansBeforeCaptcha(): number {
-  if (process.env.ROAMENU_ENVIRONMENT === "production") return 3;
-  const configuredValue = Number(process.env.TURNSTILE_SCANS_BEFORE_CHALLENGE);
-  return Number.isInteger(configuredValue) && configuredValue >= 0 && configuredValue <= 3 ? configuredValue : 3;
-}
 
 function databaseUrl(): string | undefined {
   return process.env.DATABASE_URL ?? process.env.POSTGRES_URL;
@@ -116,7 +108,7 @@ function parseRequestTimes(value: string): number[] {
   }
 }
 
-export type AiScanAccess = "allowed" | "authentication-required" | "captcha-required" | "rate-limited";
+export type AiScanAccess = "allowed" | "authentication-required" | "rate-limited";
 
 export type AiScanClient = "web" | "mobile";
 
@@ -128,26 +120,10 @@ export type AiScanOptions = {
 export async function allowAiScan(
   ipAddress: string,
   deviceId: string,
-  captchaPassed = false,
   options: AiScanOptions = {},
 ): Promise<AiScanAccess> {
-  if (options.client === "mobile") {
-    const config = getMenuScanConfig();
-    if (!options.userId) {
-      const anonymousIpAllowed = await allowRequest(ipAddress, deviceId, config.anonymousRequests, config.anonymousWindowMilliseconds, "mobile-anonymous-five-minute-ip", `ip:${ipAddress}`);
-      const anonymousDeviceAllowed = await allowRequest(ipAddress, deviceId, config.anonymousRequests, config.anonymousWindowMilliseconds, "mobile-anonymous-five-minute-device", `device:${deviceId}`);
-      if (!anonymousIpAllowed || !anonymousDeviceAllowed) return "authentication-required";
-    } else {
-      const userAllowed = await allowRequest(ipAddress, deviceId, config.authenticatedUserRequests, config.authenticatedWindowMilliseconds, "mobile-authenticated-hour-user", `user:${options.userId}`);
-      const deviceAllowed = await allowRequest(ipAddress, deviceId, config.authenticatedDeviceRequests, config.authenticatedWindowMilliseconds, "mobile-authenticated-hour-device", `device:${deviceId}`);
-      const ipAllowed = await allowRequest(ipAddress, deviceId, config.authenticatedIpRequests, config.authenticatedWindowMilliseconds, "mobile-authenticated-hour-ip", `ip:${ipAddress}`);
-      if (!userAllowed || !deviceAllowed || !ipAllowed) return "rate-limited";
-    }
-    return "allowed";
-  }
-
-  const withinFiveMinutes = await allowRequest(ipAddress, deviceId, scansBeforeCaptcha(), windowMilliseconds, "ai-scan-five-minute");
-  if (!withinFiveMinutes && !captchaPassed) return "captcha-required";
-  if (!await allowRequest(ipAddress, deviceId, maximumHourlyRequests, hourlyWindowMilliseconds, "ai-scan-hour")) return "rate-limited";
-  return "allowed";
+  if (options.client !== "mobile" || !options.userId) return "authentication-required";
+  const config = getMenuScanConfig();
+  const userAllowed = await allowRequest(ipAddress, deviceId, config.dailyUserRequests, dailyWindowMilliseconds, "mobile-authenticated-daily-user", `user:${options.userId}`);
+  return userAllowed ? "allowed" : "rate-limited";
 }

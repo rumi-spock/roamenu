@@ -69,6 +69,10 @@ describe("menu scan bounds", () => {
     expect(prompt).toContain("A numeric amount by itself is not currency evidence");
     expect(prompt).toContain('"12.50" or "12,50" with no currency mark or code, return currency: null');
     expect(prompt).toContain("Never default to USD");
+    expect(prompt).toContain("₩8,000 must be 8000, not 800000");
+    expect(prompt).toContain("For GBP, EUR, and USD, convert 12.50 to 1250");
+    expect(prompt).toContain("Preserve every visible menu item number exactly");
+    expect(prompt).toContain("Do not invent, translate, renumber, or drop an item number");
   });
 
   it("converts 0-1000 provider coordinates to normalized bounds", () => {

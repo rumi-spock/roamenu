@@ -28,7 +28,7 @@ export async function POST(request: Request): Promise<NextResponse> {
   const language: MenuScanLanguage = typeof requestedLanguage === "string" && isMenuScanLanguage(requestedLanguage) ? requestedLanguage : "en";
   const ipAddress = getClientIp(request);
   const deviceId = request.headers.get("x-device-id")?.slice(0, 128) || "unknown";
-  const scanAccess = await allowAiScan(ipAddress, deviceId, false, { client: "mobile", userId: getMobileTokenFromRequest(request)?.sub });
+  const scanAccess = await allowAiScan(ipAddress, deviceId, { client: "mobile", userId: getMobileTokenFromRequest(request)?.sub });
   if (scanAccess === "authentication-required") return corsJson(request, { code: "authentication_required", error: "Sign in or create an account to continue scanning." }, { status: 401 });
   if (scanAccess !== "allowed") return corsJson(request, { code: "rate_limited", error: "AI scan limit reached. Try again later." }, { status: 429 });
   let selectedProvider: AiScanProviderConfig | undefined;
