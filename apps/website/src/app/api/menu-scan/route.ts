@@ -15,7 +15,7 @@ const allowedMimeTypes = new Set(["image/jpeg", "image/png", "image/webp"]);
 export async function POST(request: Request): Promise<NextResponse> {
   const startedAt = Date.now();
   const requestId = getRequestId(request);
-  const { maxUploadBytes } = getMenuScanConfig();
+  const { maxUploadBytes, dailyUserRequests } = getMenuScanConfig();
   if (request.headers.get("x-client") !== "mobile") return corsJson(request, { error: "Menu scanning is available in the mobile app." }, { status: 403 });
   if (!request.headers.get("content-type")?.startsWith("multipart/form-data")) return corsJson(request, { error: "Upload a menu image to scan." }, { status: 400 });
   const contentLength = Number(request.headers.get("content-length") ?? 0);
@@ -30,7 +30,7 @@ export async function POST(request: Request): Promise<NextResponse> {
   const deviceId = request.headers.get("x-device-id")?.slice(0, 128) || "unknown";
   const scanAccess = await allowAiScan(ipAddress, deviceId, { client: "mobile", userId: getMobileTokenFromRequest(request)?.sub });
   if (scanAccess === "authentication-required") return corsJson(request, { code: "authentication_required", error: "Sign in or create an account to continue scanning." }, { status: 401 });
-  if (scanAccess !== "allowed") return corsJson(request, { code: "rate_limited", error: "AI scan limit reached. Try again later." }, { status: 429 });
+  if (scanAccess !== "allowed") return corsJson(request, { code: "rate_limited", error: `You have reached your daily scan limit of ${dailyUserRequests}. Try again tomorrow.` }, { status: 429 });
   let selectedProvider: AiScanProviderConfig | undefined;
   try {
     const bytes = new Uint8Array(await file.arrayBuffer());
