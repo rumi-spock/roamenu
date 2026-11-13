@@ -17,7 +17,7 @@ function openAiMenuResponseJsonSchema(includeBounds: boolean) {
   return {
     type: "object", additionalProperties: false, required: ["sourceLanguage", "currency", "currencyEvidence", "sections", "items"],
     properties: {
-      sourceLanguage: { type: "string" }, currency: { anyOf: [{ type: "string" }, { type: "null" }] }, currencyEvidence: { anyOf: [{ type: "string" }, { type: "null" }], description: "The exact visible currency symbol or ISO code next to a price, or null when no currency mark/code is visible." }, sections: { type: "array", items: { type: "string" } },
+      sourceLanguage: { type: "string" }, currency: { anyOf: [{ type: "string" }, { type: "null" }] }, currencyEvidence: { anyOf: [{ type: "string" }, { type: "null" }], description: "The exact visible currency symbol or ISO code next to a price, or null when no currency mark/code is visible." }, sections: { type: "array", items: { type: "object", additionalProperties: false, required: ["originalName", "translatedName"], properties: { originalName: { type: "string" }, translatedName: { type: "string" } } } },
       items: { type: "array", items: { type: "object", additionalProperties: false, required, properties } },
     },
   } as const;

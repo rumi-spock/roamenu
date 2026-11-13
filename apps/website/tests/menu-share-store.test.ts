@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { createMenuShare, getMenuShare, normaliseMenu, type SharedMenu } from "../src/services/menu-share-store";
-import { menuPrompt, normaliseMenuPayload } from "../src/services/menu-scanner";
+import { createMenuShare, getMenuShare, InvalidMenuError, normaliseMenu, type SharedMenu } from "../src/services/menu-share-store";
+import { menuPrompt, menuResponseJsonSchema, normaliseMenuPayload } from "../src/services/menu-scanner";
 
 const menu: SharedMenu = {
   sourceLanguage: "en",
@@ -27,7 +27,7 @@ describe("menu share store", () => {
   });
 
   it("creates and retrieves a shared menu in the local fallback store", async () => {
-    const shareId = await createMenuShare(menu);
+    const shareId = await createMenuShare(menu, "user-1");
     expect(shareId).toMatch(/^[0-9a-f-]{36}$/);
     await expect(getMenuShare(shareId)).resolves.toEqual(menu);
   });
@@ -37,7 +37,23 @@ describe("menu share store", () => {
   });
 
   it("rejects menus without items", () => {
+    expect(() => normaliseMenu({ ...menu, items: [] })).toThrow(InvalidMenuError);
     expect(() => normaliseMenu({ ...menu, items: [] })).toThrow("Invalid menu items.");
+  });
+
+  it("caps long text without splitting characters and treats blank optional fields as missing", () => {
+    const [item] = menu.items;
+    const result = normaliseMenu({
+      ...menu,
+      sections: ["🍝".repeat(200)],
+      items: [{ ...item, description: "x".repeat(5_000), pronunciation: "  ", number: "", priceInPence: -5 }],
+    });
+
+    expect(Array.from(result.sections[0] ?? "")).toHaveLength(120);
+    expect(result.items[0]?.description).toHaveLength(2_000);
+    expect(result.items[0]?.pronunciation).toBeNull();
+    expect(result.items[0]?.number).toBeNull();
+    expect(result.items[0]?.priceInPence).toBeNull();
   });
 
   it("returns null for an unknown share ID", async () => {
@@ -48,7 +64,7 @@ describe("menu share store", () => {
     vi.useFakeTimers();
     try {
       process.env.MENU_SHARE_TTL_HOURS = "0.001";
-      const shareId = await createMenuShare(menu);
+      const shareId = await createMenuShare(menu, "user-1");
       vi.advanceTimersByTime(3_601);
       await expect(getMenuShare(shareId)).resolves.toBeNull();
     } finally {
@@ -73,6 +89,21 @@ describe("menu scan bounds", () => {
     expect(prompt).toContain("For GBP, EUR, and USD, convert 12.50 to 1250");
     expect(prompt).toContain("Preserve every visible menu item number exactly");
     expect(prompt).toContain("Do not invent, translate, renumber, or drop an item number");
+  });
+
+  it("asks the provider for original and translated section headings", () => {
+    expect(menuPrompt("en")).toContain("translatedName to that heading written in English");
+    expect(menuResponseJsonSchema().properties.sections.items.required).toEqual(["originalName", "translatedName"]);
+  });
+
+  it("returns translated section headings", () => {
+    const result = normaliseMenuPayload({
+      sourceLanguage: "ja",
+      sections: [{ originalName: "前菜", translatedName: "Starters" }, { originalName: "飲み物", translatedName: "" }, "Desserts"],
+      items: [],
+    });
+
+    expect(result.sections).toEqual(["Starters", "飲み物", "Desserts"]);
   });
 
   it("converts 0-1000 provider coordinates to normalized bounds", () => {

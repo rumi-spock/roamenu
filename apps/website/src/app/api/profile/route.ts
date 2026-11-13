@@ -1,19 +1,21 @@
 import { corsJson, corsOptions } from "@/lib/cors";
-import { getMobileTokenFromRequest } from "@/services/mobile-auth-token";
-import { deleteUserAccountData, getUserProfile, saveUserProfile } from "@/services/user-profile-store";
+import { getRequestId, logError } from "@/lib/observability";
+import { deleteUserAccount } from "@/services/account-deletion";
+import { authenticateMobileRequest } from "@/services/mobile-auth-token";
+import { getUserProfile, saveUserProfile } from "@/services/user-profile-store";
 
-function getUserId(request: Request): string | null {
-  return getMobileTokenFromRequest(request)?.sub ?? null;
+async function getUserId(request: Request): Promise<string | null> {
+  return (await authenticateMobileRequest(request))?.sub ?? null;
 }
 
 export async function GET(request: Request): Promise<Response> {
-  const userId = getUserId(request);
+  const userId = await getUserId(request);
   if (!userId) return corsJson(request, { error: "Authentication required." }, { status: 401 });
   return corsJson(request, { profile: await getUserProfile(userId) });
 }
 
 export async function PUT(request: Request): Promise<Response> {
-  const userId = getUserId(request);
+  const userId = await getUserId(request);
   if (!userId) return corsJson(request, { error: "Authentication required." }, { status: 401 });
 
   let body: unknown;
@@ -32,14 +34,15 @@ export async function PUT(request: Request): Promise<Response> {
 }
 
 export async function DELETE(request: Request): Promise<Response> {
-  const userId = getUserId(request);
+  const userId = await getUserId(request);
   if (!userId) return corsJson(request, { error: "Authentication required." }, { status: 401 });
 
   try {
-    await deleteUserAccountData(userId);
+    await deleteUserAccount(userId);
     return corsJson(request, { success: true });
   } catch (error: unknown) {
-    return corsJson(request, { error: error instanceof Error ? error.message : "Could not delete account data." }, { status: 500 });
+    logError("account_deletion_failed", error, { requestId: getRequestId(request) });
+    return corsJson(request, { error: "Could not delete account data." }, { status: 500 });
   }
 }
 

@@ -1,7 +1,9 @@
 import { NextResponse } from "next/server";
 import { corsJson, corsOptions } from "@/lib/cors";
 import { getRequestId, logEvent } from "@/lib/observability";
+import { getClientIdentifier } from "@/lib/request-security";
 import { createMobileAuthToken } from "@/services/mobile-auth-token";
+import { allowRequest, rateLimitRules } from "@/services/rate-limit";
 import { saveUserProfile } from "@/services/user-profile-store";
 
 export const runtime = "nodejs";
@@ -29,6 +31,9 @@ function configuredGoogleClientIds(): Set<string> {
 export async function POST(request: Request): Promise<NextResponse> {
   const requestId = getRequestId(request);
   logEvent("mobile_auth_request", { provider: "google", action: "login", requestId });
+  if (!(await allowRequest(rateLimitRules.socialLogin, getClientIdentifier(request)))) {
+    return corsJson(request, { code: "rate_limited", error: "Too many sign-in attempts. Try again later." }, { status: 429 });
+  }
   let body: unknown;
   try {
     body = await request.json();

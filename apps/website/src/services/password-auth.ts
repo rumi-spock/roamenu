@@ -1,5 +1,5 @@
 import { randomBytes, randomUUID, scrypt as scryptCallback, timingSafeEqual } from "node:crypto";
-import { getDatabaseClient } from "@/services/database-client";
+import { getDatabaseClient, getDatabaseUrl, type DatabaseTransaction } from "@/services/database-client";
 
 const keyLength = 64;
 const cost = 16_384;
@@ -17,10 +17,6 @@ type PasswordAccount = {
 const memoryAccounts = new Map<string, PasswordAccount>();
 let schemaReady: Promise<void> | null = null;
 
-function getDatabaseUrl(): string | undefined {
-  return process.env.DATABASE_URL ?? process.env.POSTGRES_URL;
-}
-
 function normaliseEmail(email: string): string {
   return email.trim().toLowerCase();
 }
@@ -34,7 +30,7 @@ function deriveKey(password: string, salt: Buffer, length: number, options: { N:
   });
 }
 
-async function ensureSchema(databaseUrl: string): Promise<void> {
+export async function ensurePasswordAccountSchema(databaseUrl: string): Promise<void> {
   if (!schemaReady) {
     const sql = getDatabaseClient(databaseUrl);
     schemaReady = sql`
@@ -85,7 +81,7 @@ export async function createPasswordAccount(email: string, password: string): Pr
   const databaseUrl = getDatabaseUrl();
 
   if (databaseUrl) {
-    await ensureSchema(databaseUrl);
+    await ensurePasswordAccountSchema(databaseUrl);
     const sql = getDatabaseClient(databaseUrl);
     const rows = await sql<Array<{ user_id: string; email: string }>>`
       INSERT INTO password_accounts (user_id, email, password_hash)
@@ -107,7 +103,7 @@ export async function authenticatePasswordAccount(email: string, password: strin
   let account: PasswordAccount | undefined;
 
   if (databaseUrl) {
-    await ensureSchema(databaseUrl);
+    await ensurePasswordAccountSchema(databaseUrl);
     const sql = getDatabaseClient(databaseUrl);
     const rows = await sql<Array<{ user_id: string; email: string; password_hash: string }>>`
       SELECT user_id, email, password_hash FROM password_accounts WHERE email = ${normalisedEmail} LIMIT 1
@@ -120,4 +116,14 @@ export async function authenticatePasswordAccount(email: string, password: strin
 
   if (!account || !(await verifyPassword(password, account.passwordHash))) return null;
   return { userId: account.userId, email: account.email };
+}
+
+export async function deletePasswordAccountForUser(userId: string, transaction: DatabaseTransaction | null): Promise<void> {
+  if (transaction) {
+    await transaction`DELETE FROM password_accounts WHERE user_id = ${userId}`;
+    return;
+  }
+  for (const [email, account] of memoryAccounts) {
+    if (account.userId === userId) memoryAccounts.delete(email);
+  }
 }

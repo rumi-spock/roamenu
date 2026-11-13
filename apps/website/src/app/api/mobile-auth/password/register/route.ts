@@ -1,7 +1,9 @@
 import { corsJson, corsOptions } from "@/lib/cors";
 import { getRequestId, logError, logEvent } from "@/lib/observability";
+import { getClientIdentifier } from "@/lib/request-security";
 import { createMobileAuthToken } from "@/services/mobile-auth-token";
 import { createPasswordAccount, validatePassword } from "@/services/password-auth";
+import { allowRequest, rateLimitRules } from "@/services/rate-limit";
 import { saveUserProfile } from "@/services/user-profile-store";
 
 export const runtime = "nodejs";
@@ -9,6 +11,9 @@ export const runtime = "nodejs";
 export async function POST(request: Request): Promise<Response> {
   const requestId = getRequestId(request);
   logEvent("mobile_auth_request", { provider: "password", action: "register", requestId });
+  if (!(await allowRequest(rateLimitRules.passwordRegistration, getClientIdentifier(request)))) {
+    return corsJson(request, { code: "rate_limited", error: "Too many sign-up attempts. Try again later." }, { status: 429 });
+  }
   let body: unknown;
   try {
     body = await request.json();

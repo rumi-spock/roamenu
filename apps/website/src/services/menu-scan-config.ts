@@ -1,10 +1,13 @@
 const megabyte = 1024 * 1024;
 
+// Vercel rejects request bodies above 4.5 MB before they reach the route.
 const defaults = {
-  maxUploadBytes: 8 * megabyte,
+  maxUploadBytes: 4 * megabyte,
   dailyUserRequests: 15,
+  dailyGlobalRequests: 2_000,
   maxOutputTokens: 8192,
   imageBoundsEnabled: true,
+  scanningEnabled: true,
 } as const;
 
 function integerSetting(name: string, fallback: number, minimum: number, maximum: number): number {
@@ -19,13 +22,22 @@ function booleanSetting(name: string, fallback: boolean): boolean {
   return fallback;
 }
 
-export type MenuScanConfig = Omit<{ [key in keyof typeof defaults]: number }, "imageBoundsEnabled"> & { imageBoundsEnabled: boolean };
+export type MenuScanConfig = {
+  maxUploadBytes: number;
+  dailyUserRequests: number;
+  dailyGlobalRequests: number;
+  maxOutputTokens: number;
+  imageBoundsEnabled: boolean;
+  scanningEnabled: boolean;
+};
 
 export function getMenuScanConfig(): MenuScanConfig {
   return {
     maxUploadBytes: integerSetting("MENU_SCAN_MAX_UPLOAD_BYTES", defaults.maxUploadBytes, megabyte, 25 * megabyte),
     dailyUserRequests: integerSetting("MENU_SCAN_DAILY_USER_REQUESTS", defaults.dailyUserRequests, 1, 10_000),
+    dailyGlobalRequests: integerSetting("MENU_SCAN_DAILY_GLOBAL_REQUESTS", defaults.dailyGlobalRequests, 1, 1_000_000),
     maxOutputTokens: integerSetting("MENU_SCAN_MAX_OUTPUT_TOKENS", defaults.maxOutputTokens, 256, 32_768),
     imageBoundsEnabled: booleanSetting("MENU_SCAN_IMAGE_BOUNDS_ENABLED", defaults.imageBoundsEnabled),
+    scanningEnabled: booleanSetting("MENU_SCAN_ENABLED", defaults.scanningEnabled),
   };
 }

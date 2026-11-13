@@ -1,4 +1,4 @@
-import { getDatabaseClient } from "@/services/database-client";
+import { getDatabaseClient, getDatabaseUrl, type DatabaseTransaction } from "@/services/database-client";
 
 export type UserProfile = {
   userId: string;
@@ -10,11 +10,7 @@ const memoryStore = new Map<string, UserProfile>();
 const maximumDisplayNameLength = 80;
 let schemaReady: Promise<void> | null = null;
 
-function getDatabaseUrl(): string | undefined {
-  return process.env.DATABASE_URL ?? process.env.POSTGRES_URL;
-}
-
-async function ensureSchema(databaseUrl: string): Promise<void> {
+export async function ensureUserProfileSchema(databaseUrl: string): Promise<void> {
   if (!schemaReady) {
     const sql = getDatabaseClient(databaseUrl);
     schemaReady = sql`
@@ -62,7 +58,7 @@ function normaliseDisplayName(value: string): string {
 export async function getUserProfile(userId: string): Promise<UserProfile | null> {
   const databaseUrl = getDatabaseUrl();
   if (databaseUrl) {
-    await ensureSchema(databaseUrl);
+    await ensureUserProfileSchema(databaseUrl);
     const sql = getDatabaseClient(databaseUrl);
     const rows = await sql`SELECT user_id, display_name, food_preferences FROM user_profiles WHERE user_id = ${userId}` as Array<{ user_id: string; display_name: string; food_preferences: unknown }>;
     const profile = rows[0];
@@ -79,7 +75,7 @@ export async function saveUserProfile(userId: string, displayName: string, foodP
   const profile = { userId, displayName: normalisedName, foodPreferences: normaliseFoodPreferences(foodPreferences ?? existingProfile?.foodPreferences) };
   const databaseUrl = getDatabaseUrl();
   if (databaseUrl) {
-    await ensureSchema(databaseUrl);
+    await ensureUserProfileSchema(databaseUrl);
     const sql = getDatabaseClient(databaseUrl);
     await sql`
       INSERT INTO user_profiles (user_id, display_name, food_preferences, updated_at)
@@ -92,12 +88,10 @@ export async function saveUserProfile(userId: string, displayName: string, foodP
   return profile;
 }
 
-export async function deleteUserAccountData(userId: string): Promise<void> {
-  const databaseUrl = getDatabaseUrl();
-  if (databaseUrl) {
-    await ensureSchema(databaseUrl);
-    const sql = getDatabaseClient(databaseUrl);
-    await sql`DELETE FROM user_profiles WHERE user_id = ${userId}`;
+export async function deleteUserProfileForUser(userId: string, transaction: DatabaseTransaction | null): Promise<void> {
+  if (transaction) {
+    await transaction`DELETE FROM user_profiles WHERE user_id = ${userId}`;
+    return;
   }
   memoryStore.delete(userId);
 }

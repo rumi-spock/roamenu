@@ -1,22 +1,12 @@
 import { NextResponse } from "next/server";
 import { getRequestId } from "@/lib/observability";
 
-const defaultAllowedOrigins = new Set([
-  "http://localhost:8081",
-  "http://127.0.0.1:8081",
-  "http://192.168.1.173:8081",
-  "http://localhost:8082",
-  "http://127.0.0.1:8082",
-  "http://192.168.1.173:8082",
-]);
-
+// Native apps send no Origin header; only browser clients (for example Expo web) need configured origins.
 function getAllowedOrigins(): Set<string> {
-  const configuredOrigins = process.env.CORS_ALLOWED_ORIGINS
+  return new Set(process.env.CORS_ALLOWED_ORIGINS
     ?.split(",")
     .map((origin) => origin.trim())
-    .filter(Boolean);
-
-  return new Set([...defaultAllowedOrigins, ...(configuredOrigins ?? [])]);
+    .filter(Boolean) ?? []);
 }
 
 function getCorsOrigin(request: Request): string | null {

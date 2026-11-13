@@ -6,6 +6,13 @@ export function getClientIp(request: Request): string {
   return forwardedIp || request.headers.get("x-real-ip")?.trim() || "unknown";
 }
 
+// Relies on the hosting proxy (Vercel) overwriting X-Forwarded-For; the device header is only a fallback.
+export function getClientIdentifier(request: Request): string {
+  const ipAddress = getClientIp(request);
+  if (ipAddress !== "unknown") return `ip:${ipAddress}`;
+  return `device:${request.headers.get("x-device-id")?.trim().slice(0, 128) || "unknown"}`;
+}
+
 export function hashClientIdentifier(value: string): string {
   return createHash("sha256").update(value).digest("hex");
 }

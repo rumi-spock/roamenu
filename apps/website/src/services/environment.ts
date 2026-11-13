@@ -12,3 +12,7 @@ export function getStorageNamespace(): string {
   const environment = getEnvironment();
   return environment === "production" ? "" : `${environment}:`;
 }
+
+export function isProductionEnvironment(): boolean {
+  return process.env.VERCEL_ENV === "production" || getEnvironment() === "production";
+}
