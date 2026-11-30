@@ -13,5 +13,10 @@ dist/
 # local OS metadata
 .DS_Store
 
-# local signing material
-android/app/debug.keystore
+# local signing material (Android debug builds need their own; see docs/development.md)
+**/android/app/debug.keystore
+*.jks
+
+# build and test output
+*.tsbuildinfo
+coverage/
