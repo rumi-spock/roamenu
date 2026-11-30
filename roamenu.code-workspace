@@ -5,8 +5,8 @@
       "path": "apps/roamenu"
     },
     {
-      "name": "roamenu-website",
-      "path": "../roamenu-website"
+      "name": "website",
+      "path": "apps/website"
     },
     {
       "name": "restaurant-owner",
@@ -15,6 +15,10 @@
     {
       "name": "shared-packages",
       "path": "packages"
+    },
+    {
+      "name": "repository root",
+      "path": "."
     }
   ],
   "settings": {
