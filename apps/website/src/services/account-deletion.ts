@@ -1,8 +1,8 @@
 import { getDatabaseClient, getDatabaseUrl } from "@/services/database-client";
-import { deleteMenuSharesForUser, ensureMenuShareSchema } from "@/services/menu-share-store";
-import { deletePasswordAccountForUser, ensurePasswordAccountSchema } from "@/services/password-auth";
-import { ensureTokenRevocationSchema, revokeUserTokens } from "@/services/token-revocation-store";
-import { deleteUserProfileForUser, ensureUserProfileSchema } from "@/services/user-profile-store";
+import { deleteMenuSharesForUser } from "@/services/menu-share-store";
+import { deletePasswordAccountForUser } from "@/services/password-auth";
+import { revokeUserTokens } from "@/services/token-revocation-store";
+import { deleteUserProfileForUser } from "@/services/user-profile-store";
 
 export async function deleteUserAccount(userId: string): Promise<void> {
   const revokedAfterSeconds = Math.floor(Date.now() / 1000);
@@ -15,11 +15,6 @@ export async function deleteUserAccount(userId: string): Promise<void> {
     return;
   }
 
-  // Schemas must exist before the transaction: the pool has one connection, which the transaction holds.
-  await ensureUserProfileSchema(databaseUrl);
-  await ensurePasswordAccountSchema(databaseUrl);
-  await ensureMenuShareSchema(databaseUrl);
-  await ensureTokenRevocationSchema(databaseUrl);
   await getDatabaseClient(databaseUrl).begin(async (transaction) => {
     await deleteUserProfileForUser(userId, transaction);
     await deletePasswordAccountForUser(userId, transaction);

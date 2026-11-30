@@ -12,7 +12,7 @@ type MobileTokenPayload = {
 
 export class AuthConfigurationError extends Error {}
 
-const tokenLifetimeSeconds = 60 * 60 * 24 * 30;
+export const tokenLifetimeSeconds = 60 * 60 * 24 * 30;
 const minimumProductionSecretLength = 32;
 const knownPlaceholderSecrets = new Set(["replace-with-a-long-random-secret", "roamenu-local-development-secret-change-me"]);
 

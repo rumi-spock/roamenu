@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { getDatabaseClient, getDatabaseUrl, type DatabaseTransaction } from "@/services/database-client";
+import { getDatabaseClient, getDatabaseUrl, toJsonParameter, type DatabaseTransaction } from "@/services/database-client";
 
 export type SharedMenuItem = {
   id: string;
@@ -29,7 +29,6 @@ const limits = {
 } as const;
 
 const memoryStore = new Map<string, { menu: SharedMenu; createdAt: number; ownerUserId: string }>();
-let schemaReady: Promise<void> | null = null;
 
 function getMenuShareTtlMs(): number {
   const configuredHours = Number(process.env.MENU_SHARE_TTL_HOURS ?? defaultShareTtlHours);
@@ -39,25 +38,6 @@ function getMenuShareTtlMs(): number {
 
 function getExpiryCutoff(): Date {
   return new Date(Date.now() - getMenuShareTtlMs());
-}
-
-export async function ensureMenuShareSchema(databaseUrl: string): Promise<void> {
-  if (!schemaReady) {
-    const sql = getDatabaseClient(databaseUrl);
-    schemaReady = sql`
-      CREATE TABLE IF NOT EXISTS menu_shares (
-        share_id TEXT PRIMARY KEY,
-        menu JSONB NOT NULL,
-        created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
-      )
-    `.then(async () => {
-      await sql`ALTER TABLE menu_shares ADD COLUMN IF NOT EXISTS owner_user_id TEXT`;
-    }).catch((error: unknown) => {
-      schemaReady = null;
-      throw error;
-    });
-  }
-  await schemaReady;
 }
 
 // Slices by code point so emoji and other astral characters are never split.
@@ -124,10 +104,9 @@ export async function createMenuShare(value: unknown, ownerUserId: string): Prom
   const shareId = randomUUID();
   const databaseUrl = getDatabaseUrl();
   if (databaseUrl) {
-    await ensureMenuShareSchema(databaseUrl);
+    // Expired shares are removed by the daily clean-up (/api/cron/cleanup).
     const sql = getDatabaseClient(databaseUrl);
-    await sql`DELETE FROM menu_shares WHERE created_at < ${getExpiryCutoff()}`;
-    await sql`INSERT INTO menu_shares (share_id, menu, owner_user_id) VALUES (${shareId}, ${JSON.stringify(menu)}::jsonb, ${ownerUserId})`;
+    await sql`INSERT INTO menu_shares (share_id, menu, owner_user_id) VALUES (${shareId}, ${toJsonParameter(sql, menu)}, ${ownerUserId})`;
   } else {
     memoryStore.set(shareId, { menu, createdAt: Date.now(), ownerUserId });
   }
@@ -137,7 +116,6 @@ export async function createMenuShare(value: unknown, ownerUserId: string): Prom
 export async function getMenuShare(shareId: string): Promise<SharedMenu | null> {
   const databaseUrl = getDatabaseUrl();
   if (databaseUrl) {
-    await ensureMenuShareSchema(databaseUrl);
     const sql = getDatabaseClient(databaseUrl);
     const rows = await sql`SELECT menu FROM menu_shares WHERE share_id = ${shareId} AND created_at >= ${getExpiryCutoff()}` as Array<{ menu: unknown }>;
     return rows[0] ? normaliseMenu(rows[0].menu) : null;
@@ -160,4 +138,21 @@ export async function deleteMenuSharesForUser(userId: string, transaction: Datab
   for (const [shareId, stored] of memoryStore) {
     if (stored.ownerUserId === userId) memoryStore.delete(shareId);
   }
+}
+/** Deletes shares past their lifetime and returns how many were removed. */
+export async function deleteExpiredMenuShares(): Promise<number> {
+  const databaseUrl = getDatabaseUrl();
+  const cutoff = getExpiryCutoff();
+  if (databaseUrl) {
+    const rows = await getDatabaseClient(databaseUrl)`DELETE FROM menu_shares WHERE created_at < ${cutoff} RETURNING share_id`;
+    return rows.length;
+  }
+  let removed = 0;
+  for (const [shareId, stored] of memoryStore) {
+    if (stored.createdAt < cutoff.getTime()) {
+      memoryStore.delete(shareId);
+      removed += 1;
+    }
+  }
+  return removed;
 }

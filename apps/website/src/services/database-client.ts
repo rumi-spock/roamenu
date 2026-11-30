@@ -1,4 +1,4 @@
-import postgres, { type Sql, type TransactionSql } from "postgres";
+import postgres, { type JSONValue, type Sql, type TransactionSql } from "postgres";
 import { isProductionEnvironment } from "./environment";
 
 export type DatabaseTransaction = TransactionSql<Record<string, unknown>>;
@@ -27,4 +27,13 @@ export function getDatabaseClient(databaseUrl: string): Sql<Record<string, unkno
   });
   clients.set(databaseUrl, client);
   return client;
+}
+
+/**
+ * Passes a value as a JSONB parameter. Always use this for JSON columns: interpolating
+ * JSON.stringify(value) with ::jsonb stores the text as a JSON string instead (fixed by migration 0002).
+ */
+export function toJsonParameter(sql: Sql<Record<string, unknown>> | DatabaseTransaction, value: unknown): ReturnType<Sql["json"]> {
+  // Values are plain data from our own validators; the cast only satisfies postgres.js's recursive JSON type.
+  return sql.json(value as JSONValue);
 }

@@ -1,11 +1,13 @@
 import { randomBytes, randomUUID, scryptSync } from "node:crypto";
-import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { GET as health } from "../src/app/api/health/route";
+import { getPendingMigrations, migrations, runMigrations } from "../src/db/migrations";
 import { deleteUserAccount } from "../src/services/account-deletion";
 import { getDatabaseClient } from "../src/services/database-client";
-import { createMenuShare, getMenuShare, type SharedMenu } from "../src/services/menu-share-store";
+import { createMenuShare, deleteExpiredMenuShares, getMenuShare, type SharedMenu } from "../src/services/menu-share-store";
 import { authenticateMobileRequest, createMobileAuthToken } from "../src/services/mobile-auth-token";
 import { authenticatePasswordAccount, createPasswordAccount, needsRehash } from "../src/services/password-auth";
-import { reserveRequest } from "../src/services/rate-limit";
+import { deleteStaleRateLimits, reserveRequest } from "../src/services/rate-limit";
 import { getUserProfile, saveUserProfile } from "../src/services/user-profile-store";
 
 // Runs only against an explicitly provided disposable database, such as the Postgres service in CI.
@@ -19,6 +21,10 @@ const sharedMenu: SharedMenu = {
 };
 
 describe.skipIf(!databaseUrl)("Postgres-backed stores", () => {
+  beforeAll(async () => {
+    await runMigrations(databaseUrl ?? "");
+  });
+
   beforeEach(() => {
     vi.stubEnv("DATABASE_URL", databaseUrl ?? "");
   });
@@ -29,6 +35,69 @@ describe.skipIf(!databaseUrl)("Postgres-backed stores", () => {
 
   afterAll(async () => {
     if (databaseUrl) await getDatabaseClient(databaseUrl).end();
+  });
+
+  it("migrates once, records each version, and reports a healthy database", async () => {
+    await expect(runMigrations(databaseUrl ?? "")).resolves.toEqual([]);
+    await expect(getPendingMigrations(getDatabaseClient(databaseUrl ?? ""))).resolves.toEqual([]);
+    const response = await health();
+    await expect(response.json()).resolves.toEqual({ ok: true, problems: [] });
+  });
+
+  it("converts JSON stored as quoted strings into real JSON", async () => {
+    const sql = getDatabaseClient(databaseUrl ?? "");
+    const key = `legacy-${randomUUID()}`;
+    const shareId = randomUUID();
+    const userId = `legacy-${randomUUID()}`;
+    // The way pre-Phase 3 code wrote these columns.
+    await sql`INSERT INTO scan_rate_limits (client_key, request_times) VALUES (${key}, ${JSON.stringify([1, 2])}::jsonb)`;
+    await sql`INSERT INTO menu_shares (share_id, menu, owner_user_id) VALUES (${shareId}, ${JSON.stringify(sharedMenu)}::jsonb, ${userId})`;
+    await sql`INSERT INTO user_profiles (user_id, display_name, food_preferences) VALUES (${userId}, 'Legacy', ${JSON.stringify([{ id: "p1", label: "nuts" }])}::jsonb)`;
+
+    const fix = migrations.find((migration) => migration.version === "0002");
+    await sql.unsafe(fix?.sql ?? "");
+
+    const [types] = await sql<Array<{ times: string; menu: string; preferences: string }>>`
+      SELECT
+        (SELECT jsonb_typeof(request_times) FROM scan_rate_limits WHERE client_key = ${key}) AS times,
+        (SELECT jsonb_typeof(menu) FROM menu_shares WHERE share_id = ${shareId}) AS menu,
+        (SELECT jsonb_typeof(food_preferences) FROM user_profiles WHERE user_id = ${userId}) AS preferences
+    `;
+    expect(types).toEqual({ times: "array", menu: "object", preferences: "array" });
+    await expect(getMenuShare(shareId)).resolves.toEqual(sharedMenu);
+    await expect(getUserProfile(userId)).resolves.toMatchObject({ foodPreferences: [{ id: "p1", label: "nuts" }] });
+  });
+
+  it("writes JSON columns as real JSON", async () => {
+    const sql = getDatabaseClient(databaseUrl ?? "");
+    const userId = `user-${randomUUID()}`;
+    const shareId = await createMenuShare(sharedMenu, userId);
+    await saveUserProfile(userId, "Json User", [{ id: "p1", label: "dairy" }]);
+    const namespace = `json-${randomUUID()}`;
+    await reserveRequest({ namespace, limit: 5, windowMs: 60_000 }, "user:json");
+    const [types] = await sql<Array<{ menu: string; preferences: string; times: string[] }>>`
+      SELECT
+        (SELECT jsonb_typeof(menu) FROM menu_shares WHERE share_id = ${shareId}) AS menu,
+        (SELECT jsonb_typeof(food_preferences) FROM user_profiles WHERE user_id = ${userId}) AS preferences,
+        ARRAY(SELECT DISTINCT jsonb_typeof(request_times) FROM scan_rate_limits) AS times
+    `;
+    expect(types).toEqual({ menu: "object", preferences: "array", times: ["array"] });
+  });
+
+  it("cleans up expired shares and stale rate-limit records", async () => {
+    const sql = getDatabaseClient(databaseUrl ?? "");
+    const oldShare = randomUUID();
+    const oldKey = `stale-${randomUUID()}`;
+    await sql`INSERT INTO menu_shares (share_id, menu, owner_user_id, created_at) VALUES (${oldShare}, ${sql.json(sharedMenu)}, 'old-user', NOW() - INTERVAL '30 days')`;
+    await sql`INSERT INTO scan_rate_limits (client_key, request_times, updated_at) VALUES (${oldKey}, '[]'::jsonb, NOW() - INTERVAL '3 days')`;
+    const freshShare = await createMenuShare(sharedMenu, `user-${randomUUID()}`);
+
+    expect(await deleteExpiredMenuShares()).toBeGreaterThanOrEqual(1);
+    expect(await deleteStaleRateLimits()).toBeGreaterThanOrEqual(1);
+
+    const remaining = await sql`SELECT share_id FROM menu_shares WHERE share_id IN (${oldShare}, ${freshShare})`;
+    expect(remaining.map((row) => row.share_id)).toEqual([freshShare]);
+    expect(await sql`SELECT 1 FROM scan_rate_limits WHERE client_key = ${oldKey}`).toHaveLength(0);
   });
 
   it("upgrades an older password hash after a successful sign-in", async () => {

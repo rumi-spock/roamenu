@@ -17,7 +17,6 @@ type PasswordAccount = {
 };
 
 const memoryAccounts = new Map<string, PasswordAccount>();
-let schemaReady: Promise<void> | null = null;
 
 function normaliseEmail(email: string): string {
   return email.trim().toLowerCase();
@@ -30,24 +29,6 @@ function deriveKey(password: string, salt: Buffer, length: number, options: { N:
       else resolve(derivedKey as Buffer);
     });
   });
-}
-
-export async function ensurePasswordAccountSchema(databaseUrl: string): Promise<void> {
-  if (!schemaReady) {
-    const sql = getDatabaseClient(databaseUrl);
-    schemaReady = sql`
-      CREATE TABLE IF NOT EXISTS password_accounts (
-        user_id TEXT PRIMARY KEY,
-        email TEXT NOT NULL UNIQUE,
-        password_hash TEXT NOT NULL,
-        created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
-      )
-    `.then(() => undefined).catch((error: unknown) => {
-      schemaReady = null;
-      throw error;
-    });
-  }
-  await schemaReady;
 }
 
 export function validatePassword(password: string): string | null {
@@ -95,7 +76,6 @@ export async function createPasswordAccount(email: string, password: string): Pr
   const databaseUrl = getDatabaseUrl();
 
   if (databaseUrl) {
-    await ensurePasswordAccountSchema(databaseUrl);
     const sql = getDatabaseClient(databaseUrl);
     const rows = await sql<Array<{ user_id: string; email: string }>>`
       INSERT INTO password_accounts (user_id, email, password_hash)
@@ -117,7 +97,6 @@ export async function authenticatePasswordAccount(email: string, password: strin
   let account: PasswordAccount | undefined;
 
   if (databaseUrl) {
-    await ensurePasswordAccountSchema(databaseUrl);
     const sql = getDatabaseClient(databaseUrl);
     const rows = await sql<Array<{ user_id: string; email: string; password_hash: string }>>`
       SELECT user_id, email, password_hash FROM password_accounts WHERE email = ${normalisedEmail} LIMIT 1

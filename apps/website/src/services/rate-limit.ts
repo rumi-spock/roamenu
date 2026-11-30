@@ -1,5 +1,5 @@
 import { hashClientIdentifier } from "@/lib/request-security";
-import { getDatabaseClient, getDatabaseUrl } from "@/services/database-client";
+import { getDatabaseClient, getDatabaseUrl, toJsonParameter } from "@/services/database-client";
 import { getMenuScanConfig } from "@/services/menu-scan-config";
 import { getStorageNamespace } from "./environment";
 
@@ -7,7 +7,6 @@ const minuteMilliseconds = 60_000;
 const dailyWindowMilliseconds = 24 * 60 * minuteMilliseconds;
 const scanAttemptsPerAllowedScan = 3;
 const memoryRequests = new Map<string, number[]>();
-let schemaReady: Promise<void> | null = null;
 
 export type RateLimitRule = { namespace: string; limit: number; windowMs: number };
 export type RequestReservation = { allowed: boolean; release: () => Promise<void> };
@@ -23,23 +22,6 @@ export const rateLimitRules = {
 
 function keyFor(identifier: string, namespace: string): string {
   return hashClientIdentifier(`${getStorageNamespace()}${namespace}:${identifier}`);
-}
-
-async function ensureSchema(databaseUrlValue: string): Promise<void> {
-  if (!schemaReady) {
-    const database = getDatabaseClient(databaseUrlValue);
-    schemaReady = database`
-      CREATE TABLE IF NOT EXISTS scan_rate_limits (
-        client_key TEXT PRIMARY KEY,
-        request_times JSONB NOT NULL,
-        updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
-      )
-    `.then(() => undefined).catch((error: unknown) => {
-      schemaReady = null;
-      throw error;
-    });
-  }
-  await schemaReady;
 }
 
 export async function reserveRequest(rule: RateLimitRule, identifier: string): Promise<RequestReservation> {
@@ -59,7 +41,6 @@ export async function reserveRequest(rule: RateLimitRule, identifier: string): P
   }
 
   const database = getDatabaseClient(databaseUrlValue);
-  await ensureSchema(databaseUrlValue);
   // The row lock serialises concurrent reservations for the same key, so the limit check is exact.
   const allowed = await database.begin(async (transaction) => {
     await transaction`
@@ -72,7 +53,7 @@ export async function reserveRequest(rule: RateLimitRule, identifier: string): P
     if (recentRequests.length >= rule.limit) return false;
     await transaction`
       UPDATE scan_rate_limits
-      SET request_times = ${JSON.stringify([...recentRequests, now])}::jsonb, updated_at = NOW()
+      SET request_times = ${toJsonParameter(transaction, [...recentRequests, now])}, updated_at = NOW()
       WHERE client_key = ${key}
     `;
     return true;
@@ -99,7 +80,7 @@ async function releaseDatabaseRequest(databaseUrlValue: string, key: string, tim
     requestTimes.splice(index, 1);
     await transaction`
       UPDATE scan_rate_limits
-      SET request_times = ${JSON.stringify(requestTimes)}::jsonb, updated_at = NOW()
+      SET request_times = ${toJsonParameter(transaction, requestTimes)}, updated_at = NOW()
       WHERE client_key = ${key}
     `;
   });
@@ -147,4 +128,25 @@ export async function reserveAiScan(userId: string): Promise<AiScanReservation> 
       await globalQuota.release();
     },
   };
+}
+
+// The longest rule window is one day, so a row untouched for longer only holds expired request times.
+const staleRateLimitMilliseconds = dailyWindowMilliseconds + 60 * minuteMilliseconds;
+
+/** Deletes rate-limit records with no request inside any window and returns how many were removed. */
+export async function deleteStaleRateLimits(): Promise<number> {
+  const databaseUrl = getDatabaseUrl();
+  const cutoff = Date.now() - staleRateLimitMilliseconds;
+  if (databaseUrl) {
+    const rows = await getDatabaseClient(databaseUrl)`DELETE FROM scan_rate_limits WHERE updated_at < ${new Date(cutoff)} RETURNING client_key`;
+    return rows.length;
+  }
+  let removed = 0;
+  for (const [key, requestTimes] of memoryRequests) {
+    if (requestTimes.every((time) => time < cutoff)) {
+      memoryRequests.delete(key);
+      removed += 1;
+    }
+  }
+  return removed;
 }
