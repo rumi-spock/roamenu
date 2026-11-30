@@ -1,0 +1,13 @@
+{
+  "name": "roamenu-monorepo",
+  "private": true,
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "check": "npm run type-check --workspaces --if-present && npm run lint --workspaces --if-present && npm test --workspaces --if-present",
+    "website": "npm run dev --workspace roamenu-website",
+    "app": "npm start --workspace roamenu"
+  }
+}

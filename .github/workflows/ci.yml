@@ -3,7 +3,7 @@ name: CI
 on:
   pull_request:
   push:
-    branches: [main, preview]
+    branches: [main]
 
 permissions:
   contents: read
@@ -13,7 +13,7 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  verify:
+  website:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     services:
@@ -30,6 +30,9 @@ jobs:
           --health-retries 10
     env:
       ROAMENU_TEST_DATABASE_URL: postgres://postgres:postgres@localhost:5432/postgres
+    defaults:
+      run:
+        working-directory: apps/website
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
@@ -37,9 +40,34 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
+        working-directory: .
       - run: npm run lint
       - name: Generate Next.js route types
         run: npx next typegen
       - run: npx tsc --noEmit
       - run: npm test
       - run: npm run build
+
+  apps:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        app: [roamenu, restaurant-owner]
+    defaults:
+      run:
+        working-directory: apps/${{ matrix.app }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+        working-directory: .
+      - run: npm run type-check
+      - run: npm run lint
+      - run: npm run format:check
+      - if: matrix.app == 'roamenu'
+        run: npm test

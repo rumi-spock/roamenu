@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "main": "node_modules/expo/AppEntry.js",
+  "main": "index.ts",
   "scripts": {
     "start": "expo start",
     "android": "expo run:android",
@@ -15,10 +15,10 @@
     "format:check": "prettier --ignore-path ../../.prettierignore --check . ../../packages"
   },
   "dependencies": {
-    "@roamenu/shared-utils": "file:../../packages/shared-utils",
+    "@roamenu/shared-utils": "*",
     "expo": "^58.0.21",
     "expo-status-bar": "~58.0.4",
-    "react": "^19.3.0",
+    "react": "19.3.0",
     "react-native": "^0.88.0"
   },
   "devDependencies": {
