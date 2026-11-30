@@ -45,19 +45,48 @@ const sectionLabels: Record<string, Record<string, string>> = {
 };
 
 const sectionAliases: Record<string, string> = {
-  all: 'all', todo: 'all', tudo: 'all', alles: 'all',
-  starter: 'starters', starters: 'starters', entrantes: 'starters', entradas: 'starters', voorgerechten: 'starters',
-  main: 'mains', mains: 'mains', 'main courses': 'mains', 'platos principales': 'mains', 'pratos principais': 'mains', hoofdgerechten: 'mains',
-  dessert: 'desserts', desserts: 'desserts', postres: 'desserts', sobremesas: 'desserts',
-  drink: 'drinks', drinks: 'drinks', bebidas: 'drinks', dranken: 'drinks',
-  breakfast: 'breakfast', desayuno: 'breakfast', 'pequeno-almoço': 'breakfast', ontbijt: 'breakfast',
-  salad: 'salads', salads: 'salads', ensaladas: 'salads', saladas: 'salads', salades: 'salads',
-  side: 'sides', sides: 'sides', guarniciones: 'sides', acompanhamentos: 'sides', bijgerechten: 'sides',
+  all: 'all',
+  todo: 'all',
+  tudo: 'all',
+  alles: 'all',
+  starter: 'starters',
+  starters: 'starters',
+  entrantes: 'starters',
+  entradas: 'starters',
+  voorgerechten: 'starters',
+  main: 'mains',
+  mains: 'mains',
+  'main courses': 'mains',
+  'platos principales': 'mains',
+  'pratos principais': 'mains',
+  hoofdgerechten: 'mains',
+  dessert: 'desserts',
+  desserts: 'desserts',
+  postres: 'desserts',
+  sobremesas: 'desserts',
+  drink: 'drinks',
+  drinks: 'drinks',
+  bebidas: 'drinks',
+  dranken: 'drinks',
+  breakfast: 'breakfast',
+  desayuno: 'breakfast',
+  'pequeno-almoço': 'breakfast',
+  ontbijt: 'breakfast',
+  salad: 'salads',
+  salads: 'salads',
+  ensaladas: 'salads',
+  saladas: 'salads',
+  salades: 'salads',
+  side: 'sides',
+  sides: 'sides',
+  guarniciones: 'sides',
+  acompanhamentos: 'sides',
+  bijgerechten: 'sides',
 };
 
 export function translateMenuSection(section: string, language: string): string {
   const canonical = sectionAliases[section.trim().toLocaleLowerCase().replace(/\s+/g, ' ')];
-  return canonical ? sectionLabels[canonical][language] ?? sectionLabels[canonical].en : section;
+  return canonical ? (sectionLabels[canonical][language] ?? sectionLabels[canonical].en) : section;
 }
 
 export function normalisePreferenceLabel(value: string): string {
@@ -65,19 +94,30 @@ export function normalisePreferenceLabel(value: string): string {
 }
 
 function comparableText(value: string): string {
-  return value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+  return value
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLocaleLowerCase()
+    .replace(/[^\p{L}\p{N}]+/gu, ' ')
+    .trim();
 }
 
 export function applyPreferenceMatches(items: MenuItem[], preferences: MenuPreference[]): MenuItem[] {
   return items.map((item) => {
-    const searchableText = comparableText([item.originalName, item.translatedName, item.description, ...item.allergens].join(' '));
-    const matchedPreferences = preferences.filter((preference) => searchableText.includes(comparableText(preference.label))).map((preference) => preference.label);
+    const searchableText = comparableText(
+      [item.originalName, item.translatedName, item.description, ...item.allergens].join(' '),
+    );
+    const matchedPreferences = preferences
+      .filter((preference) => searchableText.includes(comparableText(preference.label)))
+      .map((preference) => preference.label);
     return { ...item, matchedPreferences };
   });
 }
 
 export function menuItemKey(item: Pick<MenuItem, 'originalName' | 'translatedName' | 'priceInPence'>): string {
-  return [item.originalName, item.translatedName, item.priceInPence ?? ''].map((value) => comparableText(String(value))).join('|');
+  return [item.originalName, item.translatedName, item.priceInPence ?? '']
+    .map((value) => comparableText(String(value)))
+    .join('|');
 }
 
 export type MergedScanPage = {
@@ -87,7 +127,11 @@ export type MergedScanPage = {
 };
 
 // Each scanned page numbers its sections from 0, so page items are remapped onto the merged section list.
-export function mergeScanPage(current: { sections: string[]; items: MenuItem[] }, page: { sections: string[]; items: MenuItem[] }, pageNumber: number): MergedScanPage {
+export function mergeScanPage(
+  current: { sections: string[]; items: MenuItem[] },
+  page: { sections: string[]; items: MenuItem[] },
+  pageNumber: number,
+): MergedScanPage {
   const sections = [...current.sections];
   const sectionIndexes = page.sections.map((section) => {
     const key = comparableText(section);
@@ -98,7 +142,10 @@ export function mergeScanPage(current: { sections: string[]; items: MenuItem[] }
   });
   const pageItems = page.items.map((item) => ({
     ...item,
-    section: item.section !== null && item.section >= 0 && item.section < sectionIndexes.length ? sectionIndexes[item.section] : null,
+    section:
+      item.section !== null && item.section >= 0 && item.section < sectionIndexes.length
+        ? sectionIndexes[item.section]
+        : null,
   }));
   const isAdditionalPage = current.items.length > 0;
   const seenKeys = new Set(current.items.map(menuItemKey));
@@ -116,7 +163,9 @@ export function mergeScanPage(current: { sections: string[]; items: MenuItem[] }
 export function formatMenuPrice(priceInMinorUnits: number, currency: string | null, language: string): string {
   if (!currency || currency === '__UNKNOWN__') {
     try {
-      return new Intl.NumberFormat(language, { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(priceInMinorUnits / 100);
+      return new Intl.NumberFormat(language, { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(
+        priceInMinorUnits / 100,
+      );
     } catch {
       return (priceInMinorUnits / 100).toFixed(2);
     }
@@ -124,7 +173,7 @@ export function formatMenuPrice(priceInMinorUnits: number, currency: string | nu
   try {
     const formatter = new Intl.NumberFormat(language, { style: 'currency', currency });
     const fractionDigits = formatter.resolvedOptions().maximumFractionDigits ?? 2;
-    return formatter.format(priceInMinorUnits / (10 ** fractionDigits));
+    return formatter.format(priceInMinorUnits / 10 ** fractionDigits);
   } catch {
     return `${currency} ${priceInMinorUnits}`;
   }

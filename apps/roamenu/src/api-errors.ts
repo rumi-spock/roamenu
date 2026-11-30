@@ -9,9 +9,24 @@ export const networkErrorCode = 'network_error';
 export type ApiErrorContext = 'general' | 'share';
 
 type ErrorMessageKey =
-  | 'invalidCredentials' | 'accountExists' | 'invalidEmail' | 'invalidPassword' | 'invalidName' | 'providerRejected'
-  | 'rateLimited' | 'scanLimit' | 'busy' | 'unavailable' | 'imageTooLarge' | 'invalidImage' | 'menuTooLarge'
-  | 'shareTooLarge' | 'sessionExpired' | 'linkExpired' | 'network' | 'generic';
+  | 'invalidCredentials'
+  | 'accountExists'
+  | 'invalidEmail'
+  | 'invalidPassword'
+  | 'invalidName'
+  | 'providerRejected'
+  | 'rateLimited'
+  | 'scanLimit'
+  | 'busy'
+  | 'unavailable'
+  | 'imageTooLarge'
+  | 'invalidImage'
+  | 'menuTooLarge'
+  | 'shareTooLarge'
+  | 'sessionExpired'
+  | 'linkExpired'
+  | 'network'
+  | 'generic';
 
 type ErrorMessages = Record<ErrorMessageKey, string>;
 

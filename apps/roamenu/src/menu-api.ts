@@ -42,7 +42,11 @@ type SignInBody = ErrorBody & { token?: string; accessToken?: string; profile?: 
 export type SignInResult = ApiFailure & { token?: string; profile?: UserProfile | null };
 
 function failure(data: ErrorBody | null, fallback: string): ApiFailure {
-  return { code: data?.code, error: data?.error ?? fallback, limit: typeof data?.limit === 'number' ? data.limit : undefined };
+  return {
+    code: data?.code,
+    error: data?.error ?? fallback,
+    limit: typeof data?.limit === 'number' ? data.limit : undefined,
+  };
 }
 
 function networkFailure(error: unknown): ApiFailure {
@@ -91,7 +95,11 @@ export class MenuApi {
 
   /** `nonce` is the raw value; Apple must have been given its SHA-256. */
   appleLogin(identityToken: string, nonce: string, displayName?: string): Promise<SignInResult> {
-    return this.signIn('/api/mobile-auth/apple', { identityToken, nonce, displayName }, 'Unable to sign in with Apple.');
+    return this.signIn(
+      '/api/mobile-auth/apple',
+      { identityToken, nonce, displayName },
+      'Unable to sign in with Apple.',
+    );
   }
 
   passwordLogin(email: string, password: string): Promise<SignInResult> {
@@ -99,7 +107,11 @@ export class MenuApi {
   }
 
   passwordRegister(email: string, password: string, displayName: string): Promise<SignInResult> {
-    return this.signIn('/api/mobile-auth/password/register', { email, password, displayName }, 'Unable to create your account.');
+    return this.signIn(
+      '/api/mobile-auth/password/register',
+      { email, password, displayName },
+      'Unable to create your account.',
+    );
   }
 
   private headers(): Record<string, string> {
@@ -141,7 +153,10 @@ export class MenuApi {
     }
   }
 
-  async saveProfile(displayName: string, foodPreferences: MenuPreference[]): Promise<ApiFailure & { profile?: UserProfile }> {
+  async saveProfile(
+    displayName: string,
+    foodPreferences: MenuPreference[],
+  ): Promise<ApiFailure & { profile?: UserProfile }> {
     try {
       const response = await fetch(`${this.baseUrl}/api/profile`, {
         method: 'PUT',
@@ -149,7 +164,9 @@ export class MenuApi {
         body: JSON.stringify({ displayName, foodPreferences }),
       });
       const data = await readJson<ErrorBody & { profile?: UserProfile }>(response);
-      return response.ok && data?.profile ? { profile: data.profile } : failure(data, 'Unable to save your preferences.');
+      return response.ok && data?.profile
+        ? { profile: data.profile }
+        : failure(data, 'Unable to save your preferences.');
     } catch (error) {
       return networkFailure(error);
     }
@@ -162,7 +179,9 @@ export class MenuApi {
         headers: this.headers(),
       });
       const data = await readJson<ErrorBody & { success?: boolean }>(response);
-      return response.ok && data?.success ? { success: true } : { success: false, ...failure(data, 'Unable to delete your account.') };
+      return response.ok && data?.success
+        ? { success: true }
+        : { success: false, ...failure(data, 'Unable to delete your account.') };
     } catch (error) {
       return { success: false, ...networkFailure(error) };
     }

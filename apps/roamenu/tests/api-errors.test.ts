@@ -4,9 +4,23 @@ import { apiErrorMessage, networkErrorCode } from '../src/api-errors';
 
 // Mirrors apiErrorCodes in roamenu-website/src/lib/api-error.ts. Codes the user can act on get their own message.
 const specificCodes = [
-  'authentication_required', 'invalid_credentials', 'provider_rejected', 'account_exists', 'invalid_email', 'invalid_password',
-  'invalid_display_name', 'rate_limited', 'scan_limit_reached', 'daily_capacity_reached', 'scanning_disabled', 'invalid_image',
-  'image_too_large', 'menu_too_large', 'not_found', 'service_unavailable', networkErrorCode,
+  'authentication_required',
+  'invalid_credentials',
+  'provider_rejected',
+  'account_exists',
+  'invalid_email',
+  'invalid_password',
+  'invalid_display_name',
+  'rate_limited',
+  'scan_limit_reached',
+  'daily_capacity_reached',
+  'scanning_disabled',
+  'invalid_image',
+  'image_too_large',
+  'menu_too_large',
+  'not_found',
+  'service_unavailable',
+  networkErrorCode,
 ];
 
 describe('apiErrorMessage', () => {
@@ -22,7 +36,9 @@ describe('apiErrorMessage', () => {
   });
 
   it('fills in the daily scan limit', () => {
-    expect(apiErrorMessage('en', { code: 'scan_limit_reached', limit: 15 })).toBe('You have reached your daily limit of 15 scans. Try again tomorrow.');
+    expect(apiErrorMessage('en', { code: 'scan_limit_reached', limit: 15 })).toBe(
+      'You have reached your daily limit of 15 scans. Try again tomorrow.',
+    );
     expect(apiErrorMessage('ja', { code: 'scan_limit_reached', limit: 15 })).toContain('15');
   });
 

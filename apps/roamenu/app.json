@@ -23,9 +23,7 @@
         "foregroundImage": "./assets/icon.png",
         "backgroundColor": "#FFF4D6"
       },
-      "permissions": [
-        "android.permission.RECORD_AUDIO"
-      ]
+      "permissions": ["android.permission.RECORD_AUDIO"]
     },
     "userInterfaceStyle": "automatic",
     "plugins": [
