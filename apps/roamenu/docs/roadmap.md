@@ -6,11 +6,11 @@ Covers all three projects: the consumer app (`apps/roamenu`), the restaurant-own
 
 | Phase | Status |
 |---|---|
-| 0. Automated checks (CI) | Website done; **app CI workflow still missing** |
+| 0. Automated checks (CI) | Done (app CI added in Phase 4; first run happens when the branch is pushed) |
 | 1. Critical security, cost and correctness fixes | Done; website part not yet deployed |
 | 2. Hardening and consistent API responses | Done (item 6, shorter tokens, skipped); not yet deployed |
 | 3. Database foundation | Done except item 1 (needs you); not yet deployed |
-| 4. Consumer app quality | To do |
+| 4. Consumer app quality | Done; needs testing on a phone, and a live Japanese/Chinese scan check |
 | 5. Repositories, shared definitions, documentation | To do |
 | 6. Product improvements | To do |
 
@@ -156,26 +156,42 @@ npx expo start --clear          # daily development once the build is installed
 4. **Indexes (done):** migration `0003`.
 5. **Scheduled clean-up (done).** `/api/cron/cleanup`, run daily by Vercel Cron (`vercel.json`) and protected by `CRON_SECRET`. It deletes expired shares, rate-limit records untouched for over 25 hours, and token revocations older than the 30-day token lifetime. Share creation no longer does clean-up.
 
-## Phase 4 — Consumer app quality
+## Phase 4 — Consumer app quality (done 2026-11-30)
 
-1. **Testable logic.** Move core logic into tested modules: a versioned saved-scan format that upgrades the old one, preference matching, and speech locales. `mergeScanPage()` is already done.
-2. **Split the main screen.** Apply automatic formatting once, in a separate commit. Then split `src/MenuScanner.tsx` (about 1,200 lines) without changing how the app behaves:
-   - hooks: auth session, UI text, scan session, speech, share link;
-   - components: sign-in, scan home, result tabs/list/image view, account, QR, preference prompt, scan progress.
+1. **Testable logic.** Tested modules in `src/`:
+   - `saved-scan.ts`: versioned saved-scan format; version 1 scans are upgraded when loaded.
+   - `locale.ts`: device, speech and scan languages.
+   - `auth-form.ts`: sign-in form checks.
+   - `menu-domain.ts`: preference parsing, image label layout and progress messages.
+2. **Main screen split.** Formatting was applied in its own commit.
+   - `MenuScanner.tsx` went from about 3,500 formatted lines to about 260.
+   - Hooks in `src/hooks/`, components in `src/components/`.
+   - A few small bugs were fixed along the way (see the commit message).
 3. **Translations.**
-   - Create one typed translation list in `packages/shared-utils`, falling back to English. Server translation packs only override known keys.
-   - Remove the Split Mesa and trip/expense text from `roamenu-website/src/services/mobile-page-translation-packs.ts` and the website README.
-   - Translate the remaining hard-coded English texts: "Scan failed", "Large menu detected", "Copied", "Share menu", "Delete account", "Speech unavailable", "Scan a menu", "Add another page", "Menu pages", "Scan to open this menu", "Close" and "Unable to prepare the QR code."
-4. **Interface fixes:**
-   - Ask before changing language, offering to keep the current menu.
-   - Japanese and Chinese scan results: add `ja` and `zh-CN` to the website's `menuScanLanguages` and the app's `scanLanguages`, then run a live check.
-   - Use a virtualised list for long menus.
-   - Keep page images in the documents folder; they are currently in a cache folder the phone can clear.
-   - Remove microphone permissions: `RECORD_AUDIO` in `app.json`, and `microphonePermission: false` in the image-picker plugin.
-   - Set `userInterfaceStyle` to `light` until a dark theme exists.
-   - Show a clear error when `EXPO_PUBLIC_API_URL` is missing; the current fallback uses the wrong port.
-   - Delete the unused `ViewModeIconGallery` and its icon variants.
-5. **Tooling.** Add ESLint (Expo config) and Prettier to both apps, and run them in CI.
+   - `packages/shared-utils/src/app-text.ts` holds every interface string in all 14 languages; a test checks each language covers every key.
+   - Downloaded packs only replace keys the app knows. The website's packs use older key names, so they now only matter for existing test builds and can be removed once those are retired.
+   - The website packs and README no longer contain Split Mesa or trip/expense text.
+4. **Interface fixes.**
+   - The app asks before changing language.
+   - Menus can be scanned into Japanese and Simplified Chinese.
+   - Long menus use a virtualised list.
+   - Page images are kept in the documents folder.
+   - No microphone permission; light appearance only.
+   - A setup screen appears when `EXPO_PUBLIC_API_URL` is missing.
+   - The unused icon gallery is deleted.
+   - Native files (`ios/`, `android/`) were updated as well as `app.json`, because EAS builds use the committed folders.
+5. **Tooling.**
+   - ESLint (Expo config) and Prettier in both apps.
+   - `.github/workflows/apps-ci.yml` runs the type check, lint, format check and tests.
+
+**Still to check:**
+- Test on a phone:
+  - sign-in with all methods;
+  - scan, add a page and restore;
+  - share, QR code and speech;
+  - change language (both choices);
+  - delete account.
+- Run a live scan with the app set to Japanese and to Chinese, against the website from this branch.
 
 ## Phase 5 — Repositories, shared definitions, documentation
 
@@ -247,13 +263,18 @@ npx expo start --clear          # daily development once the build is installed
   - `npm run lint`, `npx tsc --noEmit`, `npm test` and `npm run build`.
   - On a fresh checkout, run `npx next typegen` before `tsc`.
   - After removing a route, delete `.next/dev/types`; the dev server recreates it.
-- **Apps** (`apps/roamenu`, `apps/restaurant-owner`): `npm run type-check`, and `npm test` for the consumer app.
+- **Apps** (`apps/roamenu`, `apps/restaurant-owner`): `npm run type-check`, `npm run lint`, `npm run format:check` (or `npm run format` to fix), and `npm test` for the consumer app.
 - **Tests must never touch the real database or AI providers.** `vitest.config.ts` blanks `DATABASE_URL`, `GEMINI_API_KEY` and `OPENAI_API_KEY`, because direnv exports the real values into your shell.
-- **Postgres integration tests** run in the website's CI. To run them locally, install Postgres first (`brew install postgresql@17`; it is not currently installed), then use a throwaway database:
+- **Postgres integration tests** run in the website's CI. Locally (no Homebrew needed), the `embedded-postgres` npm package runs a throwaway server. Install it in a temporary folder, not in the project:
   ```sh
-  PGTMP=$(mktemp -d /tmp/roamenu-pg.XXXXXX)
-  initdb -D "$PGTMP/data" -U postgres -A trust --no-instructions
-  pg_ctl -D "$PGTMP/data" -o "-p 55432 -k $PGTMP -c listen_addresses=127.0.0.1" -l "$PGTMP/log" -w start
-  ROAMENU_TEST_DATABASE_URL=postgres://postgres@127.0.0.1:55432/postgres npx vitest run tests/postgres.integration.test.ts
-  pg_ctl -D "$PGTMP/data" -m fast -w stop && rm -rf "$PGTMP"
+  PGTMP=$(mktemp -d /tmp/roamenu-pg.XXXXXX) && cd "$PGTMP" && npm init -y >/dev/null && npm install embedded-postgres
+  cat > start.mjs <<'JS'
+  import EmbeddedPostgres from "embedded-postgres";
+  const pg = new EmbeddedPostgres({ databaseDir: "./data", user: "postgres", password: "postgres", port: 54329, persistent: false });
+  await pg.initialise(); await pg.start(); await pg.createDatabase("roamenu_test"); console.log("READY");
+  process.on("SIGINT", async () => { await pg.stop(); process.exit(0); });
+  JS
+  node start.mjs   # leave running; Ctrl+C stops it and deletes the data
+  # In another terminal, from roamenu-website:
+  ROAMENU_TEST_DATABASE_URL=postgres://postgres:postgres@localhost:54329/roamenu_test npx vitest run
   ```
