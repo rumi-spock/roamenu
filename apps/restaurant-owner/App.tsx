@@ -14,7 +14,7 @@ export default function App() {
         <Text style={styles.eyebrow}>ROAMENU FOR RESTAURANTS</Text>
         <Text style={styles.title}>Create a menu guests can understand.</Text>
         <Text style={styles.description}>
-          Start with your restaurant's original menu. You will review the source details before anything is published.
+          Start with your restaurant&apos;s original menu. You will review the source details before anything is published.
         </Text>
 
         <View style={styles.panel}>
