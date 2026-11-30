@@ -1,26 +1,30 @@
 # Roamenu improvement roadmap
 
-Covers all three projects: the consumer app (`apps/roamenu`), the restaurant-owner app (`apps/restaurant-owner`) and the website/API (`../roamenu-website`). Last updated 2026-11-13.
+Covers all three projects: the consumer app (`apps/roamenu`), the restaurant-owner app (`apps/restaurant-owner`) and the website/API (`../roamenu-website`). Last updated 2026-11-30.
 
 ## Status
 
 | Phase | Status |
 |---|---|
-| 0. Automated checks (CI) | Done |
-| 1. Critical security, cost and correctness fixes | Done |
-| 2. Hardening and consistent API responses | Next |
-| 3. Database foundation | To do |
+| 0. Automated checks (CI) | Website done; **app CI workflow still missing** |
+| 1. Critical security, cost and correctness fixes | Done; website part not yet deployed |
+| 2. Hardening and consistent API responses | Done (item 6, shorter tokens, skipped); not yet deployed |
+| 3. Database foundation | Next |
 | 4. Consumer app quality | To do |
 | 5. Repositories, shared definitions, documentation | To do |
 | 6. Product improvements | To do |
 
-The Phase 0 and 1 changes were left uncommitted on 2026-11-13 for review. Include the website's `.env.example`, which git previously ignored and is now allowed by `.gitignore`.
+### Release plan
+
+Work happens on branches and ships together once tested end to end:
+- Website: `feature/opus_redesign` in `roamenu-website` (Phases 1 onwards). Production still runs `main`.
+- App: `feature/phase-2` in this repository (Phase 2 onwards). Phase 1 app changes are already on `main`.
+- When everything is ready: merge both, complete "Before deploying or releasing" below, deploy the website, then build and release the app.
+- Release the app at the same time as the website: from Phase 2, Apple sign-in requires a nonce that older builds don't send.
 
 ### What Phases 0 and 1 delivered
 
-- **CI.** `.github/workflows/ci.yml` in both repositories:
-  - Website: lint, type check, tests (including Postgres integration tests against a CI database) and build.
-  - Apps: type check and tests.
+- **CI.** `.github/workflows/ci.yml` in the website repository: lint, type check, tests (including Postgres integration tests against a CI database) and build. The app repository has no workflow yet; it should run type check and tests for both apps.
 - **Sign-in and accounts:**
   - Login tokens carry an issue time and can be revoked.
   - Account deletion removes the profile, password login and share links in one transaction, and revokes existing tokens.
@@ -65,6 +69,8 @@ Scans have no per-network limit, because diners on shared restaurant, hotel or m
 - [ ] After deploying, `GET /api/health` returns 200. It returns 503 when production is missing the database or a strong `AUTH_SECRET`.
 - [ ] Set up an alert on the log event `menu_scan_daily_global_limit_reached`.
 - [ ] Any development or preview build installed before Phase 1 must be rebuilt, because `expo-secure-store` is native code. Expo Go already includes it.
+- [ ] Release the new app build together with the website: Phase 2 Apple sign-in fails on older builds because they send no nonce.
+- [ ] Upgrade Next.js: 16.4.4 has a known security advisory (`next build` and `next dev` stop to report it).
 
 ## Development builds (testing on your phone without using Expo's build quota)
 
@@ -116,25 +122,24 @@ npx expo start --clear          # daily development once the build is installed
 - Several app variants on one device: https://docs.expo.dev/tutorial/eas/multiple-app-variants/
 - iOS Developer Mode: https://docs.expo.dev/guides/ios-developer-mode/
 
-## Phase 2 — Hardening and consistent API responses (next)
+## Phase 2 — Hardening and consistent API responses (done 2026-11-30)
 
-1. **Error format.** One error helper next to `corsJson`. Every route returns `{ code, error }` with documented codes. Never return raw exception text on 500 errors. The quota error keeps its current wording and adds a `limit` field.
-2. **App errors and tokens.** The app shows translated messages based on `code`. It accepts `token` or `accessToken`; the server returns both for one release, then only `token`.
-3. **Passwords.** Use scrypt with p=5, which meets OWASP guidance at the same memory cost. Re-hash on the next successful sign-in. Run a dummy hash for unknown emails, so timing doesn't reveal which accounts exist.
+1. **Error format.** `apiError()` in `src/lib/api-error.ts` (website) lists every code. All routes return `{ code, error }`, and 500 errors never include exception text. The daily quota error is now `scan_limit_reached` with the original wording plus a `limit` field.
+2. **App errors and tokens.**
+   - `src/api-errors.ts` (app) turns codes into messages in all 14 languages; unknown codes get a generic message, never server text.
+   - Every sign-in route returns both `token` and `accessToken`, and the app accepts either. **Follow-up:** once no tester uses a pre-Phase 2 build, drop `accessToken` from the server.
+3. **Passwords.** scrypt with p=5. Older hashes are upgraded on the next successful sign-in, and unknown emails run a dummy hash.
 4. **Small fixes:**
-   - Apple sign-in nonce: the app generates it and the server verifies it.
-   - Send the Gemini key in the `x-goog-api-key` header instead of the URL.
-   - Ignore `ROAMENU_DEBUG` in production.
-5. **Security headers** in `next.config.ts`: nosniff, referrer policy, frame-ancestors and permissions policy. Add a Content-Security-Policy in report-only mode first, following the Next.js 16 guide in `node_modules/next/dist/docs`.
-6. **Optional:** shorter login tokens with silent refresh.
-7. **Privacy policy and terms.**
-   - Name the processors: Google Gemini, OpenAI when enabled, Vercel, the database host.
-   - State how long each kind of data is kept: shares 7 days, rate-limit records about a day, scans on the device only, accounts until deletion.
-   - Say exactly what account deletion removes, and that a hashed scan counter is kept so deleting an account can't reset the quota.
+   - Apple sign-in nonce: the app hashes a random nonce with `expo-crypto`, and the server requires the raw value and checks it.
+   - The Gemini key is sent in the `x-goog-api-key` header.
+   - `ROAMENU_DEBUG` is ignored in production.
+5. **Security headers** on every page: nosniff, referrer policy, `X-Frame-Options: DENY`, permissions policy, and a report-only CSP. **Follow-up:** after a few days without CSP warnings in the browser console, rename the header to `Content-Security-Policy` to enforce it.
+6. **Skipped:** shorter login tokens with silent refresh.
+7. **Privacy policy** names the processors (Google Gemini, OpenAI, Vercel, Aiven, Google and Apple sign-in), how long each kind of data is kept, and what account deletion removes. **Check before launch:** confirm production also uses Aiven, and have the text reviewed. The terms were not changed.
 
 ## Phase 3 — Database foundation (after Phase 1; can run alongside Phase 4)
 
-1. **Separate databases.** Confirm preview and production use separate databases. The code labels only rate-limit records by environment, which suggests they share one.
+1. **Separate databases.** Confirm preview and production use separate databases. The code labels only rate-limit records by environment, which suggests they share one. The local `DATABASE_URL` points at an Aiven server named `…-splitmesa`, so Roamenu may also share a server with the Split Mesa project; give Roamenu its own database.
 2. **Migrations.** Add versioned SQL migrations with a small `npm run db:migrate` runner and a `schema_migrations` table.
    - Baseline the current tables: `user_profiles`, `password_accounts`, `menu_shares` (including `owner_user_id`), `scan_rate_limits` and `revoked_user_tokens`.
    - Then remove the lazy `ensure*Schema` functions.
@@ -240,7 +245,7 @@ npx expo start --clear          # daily development once the build is installed
   - After removing a route, delete `.next/dev/types`; the dev server recreates it.
 - **Apps** (`apps/roamenu`, `apps/restaurant-owner`): `npm run type-check`, and `npm test` for the consumer app.
 - **Tests must never touch the real database or AI providers.** `vitest.config.ts` blanks `DATABASE_URL`, `GEMINI_API_KEY` and `OPENAI_API_KEY`, because direnv exports the real values into your shell.
-- **Postgres integration tests** against a throwaway local database (Homebrew Postgres is installed):
+- **Postgres integration tests** run in the website's CI. To run them locally, install Postgres first (`brew install postgresql@17`; it is not currently installed), then use a throwaway database:
   ```sh
   PGTMP=$(mktemp -d /tmp/roamenu-pg.XXXXXX)
   initdb -D "$PGTMP/data" -U postgres -A trust --no-instructions

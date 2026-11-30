@@ -23,6 +23,7 @@ export type MenuScanResult = {
   items: MenuItem[];
   code?: string;
   error?: string;
+  limit?: number;
 };
 
 export type SharedMenu = {

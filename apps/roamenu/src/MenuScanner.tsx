@@ -5,6 +5,7 @@ import * as ImagePicker from 'expo-image-picker';
 import * as Linking from 'expo-linking';
 import * as Speech from 'expo-speech';
 import * as AppleAuthentication from 'expo-apple-authentication';
+import * as Crypto from 'expo-crypto';
 import { AccessTokenRequest, makeRedirectUri } from 'expo-auth-session';
 import * as Google from 'expo-auth-session/providers/google';
 import QRCode from 'qrcode';
@@ -14,6 +15,7 @@ import { StatusBar } from 'expo-status-bar';
 import { Circle, Path, Rect, Svg } from 'react-native-svg';
 import { languageOptions, type SharedLanguage } from '@roamenu/shared-utils/translations';
 import { applyPreferenceMatches, formatMenuPrice, mergeScanPage, normalisePreferenceLabel, translateMenuSection, type MenuItem, type MenuPreference, type MenuScanResult } from './menu-domain';
+import { apiErrorMessage } from './api-errors';
 import { clearAuthToken, loadAuthToken, MenuApi, saveAuthToken, type UserProfile } from './menu-api';
 import { extractSharedMenuId } from './shared-menu-link';
 import { findOcrBounds, inspectMenuImage } from './services/mobile-ocr';
@@ -196,18 +198,6 @@ const passwordAuthLabels: Record<SharedLanguage, PasswordAuthLabels> = {
   ja: { signIn: 'メールアドレスでログイン', createAccount: 'アカウントを作成', displayName: '名前', email: 'メールアドレス', password: 'パスワード', confirmPassword: 'パスワードを確認', useAtLeast: '12文字以上で入力してください。', switchToRegister: 'アカウントが必要ですか？作成する', switchToSignIn: 'すでにアカウントをお持ちですか？ログイン', orContinueWith: 'または次で続行', emailRequired: '有効なメールアドレスを入力してください。', passwordTooShort: 'パスワードは12文字以上で入力してください。', nameLength: '名前は2～80文字で入力してください。', passwordsMismatch: 'パスワードが一致しません。', authFailed: '認証に失敗しました。' },
   ko: { signIn: '이메일로 로그인', createAccount: '계정 만들기', displayName: '이름', email: '이메일', password: '비밀번호', confirmPassword: '비밀번호 확인', useAtLeast: '12자 이상 입력하세요.', switchToRegister: '계정이 없나요? 계정 만들기', switchToSignIn: '이미 계정이 있나요? 로그인', orContinueWith: '또는 다음으로 계속하기', emailRequired: '유효한 이메일 주소를 입력하세요.', passwordTooShort: '비밀번호는 12자 이상이어야 합니다.', nameLength: '이름은 2~80자여야 합니다.', passwordsMismatch: '비밀번호가 일치하지 않습니다.', authFailed: '인증에 실패했습니다.' },
 };
-
-function localiseAuthError(error: string, labels: PasswordAuthLabels): string {
-  if (error.startsWith('Google ')) return error;
-  if (error.startsWith('Mock ')) return error;
-  if (error.includes('valid email') || error.includes('Email and password')) return labels.emailRequired;
-  if (error.includes('at least 12')) return labels.passwordTooShort;
-  if (error.includes('between 2 and 80')) return labels.nameLength;
-  if (error.includes('Passwords do not match')) return labels.passwordsMismatch;
-  if (error === 'Network request failed.') return 'Unable to reach the authentication server.';
-  if (error === 'Authentication failed.' || error === 'Sign-in failed.' || error.includes('Authentication succeeded') || error.includes('Unable to')) return labels.authFailed;
-  return labels.authFailed;
-}
 
 const extraUiText: Partial<Record<UiLanguage, ExtraUiText>> = {
   es: { copyMenuLink: 'Copiar enlace del menú', shareOnWhatsApp: 'Compartir por WhatsApp', showQr: 'Mostrar QR', allergens: 'Puede contener:', saveForNextTime: 'Guardar para la próxima vez' },
@@ -392,7 +382,7 @@ export default function MenuScanner() {
       if (!active) return;
       if (!result.menu) {
         setLoading(false);
-        Alert.alert('Shared menu', result.error ?? 'Unable to load the shared menu.');
+        Alert.alert('Shared menu', apiErrorMessage(language, result));
         return;
       }
       const sharedItems = result.menu.items.map((item) => ({ ...item, matchedPreferences: [] }));
@@ -499,7 +489,7 @@ export default function MenuScanner() {
       }
       return api.googleLogin(accessToken).then(async (result) => {
         if (!result.token) {
-          setAuthError(localiseAuthError(result.error ?? 'Sign-in failed.', authLabels));
+          setAuthError(apiErrorMessage(language, result));
           setGoogleBusy(false);
           return;
         }
@@ -575,7 +565,7 @@ export default function MenuScanner() {
       ? await api.passwordRegister(email, authPassword, displayName)
       : await api.passwordLogin(email, authPassword);
     if (!result.token) {
-      setAuthError(localiseAuthError(result.error ?? 'Authentication failed.', authLabels));
+      setAuthError(apiErrorMessage(language, result));
       setPasswordAuthBusy(false);
       return;
     }
@@ -599,7 +589,7 @@ export default function MenuScanner() {
       setAuthError('');
       const result = await api.mockLogin(mockUserName);
       if (!result.token) {
-        setAuthError(localiseAuthError(result.error ?? 'Mock login failed.', authLabels));
+        setAuthError(apiErrorMessage(language, result));
         return;
       }
       await saveAuthToken(result.token);
@@ -611,7 +601,7 @@ export default function MenuScanner() {
         setPreferenceInput(profileResult.profile.foodPreferences.map((preference) => preference.label).join(', '));
       } else {
         api.setAuthToken(null);
-        setAuthError(localiseAuthError(profileResult.error ?? 'Mock login did not return a profile.', authLabels));
+        setAuthError(apiErrorMessage(language, profileResult));
       }
     } catch (error) {
       setAuthError(`Mock login failed: ${error instanceof Error ? error.message : 'Unknown error.'}`);
@@ -635,17 +625,21 @@ export default function MenuScanner() {
     }
     setAppleBusy(true);
     try {
+      // Apple puts the hashed nonce in the identity token; the server checks it against the raw value.
+      const rawNonce = Crypto.randomUUID();
+      const hashedNonce = await Crypto.digestStringAsync(Crypto.CryptoDigestAlgorithm.SHA256, rawNonce);
       const credential = await AppleAuthentication.signInAsync({
         requestedScopes: [AppleAuthentication.AppleAuthenticationScope.FULL_NAME, AppleAuthentication.AppleAuthenticationScope.EMAIL],
+        nonce: hashedNonce,
       });
       if (!credential.identityToken) {
         setAuthError('Apple did not return an identity token.');
         return;
       }
       const name = [credential.fullName?.givenName, credential.fullName?.familyName].filter(Boolean).join(' ').trim();
-      const result = await api.appleLogin(credential.identityToken, name || undefined);
+      const result = await api.appleLogin(credential.identityToken, rawNonce, name || undefined);
       if (!result.token) {
-        setAuthError(localiseAuthError(result.error ?? 'Sign-in failed.', authLabels));
+        setAuthError(apiErrorMessage(language, result));
         return;
       }
       await saveAuthToken(result.token);
@@ -661,7 +655,7 @@ export default function MenuScanner() {
       setPreferenceInput(nextProfile.foodPreferences.map((preference) => preference.label).join(', '));
     } catch (error) {
       if ((error as { code?: string }).code !== 'ERR_REQUEST_CANCELED') {
-        setAuthError(localiseAuthError(error instanceof Error ? error.message : 'Sign-in failed.', authLabels));
+        setAuthError(authLabels.authFailed);
       }
     } finally {
       setAppleBusy(false);
@@ -678,7 +672,7 @@ export default function MenuScanner() {
 
   const saveScanResult = async (result: MenuScanResult, imageUri: string, imageAspectRatio: number, pageCount: number, isAdditionalPage: boolean) => {
     if (result.error) {
-      Alert.alert('Scan failed', result.error);
+      Alert.alert('Scan failed', apiErrorMessage(language, result));
       return;
     }
     const positionedItems = result.items.map((item) => {
@@ -740,7 +734,7 @@ export default function MenuScanner() {
       const pageCount = isAdditionalPage ? scanPageCount + 1 : 1;
       await saveScanResult(result, image.uri, image.width / image.height, pageCount, isAdditionalPage);
     } catch (error) {
-      Alert.alert('Scan failed', error instanceof Error ? error.message : 'Please try again.');
+      Alert.alert('Scan failed', apiErrorMessage(language, {}));
     } finally {
       setLoading(false);
       setScanPreviewUri(null);
@@ -754,7 +748,7 @@ export default function MenuScanner() {
     if (saveForNextTime && profile && next.length > 0) {
       const result = await api.saveProfile(profile.displayName, next);
       if (result.profile) setProfile(result.profile);
-      else Alert.alert('Preferences', result.error ?? 'Could not save preferences.');
+      else Alert.alert('Preferences', apiErrorMessage(language, result));
     }
     setPromptVisible(false);
     if (selectedAsset) {
@@ -805,7 +799,7 @@ export default function MenuScanner() {
     const result = await api.deleteProfile();
     if (!result.success) {
       setAccountBusy(false);
-      Alert.alert('Delete account', result.error ?? 'Unable to delete your account.');
+      Alert.alert('Delete account', apiErrorMessage(language, result));
       return;
     }
     await logout();
@@ -907,7 +901,7 @@ export default function MenuScanner() {
     if (savePreferences && profile) {
       const result = await api.saveProfile(profile.displayName, next);
       if (result.profile) setProfile(result.profile);
-      else Alert.alert('Preferences', result.error ?? 'Could not save preferences.');
+      else Alert.alert('Preferences', apiErrorMessage(language, result));
     }
   };
 
@@ -926,7 +920,7 @@ export default function MenuScanner() {
       setDisplayNameInput(result.profile.displayName);
       setDisplayNameEditing(false);
     } else {
-      Alert.alert('Display name', result.error ?? 'Could not save your display name.');
+      Alert.alert('Display name', apiErrorMessage(language, result));
     }
   };
 
@@ -938,7 +932,7 @@ export default function MenuScanner() {
       const sharedItems = items.map(({ matchedPreferences: _matched, ...item }) => item);
       const share = await api.createMenuShare({ sourceLanguage, currency: detectedCurrency === '__UNKNOWN__' ? null : detectedCurrency, sections, items: sharedItems });
       if (!share.shareId) {
-        Alert.alert('Share menu', share.error ?? 'Unable to create a share link.');
+        Alert.alert('Share menu', apiErrorMessage(language, share, 'share'));
         return null;
       }
       setShareId(share.shareId);
