@@ -9,7 +9,7 @@ Covers all three projects: the consumer app (`apps/roamenu`), the restaurant-own
 | 0. Automated checks (CI) | Website done; **app CI workflow still missing** |
 | 1. Critical security, cost and correctness fixes | Done; website part not yet deployed |
 | 2. Hardening and consistent API responses | Done (item 6, shorter tokens, skipped); not yet deployed |
-| 3. Database foundation | Next |
+| 3. Database foundation | Done except item 1 (needs you); not yet deployed |
 | 4. Consumer app quality | To do |
 | 5. Repositories, shared definitions, documentation | To do |
 | 6. Product improvements | To do |
@@ -18,7 +18,8 @@ Covers all three projects: the consumer app (`apps/roamenu`), the restaurant-own
 
 Work happens on branches and ships together once tested end to end:
 - Website: `feature/opus_redesign` in `roamenu-website` (Phases 1 onwards). Production still runs `main`.
-- App: `feature/phase-2` in this repository (Phase 2 onwards). Phase 1 app changes are already on `main`.
+- App: `feature/opus_redesign` in this repository (Phase 2 onwards). Phase 1 app changes are already on `main`.
+- All phases go on these two branches; no branch per phase.
 - When everything is ready: merge both, complete "Before deploying or releasing" below, deploy the website, then build and release the app.
 - Release the app at the same time as the website: from Phase 2, Apple sign-in requires a nonce that older builds don't send.
 
@@ -62,16 +63,22 @@ Scans have no per-network limit, because diners on shared restaurant, hotel or m
 
 - [ ] **Vercel production environment:**
   - `AUTH_SECRET` is a unique random value of at least 32 characters (for example `openssl rand -base64 48`).
-  - `DATABASE_URL` is set.
+  - `DATABASE_URL` is set, and points at a database used only by Roamenu production (see Phase 3 item 1).
+  - `CRON_SECRET` is set (`openssl rand -base64 32`). Vercel sends it to the daily clean-up; without it, expired shares and rate-limit records are never deleted.
   - Remove `MENU_SHARE_TTL_HOURS=2` if present, so the 7-day default applies.
   - Set `MENU_SCAN_DAILY_GLOBAL_REQUESTS` if 2,000 a day doesn't suit your budget.
   - Set `CORS_ALLOWED_ORIGINS` only if a browser client needs the API.
-- [ ] After deploying, `GET /api/health` returns 200. It returns 503 when production is missing the database or a strong `AUTH_SECRET`.
+- [ ] **Before deploying**, run the database migrations against production (the app no longer creates tables itself):
+  ```sh
+  cd roamenu-website
+  DATABASE_URL='<production URL from Vercel>' npm run db:migrate
+  ```
+  It is safe to run more than once, and on a database the old code already set up. Run it again whenever a deployment adds a migration (`src/db/migrations.ts`).
+- [ ] After deploying, `GET /api/health` returns `{"ok":true,"problems":[]}`. Otherwise `problems` names what to fix: `auth_secret`, `database_url`, `database_unreachable` or `migrations_pending`.
+- [ ] In Vercel → the project → Settings → Cron Jobs, check that `/api/cron/cleanup` is listed (daily at 03:00 UTC). After its first run, the logs show `cleanup_completed` with counts.
 - [ ] Set up an alert on the log event `menu_scan_daily_global_limit_reached`.
 - [ ] Any development or preview build installed before Phase 1 must be rebuilt, because `expo-secure-store` is native code. Expo Go already includes it.
 - [ ] Release the new app build together with the website: Phase 2 Apple sign-in fails on older builds because they send no nonce.
-- [ ] Upgrade Next.js: 16.4.4 has a known security advisory (`next build` and `next dev` stop to report it).
-
 ## Development builds (testing on your phone without using Expo's build quota)
 
 Local builds compile on your Mac, with no Expo servers or Expo account involved, so they don't count toward your build quota.
@@ -140,17 +147,14 @@ npx expo start --clear          # daily development once the build is installed
 ## Phase 3 — Database foundation (after Phase 1; can run alongside Phase 4)
 
 1. **Separate databases.** Confirm preview and production use separate databases. The code labels only rate-limit records by environment, which suggests they share one. The local `DATABASE_URL` points at an Aiven server named `…-splitmesa`, so Roamenu may also share a server with the Split Mesa project; give Roamenu its own database.
-2. **Migrations.** Add versioned SQL migrations with a small `npm run db:migrate` runner and a `schema_migrations` table.
-   - Baseline the current tables: `user_profiles`, `password_accounts`, `menu_shares` (including `owner_user_id`), `scan_rate_limits` and `revoked_user_tokens`.
-   - Then remove the lazy `ensure*Schema` functions.
-   - The database client allows one connection (`max: 1`), so never run setup queries inside a transaction.
-3. **Fix how JSON is stored (bug found in Phase 1).**
-   - Writes like `${JSON.stringify(value)}::jsonb` store JSON as a quoted string instead of real JSON. This is why the old quota check never worked on Postgres.
-   - Switch writes to `sql.json(value)`, then convert existing rows with `UPDATE … SET col = (col #>> '{}')::jsonb WHERE jsonb_typeof(col) = 'string'`.
-   - Affected columns: `scan_rate_limits.request_times`, `menu_shares.menu` and `user_profiles.food_preferences`.
-   - The readers currently accept both formats; keep that until the migration has run everywhere.
-4. **Indexes:** `menu_shares(created_at)`, `menu_shares(owner_user_id)` and `scan_rate_limits(updated_at)`.
-5. **Scheduled clean-up.** Add a Vercel Cron route protected by `CRON_SECRET` that deletes expired shares and stale rate-limit rows. Then remove the clean-up from share creation.
+2. **Migrations (done).** `src/db/migrations.ts` holds numbered migrations, applied by `npm run db:migrate` and recorded in `schema_migrations`.
+   - The runner uses its own connection, an advisory lock, and one transaction per migration.
+   - `0001` is the baseline of the five existing tables, written with `IF NOT EXISTS` so it is safe on existing databases.
+   - The lazy `ensure*Schema` functions are gone. A database must be migrated before the website uses it; `/api/health` reports `migrations_pending` until it is.
+   - `npm run db:migrate` reads `DATABASE_URL` from the shell only (direnv provides it locally), not from `.env.local`.
+3. **JSON storage fix (done).** All JSON writes go through `toJsonParameter()` (`sql.json`), and migration `0002` converts existing quoted-string rows. The readers still accept both formats; that can be removed once `0002` has run everywhere.
+4. **Indexes (done):** migration `0003`.
+5. **Scheduled clean-up (done).** `/api/cron/cleanup`, run daily by Vercel Cron (`vercel.json`) and protected by `CRON_SECRET`. It deletes expired shares, rate-limit records untouched for over 25 hours, and token revocations older than the 30-day token lifetime. Share creation no longer does clean-up.
 
 ## Phase 4 — Consumer app quality
 
