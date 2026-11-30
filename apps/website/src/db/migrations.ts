@@ -65,6 +65,24 @@ export const migrations: Migration[] = [
       CREATE INDEX IF NOT EXISTS scan_rate_limits_updated_at_idx ON scan_rate_limits (updated_at);
     `,
   },
+  {
+    version: "0004",
+    description: "Rename priceInPence to priceMinor in stored shared menus",
+    // Prices are not always pence. Reading code accepts both names, so this can run before or after deploying.
+    sql: `
+      UPDATE menu_shares
+      SET menu = jsonb_set(menu, '{items}', (
+        SELECT COALESCE(jsonb_agg(
+          CASE WHEN item ? 'priceInPence'
+            THEN (item - 'priceInPence') || jsonb_build_object('priceMinor', item -> 'priceInPence')
+            ELSE item END
+          ORDER BY position), '[]'::jsonb)
+        FROM jsonb_array_elements(menu -> 'items') WITH ORDINALITY AS entries(item, position)
+      ))
+      WHERE jsonb_typeof(menu -> 'items') = 'array'
+        AND EXISTS (SELECT 1 FROM jsonb_array_elements(menu -> 'items') AS entries(item) WHERE item ? 'priceInPence');
+    `,
+  },
 ];
 
 export const latestMigrationVersion = migrations[migrations.length - 1].version;

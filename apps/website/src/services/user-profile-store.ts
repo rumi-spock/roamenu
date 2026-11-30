@@ -1,10 +1,8 @@
 import { getDatabaseClient, getDatabaseUrl, toJsonParameter, type DatabaseTransaction } from "@/services/database-client";
 
-export type UserProfile = {
-  userId: string;
-  displayName: string;
-  foodPreferences: Array<{ id: string; label: string }>;
-};
+import type { UserProfile } from "@roamenu/contracts";
+
+export type { UserProfile };
 
 const memoryStore = new Map<string, UserProfile>();
 const maximumDisplayNameLength = 80;

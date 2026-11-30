@@ -12,7 +12,7 @@ import { createSavedScan, parseSavedScan, savedScanPageCount, savedScanVersion, 
 const item = (overrides: Partial<MenuItem> = {}): MenuItem => ({
   id: 'soup',
   number: null,
-  priceInPence: 650,
+  priceMinor: 650,
   originalName: 'Sopa del día',
   translatedName: 'Soup of the day',
   pronunciation: null,
@@ -61,7 +61,7 @@ describe('saved scans', () => {
       {
         id: 'saved-0',
         number: null,
-        priceInPence: null,
+        priceMinor: null,
         originalName: 'Erwtensoep',
         translatedName: 'Erwtensoep',
         pronunciation: null,
@@ -76,6 +76,13 @@ describe('saved scans', () => {
       ['file:///b.jpg', 1],
     ]);
     expect(savedScanPageCount(scan!)).toBe(2);
+  });
+
+  it('reads the price saved under its old name by version 2', () => {
+    const { priceMinor: price, ...rest } = toSavedItems([item()])[0];
+    const scan = parseSavedScan(JSON.stringify({ version: 2, items: [{ ...rest, priceInPence: price }], pages: [] }));
+    expect(scan?.items[0]).toMatchObject({ priceMinor: 650 });
+    expect(scan?.items[0]).not.toHaveProperty('priceInPence');
   });
 
   it('ignores missing, corrupt, or empty scans', () => {

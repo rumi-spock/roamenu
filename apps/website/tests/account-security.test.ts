@@ -11,7 +11,7 @@ const sharedMenu: SharedMenu = {
   sourceLanguage: "en",
   currency: "GBP",
   sections: [],
-  items: [{ id: "item-1", number: null, priceInPence: 900, originalName: "Soup", translatedName: "Soup", pronunciation: null, description: "", allergens: [], section: null }],
+  items: [{ id: "item-1", number: null, priceMinor: 900, originalName: "Soup", translatedName: "Soup", pronunciation: null, description: "", allergens: [], section: null }],
 };
 
 function requestWithToken(token: string): Request {

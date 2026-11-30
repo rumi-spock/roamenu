@@ -114,9 +114,11 @@ export function useScanSession(language: SharedLanguage, text: AppText) {
         return;
       }
       const menu: SharedMenu = result.menu;
+      // Shared menus have no photo, so their dishes have no image positions.
+      const items = menu.items.map((item) => ({ ...item, bounds: null }));
       showResults({
         ...emptyScan,
-        items: withoutMatches(menu.items),
+        items: withoutMatches(items),
         sections: menu.sections,
         currency: menu.currency ?? unknownCurrency,
         sourceLanguage: menu.sourceLanguage || 'en',
@@ -128,7 +130,7 @@ export function useScanSession(language: SharedLanguage, text: AppText) {
           sourceLanguage: menu.sourceLanguage,
           currency: menu.currency,
           sections: menu.sections,
-          items: menu.items,
+          items,
           shareId,
           pages: [],
         }),

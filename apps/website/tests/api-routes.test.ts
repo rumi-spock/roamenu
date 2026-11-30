@@ -14,7 +14,7 @@ const sharedMenu = {
   sourceLanguage: "en",
   currency: null,
   sections: ["Soups"],
-  items: [{ id: "item-1", number: "1", priceInPence: 900, originalName: "Sopa", translatedName: "Soup", pronunciation: null, description: "", allergens: [], section: 0 }],
+  items: [{ id: "item-1", number: "1", priceMinor: 900, originalName: "Sopa", translatedName: "Soup", pronunciation: null, description: "", allergens: [], section: 0 }],
 };
 
 function signedInUser(): { userId: string; token: string } {

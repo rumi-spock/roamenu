@@ -9,7 +9,7 @@ const menu: SharedMenu = {
   items: [{
     id: "pasta-1",
     number: "1",
-    priceInPence: 1250,
+    priceMinor: 1250,
     originalName: "Pasta ai funghi",
     translatedName: "Mushroom pasta",
     pronunciation: "PAH-sta",
@@ -46,14 +46,22 @@ describe("menu share store", () => {
     const result = normaliseMenu({
       ...menu,
       sections: ["🍝".repeat(200)],
-      items: [{ ...item, description: "x".repeat(5_000), pronunciation: "  ", number: "", priceInPence: -5 }],
+      items: [{ ...item, description: "x".repeat(5_000), pronunciation: "  ", number: "", priceMinor: -5 }],
     });
 
     expect(Array.from(result.sections[0] ?? "")).toHaveLength(120);
     expect(result.items[0]?.description).toHaveLength(2_000);
     expect(result.items[0]?.pronunciation).toBeNull();
     expect(result.items[0]?.number).toBeNull();
-    expect(result.items[0]?.priceInPence).toBeNull();
+    expect(result.items[0]?.priceMinor).toBeNull();
+  });
+
+  it("reads the price under its old name from older app builds", () => {
+    const legacyItem: Record<string, unknown> = { ...menu.items[0], priceInPence: 1290 };
+    delete legacyItem.priceMinor;
+    const result = normaliseMenu({ ...menu, items: [legacyItem] });
+    expect(result.items[0]?.priceMinor).toBe(1290);
+    expect(result.items[0]).not.toHaveProperty("priceInPence");
   });
 
   it("returns null for an unknown share ID", async () => {
@@ -106,6 +114,11 @@ describe("menu scan bounds", () => {
     expect(result.sections).toEqual(["Starters", "飲み物", "Desserts"]);
   });
 
+  it("accepts the old price field name from the AI provider", () => {
+    const result = normaliseMenuPayload({ items: [{ originalName: "Sopa", translatedName: "Soup", priceInPence: 450 }] });
+    expect(result.items[0]?.priceMinor).toBe(450);
+  });
+
   it("converts 0-1000 provider coordinates to normalized bounds", () => {
     const result = normaliseMenuPayload({
       sourceLanguage: "en",
@@ -113,7 +126,7 @@ describe("menu scan bounds", () => {
       sections: [],
       items: [{
         number: null,
-        priceInPence: null,
+        priceMinor: null,
         originalName: "Pasta",
         translatedName: "Pasta",
         pronunciation: null,
@@ -133,7 +146,7 @@ describe("menu scan bounds", () => {
       currency: "USD",
       currencyEvidence: null,
       sections: [],
-      items: [{ originalName: "Pasta", translatedName: "Pasta", priceInPence: 1250 }],
+      items: [{ originalName: "Pasta", translatedName: "Pasta", priceMinor: 1250 }],
     });
 
     expect(result.currency).toBeNull();
@@ -146,7 +159,7 @@ describe("menu scan bounds", () => {
       currency: "GBP",
       currencyEvidence: "£",
       sections: [],
-      items: [{ originalName: "Pasta", translatedName: "Pasta", priceInPence: 1250 }],
+      items: [{ originalName: "Pasta", translatedName: "Pasta", priceMinor: 1250 }],
     });
 
     expect(result.currency).toBe("GBP");

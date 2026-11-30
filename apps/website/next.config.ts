@@ -29,6 +29,8 @@ const securityHeaders = [
 ];
 
 const nextConfig: NextConfig = {
+  // Workspace packages are TypeScript source, so Next.js compiles them.
+  transpilePackages: ["@roamenu/contracts"],
   cacheComponents: false,
   headers() {
     return [{ source: "/:path*", headers: securityHeaders }];

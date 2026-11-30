@@ -17,7 +17,7 @@ const sharedMenu: SharedMenu = {
   sourceLanguage: "en",
   currency: "EUR",
   sections: ["Starters"],
-  items: [{ id: "item-1", number: "1", priceInPence: 750, originalName: "Sopa", translatedName: "Soup", pronunciation: null, description: "", allergens: ["celery"], section: 0 }],
+  items: [{ id: "item-1", number: "1", priceMinor: 750, originalName: "Sopa", translatedName: "Soup", pronunciation: null, description: "", allergens: ["celery"], section: 0 }],
 };
 
 describe.skipIf(!databaseUrl)("Postgres-backed stores", () => {
@@ -66,6 +66,21 @@ describe.skipIf(!databaseUrl)("Postgres-backed stores", () => {
     expect(types).toEqual({ times: "array", menu: "object", preferences: "array" });
     await expect(getMenuShare(shareId)).resolves.toEqual(sharedMenu);
     await expect(getUserProfile(userId)).resolves.toMatchObject({ foodPreferences: [{ id: "p1", label: "nuts" }] });
+  });
+
+  it("renames priceInPence to priceMinor in stored shared menus", async () => {
+    const sql = getDatabaseClient(databaseUrl ?? "");
+    const shareId = randomUUID();
+    const legacyItems = sharedMenu.items.map(({ priceMinor, ...item }) => ({ ...item, priceInPence: priceMinor }));
+    await sql`INSERT INTO menu_shares (share_id, menu, owner_user_id) VALUES (${shareId}, ${sql.json({ ...sharedMenu, items: legacyItems })}, 'legacy-owner')`;
+
+    const rename = migrations.find((migration) => migration.version === "0004");
+    await sql.unsafe(rename?.sql ?? "");
+
+    const [row] = await sql<Array<{ item: Record<string, unknown> }>>`SELECT menu -> 'items' -> 0 AS item FROM menu_shares WHERE share_id = ${shareId}`;
+    expect(row.item).toMatchObject({ priceMinor: 750, originalName: "Sopa" });
+    expect(row.item).not.toHaveProperty("priceInPence");
+    await expect(getMenuShare(shareId)).resolves.toEqual(sharedMenu);
   });
 
   it("writes JSON columns as real JSON", async () => {

@@ -15,7 +15,8 @@
     "next": "16.4.6",
     "postgres": "^3.4.9",
     "react": "19.3.0",
-    "react-dom": "19.3.0"
+    "react-dom": "19.3.0",
+    "@roamenu/contracts": "*"
   },
   "devDependencies": {
     "@types/node": "^20",

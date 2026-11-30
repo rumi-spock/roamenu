@@ -1,19 +1,6 @@
-export const supportedLanguages = [
-  'en',
-  'es',
-  'pt',
-  'nl',
-  'uk',
-  'ro',
-  'lt',
-  'sv',
-  'fi',
-  'nb',
-  'da',
-  'zh-CN',
-  'ja',
-  'ko',
-] as const;
+import { appLanguages } from '@roamenu/contracts';
+
+export const supportedLanguages = appLanguages;
 export type SharedLanguage = (typeof supportedLanguages)[number];
 export type TranslationSource = 'embedded' | 'download';
 export type SharedLanguageOption = {

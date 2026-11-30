@@ -1,8 +1,10 @@
+import { readPriceMinor } from '@roamenu/contracts';
 import type { MenuItem, MenuItemBounds } from './menu-domain';
 
 // The most recent scan is kept on the device so it can be reopened later.
 // Version 1 had no version field and stored the first page image at the top level.
-export const savedScanVersion = 2;
+// Version 2 called the price priceInPence; version 3 calls it priceMinor.
+export const savedScanVersion = 3;
 
 export type SavedMenuItem = Omit<MenuItem, 'matchedPreferences'>;
 export type SavedScanPage = { imageUri: string; imageAspectRatio: number; items: SavedMenuItem[] };
@@ -37,7 +39,7 @@ function parseItem(value: unknown, index: number): SavedMenuItem | null {
   return {
     id: stringOr(value.id, `saved-${index}`),
     number: stringOr(value.number, null),
-    priceInPence: numberOr(value.priceInPence, null),
+    priceMinor: readPriceMinor(value),
     originalName: value.originalName,
     translatedName: stringOr(value.translatedName, value.originalName),
     pronunciation: stringOr(value.pronunciation, null),

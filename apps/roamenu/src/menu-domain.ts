@@ -1,36 +1,22 @@
-export type MenuPreference = { id: string; label: string };
-export type MenuItemBounds = { x: number; y: number; width: number; height: number };
+import type {
+  FoodPreference,
+  MenuItem as ApiMenuItem,
+  MenuItemBounds,
+  MenuScanResult as ApiMenuScanResult,
+  SharedMenu,
+} from '@roamenu/contracts';
 
-export type MenuItem = {
-  id: string;
-  number: string | null;
-  priceInPence: number | null;
-  originalName: string;
-  translatedName: string;
-  pronunciation: string | null;
-  description: string;
-  allergens: string[];
-  section: number | null;
-  bounds: MenuItemBounds | null;
-  matchedPreferences: string[];
-};
+export type { MenuItemBounds, SharedMenu };
+export type MenuPreference = FoodPreference;
 
-export type MenuScanResult = {
-  sourceLanguage: string;
-  currency: string | null;
-  currencyEvidence: string | null;
-  sections: string[];
+/** A dish as the app shows it: the API item plus the user's preferences it matches. */
+export type MenuItem = ApiMenuItem & { matchedPreferences: string[] };
+
+export type MenuScanResult = Omit<ApiMenuScanResult, 'items'> & {
   items: MenuItem[];
   code?: string;
   error?: string;
   limit?: number;
-};
-
-export type SharedMenu = {
-  sourceLanguage: string;
-  currency: string | null;
-  sections: string[];
-  items: Omit<MenuItem, 'matchedPreferences'>[];
 };
 
 const sectionLabels: Record<string, Record<string, string>> = {
@@ -114,8 +100,8 @@ export function applyPreferenceMatches(items: MenuItem[], preferences: MenuPrefe
   });
 }
 
-export function menuItemKey(item: Pick<MenuItem, 'originalName' | 'translatedName' | 'priceInPence'>): string {
-  return [item.originalName, item.translatedName, item.priceInPence ?? '']
+export function menuItemKey(item: Pick<MenuItem, 'originalName' | 'translatedName' | 'priceMinor'>): string {
+  return [item.originalName, item.translatedName, item.priceMinor ?? '']
     .map((value) => comparableText(String(value)))
     .join('|');
 }

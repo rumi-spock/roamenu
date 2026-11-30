@@ -1,3 +1,4 @@
+import type { ApiErrorCode } from '@roamenu/contracts';
 import type { SharedLanguage } from '@roamenu/shared-utils/translations';
 
 /** What a failed API call reports: `code` picks the translated message, `limit` fills in numbers. */
@@ -31,7 +32,7 @@ type ErrorMessageKey =
 type ErrorMessages = Record<ErrorMessageKey, string>;
 
 // Server codes are documented in roamenu-website/src/lib/api-error.ts.
-const messageKeyByCode: Record<string, ErrorMessageKey> = {
+const messageKeyByCode: Partial<Record<ApiErrorCode | typeof networkErrorCode, ErrorMessageKey>> = {
   invalid_credentials: 'invalidCredentials',
   account_exists: 'accountExists',
   invalid_email: 'invalidEmail',
@@ -337,7 +338,7 @@ const errorMessages: Record<SharedLanguage, ErrorMessages> = {
 /** The message to show for a failed API call, in the user's language. Unknown codes get a generic message. */
 export function apiErrorMessage(language: string, failure: ApiFailure, context: ApiErrorContext = 'general'): string {
   const messages = errorMessages[language as SharedLanguage] ?? errorMessages.en;
-  let key = (failure.code && messageKeyByCode[failure.code]) || 'generic';
+  let key = (failure.code && messageKeyByCode[failure.code as ApiErrorCode]) || 'generic';
   if (key === 'menuTooLarge' && context === 'share') key = 'shareTooLarge';
   // Without a number, the generic quota wording reads better than a message with a gap in it.
   if (key === 'scanLimit' && typeof failure.limit !== 'number') key = 'rateLimited';

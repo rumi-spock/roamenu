@@ -11,7 +11,7 @@ import { extractSharedMenuId } from '../src/shared-menu-link';
 const item: MenuItem = {
   id: 'pasta-1',
   number: '1',
-  priceInPence: 1250,
+  priceMinor: 1250,
   originalName: 'Pasta ai funghi',
   translatedName: 'Mushroom pasta',
   pronunciation: null,

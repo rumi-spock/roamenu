@@ -10,7 +10,7 @@ const sharedMenu: SharedMenu = {
   sourceLanguage: "en",
   currency: null,
   sections: [],
-  items: [{ id: "item-1", number: null, priceInPence: 500, originalName: "Tea", translatedName: "Tea", pronunciation: null, description: "", allergens: [], section: null }],
+  items: [{ id: "item-1", number: null, priceMinor: 500, originalName: "Tea", translatedName: "Tea", pronunciation: null, description: "", allergens: [], section: null }],
 };
 
 function cleanupRequest(authorization?: string): Request {

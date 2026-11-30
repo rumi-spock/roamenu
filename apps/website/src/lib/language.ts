@@ -2,8 +2,7 @@ export const supportedLanguages = ["en", "es", "pt", "nl", "fr", "it"] as const;
 
 export type Language = (typeof supportedLanguages)[number];
 
-export const menuScanLanguages = ["en", "es", "pt", "nl", "uk", "ro", "lt", "sv", "fi", "nb", "da", "zh-CN", "ja", "ko"] as const;
-export type MenuScanLanguage = (typeof menuScanLanguages)[number];
+export { isMenuScanLanguage, menuScanLanguageNames, menuScanLanguages, type MenuScanLanguage } from "@roamenu/contracts";
 
 export const languageNames: Record<Language, string> = {
   en: "English",
@@ -13,14 +12,6 @@ export const languageNames: Record<Language, string> = {
   fr: "Français",
   it: "Italiano",
 };
-
-export const menuScanLanguageNames: Record<MenuScanLanguage, string> = {
-  en: "English", es: "Spanish", pt: "Portuguese", nl: "Dutch", uk: "Ukrainian", ro: "Romanian", lt: "Lithuanian", sv: "Swedish", fi: "Finnish", nb: "Norwegian", da: "Danish", "zh-CN": "Simplified Chinese", ja: "Japanese", ko: "Korean",
-};
-
-export function isMenuScanLanguage(value: string | null | undefined): value is MenuScanLanguage {
-  return value !== null && value !== undefined && menuScanLanguages.includes(value as MenuScanLanguage);
-}
 
 export const languageFlags: Record<Language, string> = {
   en: "🇬🇧",

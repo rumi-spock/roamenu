@@ -4,7 +4,8 @@ import { fetch as expoFetch } from 'expo/fetch';
 import * as SecureStore from 'expo-secure-store';
 import { Platform } from 'react-native';
 import { networkErrorCode, type ApiFailure } from './api-errors';
-import type { MenuPreference, MenuScanResult, SharedMenu } from './menu-domain';
+import { readPriceMinor, type FoodPreference, type UserProfile } from '@roamenu/contracts';
+import type { MenuScanResult, SharedMenu } from './menu-domain';
 
 const authTokenKey = 'roamenu-mobile-auth-token';
 // expo-secure-store has no web implementation; web is only used for local development.
@@ -16,11 +17,12 @@ type StorageApi = {
 };
 const AsyncStorage = AsyncStorageModule.default as unknown as StorageApi;
 
-export type UserProfile = {
-  userId: string;
-  displayName: string;
-  foodPreferences: MenuPreference[];
-};
+export type { UserProfile };
+
+// Websites before Phase 5 send the price as priceInPence.
+function withPriceMinor<T extends object>(items: T[]): T[] {
+  return items.map((item) => ({ ...item, priceMinor: readPriceMinor(item as Record<string, unknown>) }));
+}
 
 function normaliseBaseUrl(url: string): string {
   return url.trim().replace(/\/+$/, '');
@@ -135,7 +137,11 @@ export class MenuApi {
       });
       const data = await readJson<MenuScanResult & ErrorBody>(response);
       if (response.ok && data) {
-        return { ...data, currency: data.currencyEvidence?.trim() ? data.currency : null };
+        return {
+          ...data,
+          items: withPriceMinor(Array.isArray(data.items) ? data.items : []),
+          currency: data.currencyEvidence?.trim() ? data.currency : null,
+        };
       }
       return { ...empty, ...failure(data, 'Failed to scan menu.') };
     } catch (error) {
@@ -155,7 +161,7 @@ export class MenuApi {
 
   async saveProfile(
     displayName: string,
-    foodPreferences: MenuPreference[],
+    foodPreferences: FoodPreference[],
   ): Promise<ApiFailure & { profile?: UserProfile }> {
     try {
       const response = await fetch(`${this.baseUrl}/api/profile`, {
@@ -207,7 +213,9 @@ export class MenuApi {
         headers: this.headers(),
       });
       const data = await readJson<ErrorBody & { menu?: SharedMenu }>(response);
-      return response.ok && data?.menu ? { menu: data.menu } : failure(data, 'Unable to load the shared menu.');
+      return response.ok && data?.menu
+        ? { menu: { ...data.menu, items: withPriceMinor(data.menu.items ?? []) } }
+        : failure(data, 'Unable to load the shared menu.');
     } catch (error) {
       return networkFailure(error);
     }

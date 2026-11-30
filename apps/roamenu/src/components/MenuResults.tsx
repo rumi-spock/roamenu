@@ -264,8 +264,8 @@ const MenuItemCard = memo(function MenuItemCard({
             <Text style={styles.originalName}>{item.originalName}</Text>
           </View>
         </View>
-        {item.priceInPence !== null && currency ? (
-          <Text style={styles.price}>{formatMenuPrice(item.priceInPence, currency, sourceLanguage)}</Text>
+        {item.priceMinor !== null && currency ? (
+          <Text style={styles.price}>{formatMenuPrice(item.priceMinor, currency, sourceLanguage)}</Text>
         ) : null}
       </View>
       {item.pronunciation ? (
