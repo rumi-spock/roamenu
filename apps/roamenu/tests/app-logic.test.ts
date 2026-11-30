@@ -1,0 +1,164 @@
+import { describe, expect, it } from 'vitest';
+import { getScanLanguage, getSpeechLocale, isSupportedLanguage, matchDeviceLanguage } from '../src/locale';
+import {
+  formatPreferenceInput,
+  parsePreferenceInput,
+  positionItemsForOverlay,
+  scanStatusMessage,
+  type MenuItem,
+} from '../src/menu-domain';
+import { createSavedScan, parseSavedScan, savedScanPageCount, savedScanVersion, toSavedItems } from '../src/saved-scan';
+
+const item = (overrides: Partial<MenuItem> = {}): MenuItem => ({
+  id: 'soup',
+  number: null,
+  priceInPence: 650,
+  originalName: 'Sopa del día',
+  translatedName: 'Soup of the day',
+  pronunciation: null,
+  description: '',
+  allergens: [],
+  section: 0,
+  bounds: null,
+  matchedPreferences: [],
+  ...overrides,
+});
+
+describe('saved scans', () => {
+  it('upgrades a version 1 scan with a single top-level image', () => {
+    const legacy = JSON.stringify({
+      sourceLanguage: 'es',
+      currency: 'EUR',
+      sections: ['Entrantes'],
+      items: [toSavedItems([item()])[0]],
+      shareId: null,
+      imageUri: 'file:///cache/menu.jpg',
+      imageAspectRatio: 0.75,
+      pageCount: 1,
+    });
+    const scan = parseSavedScan(legacy);
+    expect(scan).toMatchObject({ version: savedScanVersion, sourceLanguage: 'es', currency: 'EUR' });
+    expect(scan?.pages).toEqual([{ imageUri: 'file:///cache/menu.jpg', imageAspectRatio: 0.75, items: scan?.items }]);
+    expect(savedScanPageCount(scan!)).toBe(1);
+  });
+
+  it('keeps multi-page scans and repairs missing item fields', () => {
+    const stored = JSON.stringify({
+      sourceLanguage: 'nl',
+      currency: null,
+      sections: ['Soepen', 3],
+      items: [{ originalName: 'Erwtensoep' }, { translatedName: 'no original name' }],
+      shareId: 'share-1',
+      pages: [
+        { imageUri: 'file:///a.jpg', imageAspectRatio: 1.2, items: [] },
+        { imageUri: 'file:///b.jpg', imageAspectRatio: 0, items: [] },
+        { imageAspectRatio: 1 },
+      ],
+    });
+    const scan = parseSavedScan(stored);
+    expect(scan?.sections).toEqual(['Soepen']);
+    expect(scan?.items).toEqual([
+      {
+        id: 'saved-0',
+        number: null,
+        priceInPence: null,
+        originalName: 'Erwtensoep',
+        translatedName: 'Erwtensoep',
+        pronunciation: null,
+        description: '',
+        allergens: [],
+        section: null,
+        bounds: null,
+      },
+    ]);
+    expect(scan?.pages.map((page) => [page.imageUri, page.imageAspectRatio])).toEqual([
+      ['file:///a.jpg', 1.2],
+      ['file:///b.jpg', 1],
+    ]);
+    expect(savedScanPageCount(scan!)).toBe(2);
+  });
+
+  it('ignores missing, corrupt, or empty scans', () => {
+    expect(parseSavedScan(null)).toBeNull();
+    expect(parseSavedScan('{not json')).toBeNull();
+    expect(parseSavedScan(JSON.stringify({ items: [] }))).toBeNull();
+    expect(parseSavedScan(JSON.stringify([1, 2]))).toBeNull();
+  });
+
+  it('round-trips a scan it created, without preference matches', () => {
+    const items = [item({ matchedPreferences: ['nuts'] })];
+    const scan = createSavedScan({
+      sourceLanguage: 'es',
+      currency: 'EUR',
+      sections: [],
+      items: toSavedItems(items),
+      shareId: null,
+      pages: [],
+    });
+    expect(scan.items[0]).not.toHaveProperty('matchedPreferences');
+    expect(parseSavedScan(JSON.stringify(scan))).toEqual(scan);
+    expect(savedScanPageCount(scan)).toBe(1);
+  });
+});
+
+describe('preferences', () => {
+  it('splits, tidies, and drops empty entries', () => {
+    expect(parsePreferenceInput(' nuts,, shell   fish ,dairy ', 'p')).toEqual([
+      { id: 'p-0', label: 'nuts' },
+      { id: 'p-1', label: 'shell fish' },
+      { id: 'p-2', label: 'dairy' },
+    ]);
+    expect(parsePreferenceInput(' , ')).toEqual([]);
+    expect(formatPreferenceInput(parsePreferenceInput('nuts, dairy', 'p'))).toBe('nuts, dairy');
+  });
+});
+
+describe('languages', () => {
+  it('matches device locales to app languages', () => {
+    expect(matchDeviceLanguage('pt_BR')).toBe('pt');
+    expect(matchDeviceLanguage('zh-Hant-TW')).toBe('zh-CN');
+    expect(matchDeviceLanguage('zh-CN')).toBe('zh-CN');
+    expect(matchDeviceLanguage('no-NO')).toBe('nb');
+    expect(matchDeviceLanguage('de-DE')).toBe('en');
+    expect(matchDeviceLanguage('')).toBe('en');
+  });
+
+  it('chooses speech voices and scan languages', () => {
+    expect(getSpeechLocale('pt')).toBe('pt-PT');
+    expect(getSpeechLocale('ja')).toBe('ja-JP');
+    expect(getSpeechLocale('it')).toBe('it');
+    expect(getScanLanguage('ko')).toBe('ko');
+    expect(getScanLanguage('de')).toBe('en');
+    expect(isSupportedLanguage('nb')).toBe(true);
+    expect(isSupportedLanguage('de')).toBe(false);
+  });
+});
+
+describe('menu image overlay', () => {
+  it('widens labels for long names but stops at the next item', () => {
+    const left = item({
+      id: 'left',
+      translatedName: 'A very long translated dish name',
+      bounds: { x: 0.1, y: 0.1, width: 0.1, height: 0.05 },
+    });
+    const right = item({ id: 'right', bounds: { x: 0.4, y: 0.1, width: 0.2, height: 0.05 } });
+    const [positionedLeft, positionedRight] = positionItemsForOverlay([left, right]);
+    expect(positionedLeft.bounds?.width).toBeCloseTo(0.3);
+    expect(positionedRight.bounds?.x).toBe(0.4);
+    expect(positionItemsForOverlay([item()])[0].bounds).toBeNull();
+  });
+});
+
+describe('scan progress', () => {
+  it('shows each message once, then cycles the last three', () => {
+    const messages = ['a', 'b', 'c', 'd', 'e'];
+    expect([0, 4, 5, 6, 7, 8].map((index) => scanStatusMessage(messages, index))).toEqual([
+      'a',
+      'e',
+      'c',
+      'd',
+      'e',
+      'c',
+    ]);
+  });
+});

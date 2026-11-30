@@ -178,3 +178,62 @@ export function formatMenuPrice(priceInMinorUnits: number, currency: string | nu
     return `${currency} ${priceInMinorUnits}`;
   }
 }
+
+/** Turns the comma-separated preference field into preferences, ignoring empty entries. */
+export function parsePreferenceInput(input: string, idPrefix = `preference-${Date.now()}`): MenuPreference[] {
+  return input
+    .split(',')
+    .map(normalisePreferenceLabel)
+    .filter(Boolean)
+    .map((label, index) => ({ id: `${idPrefix}-${index}`, label }));
+}
+
+export function formatPreferenceInput(preferences: MenuPreference[]): string {
+  return preferences.map((preference) => preference.label).join(', ');
+}
+
+// Widens each item's label box on the menu image so translated names fit,
+// without running into the next item to the right or below.
+function overlayBounds(item: MenuItem, items: MenuItem[]): MenuItemBounds | null {
+  if (!item.bounds) return null;
+  const { x, y, width, height } = item.bounds;
+  const otherBounds = items.flatMap((candidate) =>
+    candidate.id === item.id || !candidate.bounds ? [] : [candidate.bounds],
+  );
+  const rightLimit = Math.min(
+    1,
+    ...otherBounds
+      .filter((candidate) => candidate.x > x && candidate.y < y + height && candidate.y + candidate.height > y)
+      .map((candidate) => candidate.x),
+  );
+  const bottomLimit = Math.min(
+    1,
+    ...otherBounds
+      .filter((candidate) => candidate.y > y && candidate.x < x + width && candidate.x + candidate.width > x)
+      .map((candidate) => candidate.y),
+  );
+  const textLength = item.translatedName.length;
+  const desiredWidth = Math.min(0.9, Math.max(width, 0.02 + Math.min(textLength, 48) * 0.018));
+  const availableWidth = Math.max(width, rightLimit - x);
+  const availableHeight = Math.max(height, bottomLimit - y);
+  return {
+    x,
+    y,
+    width: Math.min(desiredWidth, availableWidth, 1 - x),
+    height: Math.min(height, availableHeight, 1 - y),
+  };
+}
+
+export function positionItemsForOverlay(items: MenuItem[]): MenuItem[] {
+  return items.map((item) => {
+    const bounds = overlayBounds(item, items);
+    return bounds ? { ...item, bounds } : item;
+  });
+}
+
+/** Steps through the progress messages, then cycles the last three while a long scan continues. */
+export function scanStatusMessage(messages: string[], index: number): string {
+  if (index < messages.length) return messages[index];
+  const cycleStart = Math.max(0, messages.length - 3);
+  return messages[cycleStart + ((index - messages.length) % (messages.length - cycleStart))];
+}
