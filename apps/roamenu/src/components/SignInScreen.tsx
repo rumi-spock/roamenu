@@ -14,12 +14,12 @@ import {
 import type { PasswordAuthMode } from '../auth-form';
 import type { AuthSession } from '../hooks/useAuthSession';
 import { styles } from '../styles';
-import type { AppText, PasswordAuthLabels } from '../ui-text';
+import type { AppText } from '@roamenu/shared-utils/app-text';
 import { HowItWorksPreview, RoamenuLogo } from './common';
 
-type Props = { text: AppText; labels: PasswordAuthLabels; auth: AuthSession };
+type Props = { text: AppText; auth: AuthSession };
 
-export function SignInScreen({ text, labels, auth }: Props) {
+export function SignInScreen({ text, auth }: Props) {
   const [mode, setMode] = useState<PasswordAuthMode>('signIn');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -45,7 +45,7 @@ export function SignInScreen({ text, labels, auth }: Props) {
               {registering ? (
                 <TextInput
                   style={styles.authInput}
-                  placeholder={labels.displayName}
+                  placeholder={text.displayName}
                   placeholderTextColor="#94A3B8"
                   autoComplete="name"
                   value={displayName}
@@ -54,7 +54,7 @@ export function SignInScreen({ text, labels, auth }: Props) {
               ) : null}
               <TextInput
                 style={styles.authInput}
-                placeholder={labels.email}
+                placeholder={text.email}
                 placeholderTextColor="#94A3B8"
                 autoComplete="email"
                 keyboardType="email-address"
@@ -64,7 +64,7 @@ export function SignInScreen({ text, labels, auth }: Props) {
               />
               <TextInput
                 style={styles.authInput}
-                placeholder={labels.password}
+                placeholder={text.password}
                 placeholderTextColor="#94A3B8"
                 autoComplete={registering ? 'new-password' : 'password'}
                 secureTextEntry
@@ -75,14 +75,14 @@ export function SignInScreen({ text, labels, auth }: Props) {
                 <>
                   <TextInput
                     style={styles.authInput}
-                    placeholder={labels.confirmPassword}
+                    placeholder={text.confirmPassword}
                     placeholderTextColor="#94A3B8"
                     autoComplete="new-password"
                     secureTextEntry
                     value={confirmation}
                     onChangeText={setConfirmation}
                   />
-                  <Text style={styles.authHint}>{labels.useAtLeast}</Text>
+                  <Text style={styles.authHint}>{text.useAtLeast}</Text>
                 </>
               ) : null}
               <TouchableOpacity
@@ -91,7 +91,7 @@ export function SignInScreen({ text, labels, auth }: Props) {
                 disabled={auth.passwordBusy}
               >
                 <Text style={styles.primaryButtonText}>
-                  {auth.passwordBusy ? 'Please wait...' : registering ? labels.createAccount : labels.signIn}
+                  {auth.passwordBusy ? text.pleaseWait : registering ? text.createAccount : text.signIn}
                 </Text>
               </TouchableOpacity>
               <TouchableOpacity
@@ -100,7 +100,7 @@ export function SignInScreen({ text, labels, auth }: Props) {
                   auth.setError('');
                 }}
               >
-                <Text style={styles.link}>{registering ? labels.switchToSignIn : labels.switchToRegister}</Text>
+                <Text style={styles.link}>{registering ? text.switchToSignIn : text.switchToRegister}</Text>
               </TouchableOpacity>
               <TouchableOpacity
                 style={styles.secondaryButton}
@@ -108,7 +108,7 @@ export function SignInScreen({ text, labels, auth }: Props) {
                 disabled={auth.googleBusy}
               >
                 <Text style={styles.secondaryButtonText}>
-                  {auth.googleBusy ? 'Please wait...' : text.continueGoogle}
+                  {auth.googleBusy ? text.pleaseWait : text.continueGoogle}
                 </Text>
               </TouchableOpacity>
               {auth.appleAvailable ? (

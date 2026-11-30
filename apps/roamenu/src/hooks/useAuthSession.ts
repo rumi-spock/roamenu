@@ -9,17 +9,13 @@ import { apiErrorMessage } from '../api-errors';
 import { validatePasswordForm, type PasswordAuthMode, type PasswordForm } from '../auth-form';
 import { api, googleConfig, mockAuthEnabled, mockUserName } from '../config';
 import { clearAuthToken, loadAuthToken, saveAuthToken, type SignInResult, type UserProfile } from '../menu-api';
-import type { PasswordAuthLabels } from '../ui-text';
+import type { AppText } from '@roamenu/shared-utils/app-text';
 
 /**
  * The signed-in user and every way of signing in. `onSignedIn` runs whenever a profile
  * is loaded, so the caller can pick up the saved food preferences.
  */
-export function useAuthSession(
-  language: SharedLanguage,
-  labels: PasswordAuthLabels,
-  onSignedIn: (profile: UserProfile) => void,
-) {
+export function useAuthSession(language: SharedLanguage, text: AppText, onSignedIn: (profile: UserProfile) => void) {
   const [ready, setReady] = useState(false);
   const [profile, setProfile] = useState<UserProfile | null>(null);
   const [error, setError] = useState('');
@@ -77,20 +73,24 @@ export function useAuthSession(
     if (!nextProfile) {
       api.setAuthToken(null);
       await clearAuthToken();
-      setError(labels.authFailed);
+      setError(text.authFailed);
       return;
     }
     setProfile(nextProfile);
     onSignedIn(nextProfile);
   };
 
+  // Users see the translated message; the details are only for debugging.
+  const signInFailed = (reason: string, detail?: unknown) => {
+    console.warn(`Sign-in failed: ${reason}`, detail ?? '');
+    setError(text.authFailed);
+  };
+
   const handleGoogleResult = async (response: AuthSessionResult) => {
     if (response.type === 'error') {
-      setError(
-        response.error?.message ??
-          response.params.error_description ??
-          response.params.error ??
-          'Google sign-in was not completed.',
+      signInFailed(
+        'Google sign-in error',
+        response.error?.message ?? response.params.error_description ?? response.params.error,
       );
       return;
     }
@@ -107,14 +107,12 @@ export function useAuthSession(
       }
       const accessToken = authentication?.accessToken ?? response.params.access_token;
       if (!accessToken) {
-        setError('Google did not return an access token.');
+        signInFailed('Google did not return an access token');
         return;
       }
       await completeSignIn(await api.googleLogin(accessToken));
     } catch (exchangeError) {
-      setError(
-        `Google token exchange failed: ${exchangeError instanceof Error ? exchangeError.message : 'Unknown error.'}`,
-      );
+      signInFailed('Google token exchange failed', exchangeError);
     }
   };
 
@@ -122,7 +120,7 @@ export function useAuthSession(
     setError('');
     const problem = validatePasswordForm(mode, form);
     if (problem) {
-      setError(labels[problem]);
+      setError(text[problem]);
       return;
     }
     const email = form.email.trim().toLowerCase();
@@ -170,13 +168,13 @@ export function useAuthSession(
         nonce: hashedNonce,
       });
       if (!credential.identityToken) {
-        setError('Apple did not return an identity token.');
+        signInFailed('Apple did not return an identity token');
         return;
       }
       const name = [credential.fullName?.givenName, credential.fullName?.familyName].filter(Boolean).join(' ').trim();
       await completeSignIn(await api.appleLogin(credential.identityToken, rawNonce, name || undefined));
     } catch (appleError) {
-      if ((appleError as { code?: string }).code !== 'ERR_REQUEST_CANCELED') setError(labels.authFailed);
+      if ((appleError as { code?: string }).code !== 'ERR_REQUEST_CANCELED') setError(text.authFailed);
     }
   };
 

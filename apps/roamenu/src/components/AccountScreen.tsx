@@ -3,14 +3,13 @@ import { useState } from 'react';
 import { Modal, SafeAreaView, ScrollView, Switch, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import type { UserProfile } from '../menu-api';
 import { styles } from '../styles';
-import type { AppText, LegalUiText } from '../ui-text';
+import type { AppText } from '@roamenu/shared-utils/app-text';
 import { PencilIcon } from './common';
 
 type Props = {
   visible: boolean;
   onClose: () => void;
   text: AppText;
-  legalText: LegalUiText;
   profile: UserProfile | null;
   language: SharedLanguage;
   busy: boolean;
@@ -26,7 +25,7 @@ type Props = {
 };
 
 export function AccountScreen(props: Props) {
-  const { text, legalText, profile, language, busy } = props;
+  const { text, profile, language, busy } = props;
   const [editingName, setEditingName] = useState(false);
   const [nameInput, setNameInput] = useState('');
   const [saveToAccount, setSaveToAccount] = useState(true);
@@ -64,9 +63,9 @@ export function AccountScreen(props: Props) {
                 onPress={() => void saveName()}
                 disabled={busy}
                 accessibilityRole="button"
-                accessibilityLabel="Save display name"
+                accessibilityLabel={text.save}
               >
-                <Text style={styles.link}>{busy ? 'Saving...' : 'Save'}</Text>
+                <Text style={styles.link}>{busy ? text.saving : text.save}</Text>
               </TouchableOpacity>
             ) : (
               <TouchableOpacity
@@ -75,7 +74,7 @@ export function AccountScreen(props: Props) {
                   setEditingName(true);
                 }}
                 accessibilityRole="button"
-                accessibilityLabel="Edit display name"
+                accessibilityLabel={text.editDisplayName}
               >
                 <PencilIcon />
               </TouchableOpacity>
@@ -87,7 +86,7 @@ export function AccountScreen(props: Props) {
             <TextInput
               value={props.preferenceInput}
               onChangeText={props.onPreferenceInputChange}
-              placeholder={props.preferencePlaceholder || 'e.g. nuts, dairy'}
+              placeholder={props.preferencePlaceholder || text.preferencePlaceholder}
               style={styles.input}
               multiline
             />
@@ -115,16 +114,16 @@ export function AccountScreen(props: Props) {
             ))}
           </View>
           <View style={styles.accountSection}>
-            <Text style={styles.cardTitle}>{legalText.sectionTitle}</Text>
+            <Text style={styles.cardTitle}>{text.legalTitle}</Text>
             <TouchableOpacity onPress={() => props.onOpenLegalPage('/privacy')}>
-              <Text style={styles.link}>{legalText.privacyPolicy}</Text>
+              <Text style={styles.link}>{text.privacyPolicy}</Text>
             </TouchableOpacity>
             <TouchableOpacity onPress={() => props.onOpenLegalPage('/terms')}>
-              <Text style={styles.link}>{legalText.termsAndConditions}</Text>
+              <Text style={styles.link}>{text.termsAndConditions}</Text>
             </TouchableOpacity>
           </View>
           <TouchableOpacity style={styles.logoutButton} disabled={busy} onPress={props.onLogOut}>
-            <Text style={styles.logoutText}>{busy ? 'Working...' : text.logOut}</Text>
+            <Text style={styles.logoutText}>{busy ? text.working : text.logOut}</Text>
           </TouchableOpacity>
           <TouchableOpacity style={styles.deleteButton} disabled={busy} onPress={props.onDeleteAccount}>
             <Text style={styles.deleteText}>{text.deleteAccount}</Text>

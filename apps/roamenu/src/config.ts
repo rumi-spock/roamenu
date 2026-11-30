@@ -6,7 +6,7 @@ const trimUrl = (value: string) => value.replace(/\/+$/, '');
 
 export const apiUrl = trimUrl(process.env.EXPO_PUBLIC_API_URL?.trim() || 'http://localhost:3000');
 export const publicSiteUrl = trimUrl(process.env.EXPO_PUBLIC_PUBLIC_SITE_URL?.trim() || 'https://roamenu.vercel.app');
-export const translationPackRequestVersion = '2';
+export const translationPackRequestVersion = '3';
 export const translationFetchCache: RequestCache = process.env.NODE_ENV === 'production' ? 'default' : 'no-store';
 export const mockAuthEnabled = process.env.EXPO_PUBLIC_MOCK_AUTH === '1';
 export const mockUserName = process.env.EXPO_PUBLIC_MOCK_USER_NAME?.trim() || 'Local User';
@@ -28,7 +28,7 @@ export const googleConfig = {
 export const storageKeys = {
   activeScan: 'roamenu.active-menu-scan',
   language: 'roamenu-language',
-  translationPack: (language: string) => `roamenu-translations.v2.${language}`,
+  translationPack: (language: string) => `roamenu-translations.v3.${language}`,
 };
 
 type StorageApi = {

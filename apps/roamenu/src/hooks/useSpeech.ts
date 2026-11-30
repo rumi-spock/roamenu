@@ -1,10 +1,11 @@
+import type { AppText } from '@roamenu/shared-utils/app-text';
 import * as Speech from 'expo-speech';
 import { useCallback, useEffect, useRef } from 'react';
 import { Alert, Platform } from 'react-native';
 import { getSpeechLocale } from '../locale';
 
 /** Reads dish names aloud in the menu's language. A new request cancels the one before it. */
-export function useSpeech(sourceLanguage: string) {
+export function useSpeech(sourceLanguage: string, text: AppText) {
   const requestId = useRef(0);
   const operation = useRef(Promise.resolve());
 
@@ -22,8 +23,8 @@ export function useSpeech(sourceLanguage: string) {
       const id = ++requestId.current;
       const isCurrent = () => id === requestId.current;
       const speechLanguage = getSpeechLocale(sourceLanguage);
-      const unavailable = (message: string) => {
-        if (isCurrent()) Alert.alert('Speech unavailable', message);
+      const unavailable = () => {
+        if (isCurrent()) Alert.alert(text.speechUnavailable, text.speechUnavailableMessage);
       };
       operation.current = operation.current
         .catch(() => undefined)
@@ -38,7 +39,7 @@ export function useSpeech(sourceLanguage: string) {
               window.speechSynthesis.cancel();
               const utterance = new SpeechSynthesisUtterance(name);
               utterance.lang = speechLanguage;
-              utterance.onerror = () => unavailable('This browser does not have a speech voice available.');
+              utterance.onerror = unavailable;
               window.speechSynthesis.speak(utterance);
               return;
             }
@@ -46,13 +47,13 @@ export function useSpeech(sourceLanguage: string) {
               language: speechLanguage,
               useApplicationAudioSession: true,
               volume: 1,
-              onError: () => unavailable('Text-to-speech is not available on this device.'),
+              onError: unavailable,
             });
           } catch {
-            unavailable('Text-to-speech is not available on this device.');
+            unavailable();
           }
         });
     },
-    [sourceLanguage],
+    [sourceLanguage, text],
   );
 }

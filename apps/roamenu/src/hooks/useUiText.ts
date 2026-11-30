@@ -1,25 +1,31 @@
+import { getAppText, getScanProgressMessages } from '@roamenu/shared-utils/app-text';
 import { languageOptions, type SharedLanguage } from '@roamenu/shared-utils/translations';
 import { useEffect, useMemo, useState } from 'react';
 import { apiUrl, AsyncStorage, storageKeys, translationFetchCache, translationPackRequestVersion } from '../config';
-import { buildUiText, mapRemoteText, type RemoteTranslationPack, type UiText } from '../ui-text';
 
-type DownloadedText = { language: string; text: Partial<UiText> };
+type TranslationPack = { language: string; translations: Record<string, unknown> };
+type Downloaded = { language: string; overrides: Record<string, unknown> };
 
-function readPack(value: unknown, language: string): Partial<UiText> | null {
-  const pack = value as RemoteTranslationPack | null;
-  return pack?.language === language && pack.translations ? mapRemoteText(pack) : null;
+function readPack(value: unknown, language: string): Record<string, unknown> | null {
+  const pack = value as TranslationPack | null;
+  return pack?.language === language && pack.translations && typeof pack.translations === 'object'
+    ? pack.translations
+    : null;
 }
 
-/** All interface text for a language. Some languages add a pack downloaded from the website. */
+/**
+ * All interface text for a language. Languages marked for download also fetch a pack from
+ * the website, which can correct the built-in text; it only replaces keys the app knows.
+ */
 export function useUiText(language: SharedLanguage) {
-  const [downloaded, setDownloaded] = useState<DownloadedText | null>(null);
+  const [downloaded, setDownloaded] = useState<Downloaded | null>(null);
 
   useEffect(() => {
     const option = languageOptions.find((candidate) => candidate.code === language);
     if (option?.translationSource !== 'download') return;
     const controller = new AbortController();
-    const show = (text: Partial<UiText> | null) => {
-      if (text && !controller.signal.aborted) setDownloaded({ language, text });
+    const show = (overrides: Record<string, unknown> | null) => {
+      if (overrides && !controller.signal.aborted) setDownloaded({ language, overrides });
     };
     void (async () => {
       try {
@@ -31,17 +37,20 @@ export function useUiText(language: SharedLanguage) {
         );
         if (!response.ok) return;
         const parsed = (await response.json()) as unknown;
-        const text = readPack(parsed, language);
-        if (!text) return;
+        const overrides = readPack(parsed, language);
+        if (!overrides) return;
         await AsyncStorage.setItem(storageKeys.translationPack(language), JSON.stringify(parsed));
-        show(text);
+        show(overrides);
       } catch {
-        // Keep the embedded fallback when the on-demand pack is unavailable.
+        // Keep the built-in text when the pack is unavailable.
       }
     })();
     return () => controller.abort();
   }, [language]);
 
-  const downloadedText = downloaded?.language === language ? downloaded.text : null;
-  return useMemo(() => buildUiText(language, downloadedText ?? {}), [language, downloadedText]);
+  const overrides = downloaded?.language === language ? downloaded.overrides : undefined;
+  return useMemo(
+    () => ({ text: getAppText(language, overrides), scanMessages: getScanProgressMessages(language) }),
+    [language, overrides],
+  );
 }

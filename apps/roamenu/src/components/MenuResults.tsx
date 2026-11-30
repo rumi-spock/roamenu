@@ -5,7 +5,7 @@ import { formatMenuPrice, translateMenuSection, type MenuItem } from '../menu-do
 import type { ScanPage } from '../hooks/useScanSession';
 import type { ShareLink } from '../hooks/useShareLink';
 import { styles } from '../styles';
-import type { AppText } from '../ui-text';
+import { formatAppText, type AppText } from '@roamenu/shared-utils/app-text';
 import { CardsViewIcon } from './common';
 
 // selectedSection: null shows every section, -1 shows the dishes the user picked, otherwise a section index.
@@ -16,7 +16,6 @@ type ResultView = 'list' | 'image';
 type Props = {
   text: AppText;
   language: SharedLanguage;
-  allergyDisclaimer: string;
   items: MenuItem[];
   sections: string[];
   currency: string;
@@ -60,13 +59,13 @@ export function MenuResults(props: Props) {
       <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
         <Text style={styles.title}>{text.yourMenu}</Text>
         <View style={styles.allergyNotice}>
-          <Text style={styles.allergyNoticeText}>{props.allergyDisclaimer}</Text>
+          <Text style={styles.allergyNoticeText}>{text.allergyDisclaimer}</Text>
         </View>
         <ShareActions text={text} share={props.share} />
         {props.canAddPage ? (
           <View style={styles.pageActions}>
             <TouchableOpacity style={styles.addPageButton} onPress={props.onAddPage} disabled={props.busy}>
-              <Text style={styles.addPageButtonText}>Add another page</Text>
+              <Text style={styles.addPageButtonText}>{text.addAnotherPage}</Text>
             </TouchableOpacity>
           </View>
         ) : null}
@@ -114,7 +113,7 @@ export function MenuResults(props: Props) {
                 <Text style={styles.imageNotice}>{text.imageLocationsUnavailable}</Text>
               )}
             </View>
-            <ZoomControls zoom={imageZoom} onChange={setImageZoom} />
+            <ZoomControls text={text} zoom={imageZoom} onChange={setImageZoom} />
           </View>
         ) : (
           visibleItems.map((item) => (
@@ -132,7 +131,7 @@ export function MenuResults(props: Props) {
         )}
       </ScrollView>
       {resultView === 'image' && pages.length > 1 ? (
-        <ScanPagesImageView pages={pages} zoom={imageZoom} onZoomChange={setImageZoom} />
+        <ScanPagesImageView text={text} pages={pages} zoom={imageZoom} onZoomChange={setImageZoom} />
       ) : null}
       {canViewOnImage ? (
         <View style={styles.fixedViewModeRow}>
@@ -180,13 +179,13 @@ function ShareActions({ text, share }: { text: AppText; share: ShareLink }) {
   );
 }
 
-function SpeakButton({ name, speak }: { name: string; speak: (name: string) => void }) {
+function SpeakButton({ name, text, speak }: { name: string; text: AppText; speak: (name: string) => void }) {
   return (
     <TouchableOpacity
       style={styles.speakerButton}
       onPress={() => speak(name)}
       accessibilityRole="button"
-      accessibilityLabel={`Speak ${name}`}
+      accessibilityLabel={formatAppText(text.speak, { name })}
     >
       <Text style={styles.speakerIcon}>🔊</Text>
     </TouchableOpacity>
@@ -198,7 +197,7 @@ function PickedItemCard({ item, text, speak }: { item: MenuItem; text: AppText; 
     <View style={styles.selectedItemCard}>
       <View style={styles.selectedOriginalRow}>
         <Text style={styles.selectedOriginalName}>{item.originalName}</Text>
-        <SpeakButton name={item.originalName} speak={speak} />
+        <SpeakButton name={item.originalName} text={text} speak={speak} />
       </View>
       <Text style={styles.selectedTranslatedName}>{item.translatedName}</Text>
       {item.pronunciation ? (
@@ -239,7 +238,7 @@ function MenuItemCard({ item, text, currency, sourceLanguage, selected, onToggle
             {item.translatedName}
           </Text>
           <View style={styles.originalRow}>
-            <SpeakButton name={item.originalName} speak={speak} />
+            <SpeakButton name={item.originalName} text={text} speak={speak} />
             <Text style={styles.originalName}>{item.originalName}</Text>
           </View>
         </View>
@@ -259,7 +258,9 @@ function MenuItemCard({ item, text, currency, sourceLanguage, selected, onToggle
         </Text>
       ) : null}
       {item.matchedPreferences.length > 0 ? (
-        <Text style={styles.warning}>Matches: {item.matchedPreferences.join(', ')}</Text>
+        <Text style={styles.warning}>
+          {text.matches} {item.matchedPreferences.join(', ')}
+        </Text>
       ) : null}
     </View>
   );
@@ -289,14 +290,16 @@ function ItemLabels({ items, showNumbers }: { items: MenuItem[]; showNumbers: bo
   );
 }
 
-function ZoomControls({ zoom, onChange }: { zoom: number; onChange: (update: (zoom: number) => number) => void }) {
+type ZoomControlsProps = { text: AppText; zoom: number; onChange: (update: (zoom: number) => number) => void };
+
+function ZoomControls({ text, zoom, onChange }: ZoomControlsProps) {
   return (
     <View style={styles.imageZoomControls}>
       <TouchableOpacity
         style={styles.imageZoomButton}
         onPress={() => onChange((value) => Math.max(1, value - 0.5))}
         accessibilityRole="button"
-        accessibilityLabel="Zoom out"
+        accessibilityLabel={text.zoomOut}
       >
         <Text style={styles.imageZoomButtonText}>−</Text>
       </TouchableOpacity>
@@ -304,7 +307,7 @@ function ZoomControls({ zoom, onChange }: { zoom: number; onChange: (update: (zo
         style={styles.imageZoomReset}
         onPress={() => onChange(() => 1)}
         accessibilityRole="button"
-        accessibilityLabel="Reset image zoom"
+        accessibilityLabel={text.resetZoom}
       >
         <Text style={styles.imageZoomResetText}>{Math.round(zoom * 100)}%</Text>
       </TouchableOpacity>
@@ -312,7 +315,7 @@ function ZoomControls({ zoom, onChange }: { zoom: number; onChange: (update: (zo
         style={styles.imageZoomButton}
         onPress={() => onChange((value) => Math.min(3, value + 0.5))}
         accessibilityRole="button"
-        accessibilityLabel="Zoom in"
+        accessibilityLabel={text.zoomIn}
       >
         <Text style={styles.imageZoomButtonText}>+</Text>
       </TouchableOpacity>
@@ -321,20 +324,21 @@ function ZoomControls({ zoom, onChange }: { zoom: number; onChange: (update: (zo
 }
 
 type ScanPagesImageViewProps = {
+  text: AppText;
   pages: ScanPage[];
   zoom: number;
   onZoomChange: (update: (zoom: number) => number) => void;
 };
 
-function ScanPagesImageView({ pages, zoom, onZoomChange }: ScanPagesImageViewProps) {
+function ScanPagesImageView({ text, pages, zoom, onZoomChange }: ScanPagesImageViewProps) {
   return (
     <View style={styles.multiPageImageViewer}>
       <ScrollView contentContainerStyle={styles.multiPageImageContent} showsVerticalScrollIndicator>
-        <Text style={styles.multiPageImageTitle}>Menu pages</Text>
+        <Text style={styles.multiPageImageTitle}>{text.menuPages}</Text>
         {pages.map((page, index) => (
           <View key={`${page.imageUri}-${index}`} style={styles.scanPageBlock}>
             <Text style={styles.scanPageLabel}>
-              Page {index + 1} of {pages.length}
+              {formatAppText(text.pageOf, { page: index + 1, total: pages.length })}
             </Text>
             <View style={[styles.menuImageFrame, { aspectRatio: page.imageAspectRatio }]}>
               <View style={[styles.menuImageCanvas, { transform: [{ scale: zoom }] }]}>
@@ -342,14 +346,14 @@ function ScanPagesImageView({ pages, zoom, onZoomChange }: ScanPagesImageViewPro
                 {page.items.some((item) => item.bounds) ? (
                   <ItemLabels items={page.items} showNumbers />
                 ) : (
-                  <Text style={styles.imageNotice}>Item locations were not returned for this page.</Text>
+                  <Text style={styles.imageNotice}>{text.pageLocationsUnavailable}</Text>
                 )}
               </View>
             </View>
           </View>
         ))}
       </ScrollView>
-      <ZoomControls zoom={zoom} onChange={onZoomChange} />
+      <ZoomControls text={text} zoom={zoom} onChange={onZoomChange} />
     </View>
   );
 }

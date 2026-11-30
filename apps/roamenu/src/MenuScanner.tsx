@@ -33,17 +33,17 @@ import { styles } from './styles';
 
 export default function MenuScanner() {
   const { language, ready: languageReady, changeLanguage } = useLanguage();
-  const { text, authLabels, legalText, allergyDisclaimer, scanMessages } = useUiText(language);
+  const { text, scanMessages } = useUiText(language);
   const [preferences, setPreferences] = useState<MenuPreference[]>([]);
   const [preferenceInput, setPreferenceInput] = useState('');
   const showProfilePreferences = useCallback((profile: UserProfile) => {
     setPreferences(profile.foodPreferences);
     setPreferenceInput(formatPreferenceInput(profile.foodPreferences));
   }, []);
-  const auth = useAuthSession(language, authLabels, showProfilePreferences);
-  const scan = useScanSession(language);
-  const share = useShareLink(scan, language);
-  const speak = useSpeech(scan.sourceLanguage);
+  const auth = useAuthSession(language, text, showProfilePreferences);
+  const scan = useScanSession(language, text);
+  const share = useShareLink(scan, language, text);
+  const speak = useSpeech(scan.sourceLanguage, text);
   const [accountVisible, setAccountVisible] = useState(false);
   const [accountBusy, setAccountBusy] = useState(false);
   // The photo waiting for the first-scan preference prompt, and a key so each prompt starts empty.
@@ -59,7 +59,7 @@ export default function MenuScanner() {
     if (!saveToAccount || !profile) return;
     const result = await api.saveProfile(profile.displayName, next);
     if (result.profile) auth.setProfile(result.profile);
-    else Alert.alert('Preferences', apiErrorMessage(language, result));
+    else Alert.alert(text.preferences, apiErrorMessage(language, result));
   };
 
   const handleAsset = async (asset: ImagePickerAsset) => {
@@ -81,22 +81,22 @@ export default function MenuScanner() {
   };
 
   const chooseImage = () =>
-    Alert.alert('Scan a menu', 'Choose an image source', [
+    Alert.alert(text.scanAMenu, text.chooseImageSource, [
       {
-        text: 'Take photo',
+        text: text.takePhoto,
         onPress: async () => {
           const result = await ImagePicker.launchCameraAsync({ mediaTypes: ['images'], quality: 0.9 });
           if (!result.canceled && result.assets[0]) await handleAsset(result.assets[0]);
         },
       },
       {
-        text: 'Choose from library',
+        text: text.chooseFromLibrary,
         onPress: async () => {
           const result = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], quality: 0.9 });
           if (!result.canceled && result.assets[0]) await handleAsset(result.assets[0]);
         },
       },
-      { text: 'Cancel', style: 'cancel' },
+      { text: text.cancel, style: 'cancel' },
     ]);
 
   const chooseLanguage = async (next: SharedLanguage) => {
@@ -117,17 +117,17 @@ export default function MenuScanner() {
   };
 
   const deleteAccount = () =>
-    Alert.alert('Delete account', 'This permanently deletes your account and saved preferences.', [
-      { text: 'Cancel', style: 'cancel' },
+    Alert.alert(text.deleteAccount, text.deleteAccountMessage, [
+      { text: text.cancel, style: 'cancel' },
       {
-        text: 'Delete account',
+        text: text.deleteAccount,
         style: 'destructive',
         onPress: async () => {
           setAccountBusy(true);
           const result = await api.deleteProfile();
           setAccountBusy(false);
           if (result.success) await logOut();
-          else Alert.alert('Delete account', apiErrorMessage(language, result));
+          else Alert.alert(text.deleteAccount, apiErrorMessage(language, result));
         },
       },
     ]);
@@ -135,7 +135,7 @@ export default function MenuScanner() {
   const saveDisplayName = async (name: string): Promise<boolean> => {
     const displayName = name.trim();
     if (!isValidDisplayName(displayName)) {
-      Alert.alert('Display name', authLabels.nameLength);
+      Alert.alert(text.displayName, text.nameLength);
       return false;
     }
     if (!profile) return false;
@@ -143,16 +143,16 @@ export default function MenuScanner() {
     const result = await api.saveProfile(displayName, preferences);
     setAccountBusy(false);
     if (!result.profile) {
-      Alert.alert('Display name', apiErrorMessage(language, result));
+      Alert.alert(text.displayName, apiErrorMessage(language, result));
       return false;
     }
     auth.setProfile(result.profile);
     return true;
   };
 
-  if (!auth.ready || !languageReady) return <CenteredState text="Loading Roamenu..." />;
+  if (!auth.ready || !languageReady) return <CenteredState text={text.loading} />;
   if ((!api.getAuthToken() || !profile) && scan.items.length === 0) {
-    return <SignInScreen text={text} labels={authLabels} auth={auth} />;
+    return <SignInScreen text={text} auth={auth} />;
   }
 
   const hasResults = scan.items.length > 0;
@@ -172,7 +172,7 @@ export default function MenuScanner() {
           style={styles.accountButton}
           onPress={() => setAccountVisible(true)}
           accessibilityRole="button"
-          accessibilityLabel="Account"
+          accessibilityLabel={text.account}
         >
           <AccountIcon />
         </TouchableOpacity>
@@ -182,7 +182,6 @@ export default function MenuScanner() {
           key={scan.resultKey}
           text={text}
           language={language}
-          allergyDisclaimer={allergyDisclaimer}
           items={matchedItems}
           sections={scan.sections}
           currency={scan.currency}
@@ -215,16 +214,14 @@ export default function MenuScanner() {
         key={promptKey}
         visible={pendingAsset !== null}
         text={text}
-        allergyDisclaimer={allergyDisclaimer}
         onConfirm={(input, saveForNextTime) => void confirmPrompt(input, saveForNextTime)}
         onCancel={() => setPendingAsset(null)}
       />
-      <QrCodeModal url={share.menuUrl} visible={share.qrVisible} onClose={share.hideQr} />
+      <QrCodeModal url={share.menuUrl} visible={share.qrVisible} text={text} onClose={share.hideQr} />
       <AccountScreen
         visible={accountVisible}
         onClose={() => setAccountVisible(false)}
         text={text}
-        legalText={legalText}
         profile={profile}
         language={language}
         busy={accountBusy}

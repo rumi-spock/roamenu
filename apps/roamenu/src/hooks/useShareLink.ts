@@ -1,3 +1,4 @@
+import type { AppText } from '@roamenu/shared-utils/app-text';
 import type { SharedLanguage } from '@roamenu/shared-utils/translations';
 import * as Clipboard from 'expo-clipboard';
 import * as Linking from 'expo-linking';
@@ -11,7 +12,7 @@ import type { ScanSession } from './useScanSession';
 const menuLink = (shareId: string) => `${publicSiteUrl}/menu/${shareId}`;
 
 /** Creates a share link for the open menu on first use, then copies, sends, or shows it as a QR code. */
-export function useShareLink(scan: ScanSession, language: SharedLanguage) {
+export function useShareLink(scan: ScanSession, language: SharedLanguage, text: AppText) {
   const [busy, setBusy] = useState(false);
   const [qrVisible, setQrVisible] = useState(false);
   const menuUrl = scan.shareId ? menuLink(scan.shareId) : null;
@@ -28,7 +29,7 @@ export function useShareLink(scan: ScanSession, language: SharedLanguage) {
         items: toSavedItems(scan.items),
       });
       if (!share.shareId) {
-        Alert.alert('Share menu', apiErrorMessage(language, share, 'share'));
+        Alert.alert(text.shareMenu, apiErrorMessage(language, share, 'share'));
         return null;
       }
       scan.setShareId(share.shareId);
@@ -42,12 +43,12 @@ export function useShareLink(scan: ScanSession, language: SharedLanguage) {
     const url = await ensureMenuUrl();
     if (!url) return;
     await Clipboard.setStringAsync(url);
-    Alert.alert('Copied', 'The menu link is on your clipboard.');
+    Alert.alert(text.copied, text.copiedMessage);
   };
 
   const shareOnWhatsApp = async () => {
     const url = await ensureMenuUrl();
-    if (url) await Linking.openURL(`https://wa.me/?text=${encodeURIComponent(`View this menu: ${url}`)}`);
+    if (url) await Linking.openURL(`https://wa.me/?text=${encodeURIComponent(`${text.viewThisMenu} ${url}`)}`);
   };
 
   const showQr = async () => {

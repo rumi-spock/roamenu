@@ -1,3 +1,4 @@
+import type { AppText } from '@roamenu/shared-utils/app-text';
 import type { SharedLanguage } from '@roamenu/shared-utils/translations';
 import * as ImageManipulator from 'expo-image-manipulator';
 import type { ImagePickerAsset } from 'expo-image-picker';
@@ -56,14 +57,14 @@ async function prepareImage(asset: ImagePickerAsset) {
   return rendered.saveAsync({ compress: 0.82, format: ImageManipulator.SaveFormat.JPEG });
 }
 
-function confirmLargeMenu(): Promise<boolean> {
+function confirmLargeMenu(text: AppText): Promise<boolean> {
   return new Promise((resolve) => {
     Alert.alert(
-      'Large menu detected',
-      'This menu contains a lot of text. Scanning it may use more AI processing and can work better one page at a time.',
+      text.largeMenuTitle,
+      text.largeMenuMessage,
       [
-        { text: 'Cancel', style: 'cancel', onPress: () => resolve(false) },
-        { text: 'Scan anyway', onPress: () => resolve(true) },
+        { text: text.cancel, style: 'cancel', onPress: () => resolve(false) },
+        { text: text.scanAnyway, onPress: () => resolve(true) },
       ],
       { cancelable: false },
     );
@@ -71,7 +72,7 @@ function confirmLargeMenu(): Promise<boolean> {
 }
 
 /** The menu being viewed, how it was scanned, and the saved copy of the most recent scan. */
-export function useScanSession(language: SharedLanguage) {
+export function useScanSession(language: SharedLanguage, text: AppText) {
   const [scan, setScan] = useState<ScanState>({ ...emptyScan, resultKey: 0 });
   const [recentScan, setRecentScan] = useState<SavedScan | null>(null);
   const [loading, setLoading] = useState(false);
@@ -103,7 +104,7 @@ export function useScanSession(language: SharedLanguage) {
       const result = await api.getMenuShare(shareId);
       if (!isActive()) return;
       if (!result.menu) {
-        Alert.alert('Shared menu', apiErrorMessage(language, result));
+        Alert.alert(text.sharedMenu, apiErrorMessage(language, result));
         return;
       }
       const menu: SharedMenu = result.menu;
@@ -144,7 +145,7 @@ export function useScanSession(language: SharedLanguage) {
 
   const addScanResult = async (result: MenuScanResult, imageUri: string, imageAspectRatio: number) => {
     if (result.error) {
-      Alert.alert('Scan failed', apiErrorMessage(language, result));
+      Alert.alert(text.scanFailed, apiErrorMessage(language, result));
       return;
     }
     const isAdditionalPage = scan.items.length > 0;
@@ -188,7 +189,7 @@ export function useScanSession(language: SharedLanguage) {
     try {
       const image = await prepareImage(asset);
       const ocr = await inspectMenuImage(image.uri, image.width, image.height);
-      if (ocr?.dense && !(await confirmLargeMenu())) return;
+      if (ocr?.dense && !(await confirmLargeMenu(text))) return;
       const result = await api.scanMenu(image.uri, getScanLanguage(language));
       if (!result.error && ocr) {
         result.items = result.items.map((item) =>
@@ -197,7 +198,7 @@ export function useScanSession(language: SharedLanguage) {
       }
       await addScanResult(result, image.uri, image.width / image.height);
     } catch {
-      Alert.alert('Scan failed', apiErrorMessage(language, {}));
+      Alert.alert(text.scanFailed, apiErrorMessage(language, {}));
     } finally {
       setLoading(false);
       setPreviewUri(null);

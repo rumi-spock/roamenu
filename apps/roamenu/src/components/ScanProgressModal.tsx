@@ -3,7 +3,7 @@ import { ActivityIndicator, Animated, Image, Modal, Text, View } from 'react-nat
 import { scanStatusMessage } from '../menu-domain';
 import { styles } from '../styles';
 
-type Props = { visible: boolean; title: string; messages: string[]; previewUri: string | null };
+type Props = { visible: boolean; title: string; messages: readonly string[]; previewUri: string | null };
 
 /** Shows the photo being scanned with a moving laser line and progress messages that change every few seconds. */
 export function ScanProgressModal({ visible, title, messages, previewUri }: Props) {

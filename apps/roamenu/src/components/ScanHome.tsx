@@ -1,7 +1,7 @@
 import { Text, TouchableOpacity, View } from 'react-native';
 import type { SavedScan } from '../saved-scan';
 import { styles } from '../styles';
-import type { AppText } from '../ui-text';
+import type { AppText } from '@roamenu/shared-utils/app-text';
 
 type Props = { text: AppText; recentScan: SavedScan | null; busy: boolean; onScan: () => void; onRestore: () => void };
 

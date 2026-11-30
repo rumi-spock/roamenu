@@ -232,7 +232,7 @@ export function positionItemsForOverlay(items: MenuItem[]): MenuItem[] {
 }
 
 /** Steps through the progress messages, then cycles the last three while a long scan continues. */
-export function scanStatusMessage(messages: string[], index: number): string {
+export function scanStatusMessage(messages: readonly string[], index: number): string {
   if (index < messages.length) return messages[index];
   const cycleStart = Math.max(0, messages.length - 3);
   return messages[cycleStart + ((index - messages.length) % (messages.length - cycleStart))];
