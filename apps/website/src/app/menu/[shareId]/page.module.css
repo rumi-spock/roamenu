@@ -1,0 +1,78 @@
+.page {
+  align-items: center;
+  background: radial-gradient(circle at 20% 15%, rgba(0, 124, 131, 0.14), transparent 25rem), var(--background);
+  display: flex;
+  justify-content: center;
+  min-height: 100vh;
+  padding: 24px;
+}
+
+.panel {
+  background: rgba(255, 255, 255, 0.82);
+  border: 1px solid rgba(0, 124, 131, 0.18);
+  border-radius: 8px;
+  box-shadow: 0 24px 80px rgba(16, 42, 46, 0.1);
+  max-width: 560px;
+  padding: clamp(32px, 8vw, 72px);
+  width: 100%;
+}
+
+.eyebrow {
+  color: var(--accent);
+  font-family: ui-sans-serif, system-ui, sans-serif;
+  font-size: 0.8rem;
+  font-weight: 800;
+  letter-spacing: 0.2em;
+  margin-bottom: 28px;
+}
+
+.panel h1 {
+  font-size: clamp(2.6rem, 7vw, 5rem);
+  font-weight: 500;
+  line-height: 0.98;
+}
+
+.description,
+.fallback {
+  color: var(--muted);
+  font-family: ui-sans-serif, system-ui, sans-serif;
+  line-height: 1.6;
+}
+
+.description {
+  font-size: 1.1rem;
+  margin: 28px 0;
+}
+
+.openButton {
+  background: var(--accent);
+  border-radius: 4px;
+  color: white;
+  display: inline-block;
+  font-family: ui-sans-serif, system-ui, sans-serif;
+  font-weight: 800;
+  padding: 14px 18px;
+}
+
+.openButton:hover {
+  background: #005e63;
+}
+
+.fallback {
+  font-size: 0.85rem;
+  margin-top: 24px;
+}
+
+.installLinks {
+  display: flex;
+  flex-wrap: wrap;
+  font-family: ui-sans-serif, system-ui, sans-serif;
+  gap: 16px;
+  margin-top: 16px;
+}
+
+.installLinks a {
+  color: var(--accent);
+  font-size: 0.9rem;
+  font-weight: 800;
+}

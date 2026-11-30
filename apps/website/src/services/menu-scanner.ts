@@ -1,0 +1,181 @@
+import { menuScanLanguageNames, type MenuScanLanguage } from "@/lib/language";
+import { logDebug } from "@/lib/observability";
+import { getMenuScanConfig } from "./menu-scan-config";
+
+export type MenuScanInput = { mimeType: string; dataBase64: string; language: MenuScanLanguage };
+export type MenuItemBounds = { x: number; y: number; width: number; height: number };
+export type MenuScanUsage = { inputTokens?: number; outputTokens?: number; totalTokens?: number };
+export type MenuScanItem = {
+  id: string;
+  number: string | null;
+  priceInPence: number | null;
+  originalName: string;
+  translatedName: string;
+  pronunciation: string | null;
+  description: string;
+  allergens: string[];
+  section: number | null;
+  bounds: MenuItemBounds | null;
+};
+export type MenuScanResult = { sourceLanguage: string; currency: string | null; currencyEvidence: string | null; sections: string[]; items: MenuScanItem[] };
+
+export class MenuScannerConfigurationError extends Error {}
+export class MenuScannerOutputLimitError extends Error {}
+export class MenuScannerProviderError extends Error {
+  constructor(readonly status: number, detail?: string) { super(detail ? `Menu scanner provider returned HTTP ${status}: ${detail}` : `Menu scanner provider returned HTTP ${status}`); }
+}
+
+export type MenuScanner = {
+  scan(input: MenuScanInput): Promise<MenuScanResult>;
+  usage?: MenuScanUsage;
+};
+
+type GeminiResponse = { candidates?: Array<{ finishReason?: string; content?: { parts?: Array<{ text?: string }> } }>; usageMetadata?: { promptTokenCount?: number; candidatesTokenCount?: number; totalTokenCount?: number } };
+
+const defaultGeminiMenuTimeoutMilliseconds = 120_000;
+
+export function geminiMenuTimeoutMilliseconds(): number {
+  const configuredTimeout = Number(process.env.GEMINI_MENU_SCAN_TIMEOUT_MS);
+  return Number.isInteger(configuredTimeout) && configuredTimeout >= 5_000 && configuredTimeout <= 120_000
+    ? configuredTimeout
+    : defaultGeminiMenuTimeoutMilliseconds;
+}
+
+export function createGeminiMenuScanner(apiKey: string | undefined, model = "gemini-3.5-flash-lite"): MenuScanner {
+  if (!apiKey) throw new MenuScannerConfigurationError("GEMINI_API_KEY is not configured");
+  const scanner: MenuScanner = {
+    async scan(input: MenuScanInput): Promise<MenuScanResult> {
+      // The key goes in a header so it never appears in URLs, which proxies and error reports may log.
+      const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
+        signal: AbortSignal.timeout(geminiMenuTimeoutMilliseconds()),
+        body: JSON.stringify({
+          contents: [{ role: "user", parts: [{ text: menuPrompt(input.language, getMenuScanConfig().imageBoundsEnabled) }, { inline_data: { mime_type: input.mimeType, data: input.dataBase64 } }] }],
+          generationConfig: { responseMimeType: "application/json", responseJsonSchema: menuResponseJsonSchema(getMenuScanConfig().imageBoundsEnabled), maxOutputTokens: getMenuScanConfig().maxOutputTokens, temperature: 0.1 },
+        }),
+      });
+      if (!response.ok) throw new MenuScannerProviderError(response.status);
+      const body = await response.json() as GeminiResponse;
+      scanner.usage = {
+        inputTokens: body.usageMetadata?.promptTokenCount,
+        outputTokens: body.usageMetadata?.candidatesTokenCount,
+        totalTokens: body.usageMetadata?.totalTokenCount,
+      };
+      if (body.candidates?.[0]?.finishReason === "MAX_TOKENS") throw new MenuScannerOutputLimitError();
+      const text = body.candidates?.[0]?.content?.parts?.map((part) => part.text ?? "").join("").trim();
+      if (!text) throw new Error("Gemini returned no menu data");
+      logDebug("gemini_menu_provider_response", { model, responseText: text, usage: scanner.usage });
+      return normaliseMenuPayload(JSON.parse(text) as unknown);
+    },
+  };
+  return scanner;
+}
+
+export function menuResponseJsonSchema(includeBounds = true) {
+  const required = ["number", "priceInPence", "originalName", "translatedName", "pronunciation", "description", "allergens", "section", ...(includeBounds ? ["bounds"] : [])];
+  const properties = {
+    number: { type: ["string", "null"] }, priceInPence: { type: ["integer", "null"] }, originalName: { type: "string" }, translatedName: { type: "string" }, pronunciation: { type: ["string", "null"] }, description: { type: "string" }, allergens: { type: "array", items: { type: "string" } }, section: { type: ["integer", "null"] },
+    ...(includeBounds ? { bounds: { type: "object", additionalProperties: false, required: ["x", "y", "width", "height"], properties: { x: { type: "number" }, y: { type: "number" }, width: { type: "number" }, height: { type: "number" } } } } : {}),
+  };
+  return {
+    type: "object", additionalProperties: false, required: ["sourceLanguage", "currency", "currencyEvidence", "sections", "items"],
+    properties: {
+      currency: { type: ["string", "null"] }, currencyEvidence: { type: ["string", "null"], description: "The exact visible currency symbol or ISO code next to a price, or null when no currency mark/code is visible." }, sourceLanguage: { type: "string" }, sections: { type: "array", maxItems: 24, items: { type: "object", additionalProperties: false, required: ["originalName", "translatedName"], properties: { originalName: { type: "string" }, translatedName: { type: "string" } } } },
+      items: { type: "array", items: { type: "object", additionalProperties: false, required, properties } },
+    },
+  } as const;
+}
+
+function baseMenuPrompt(language: MenuScanLanguage, includeBounds = true): string {
+  const boundsInstruction = includeBounds
+    ? " Include bounds for every visible dish as an object with normalized x, y, width, and height values between 0 and 1."
+    : " Do not include bounds or any image-coordinate data.";
+  return `Analyse this restaurant menu from top to bottom and return JSON only. CURRENCY RULE - follow this before all other instructions: determine currency only from marks or ISO codes visibly printed on the menu. If the menu shows a price such as "12.50" or "12,50" with no currency mark or code, return currency: null and currencyEvidence: null. Never default to USD, US$, EUR, GBP, or any other currency. For "£12.50", return currency: "GBP" and currencyEvidence: "£". For "12.50 EUR", return currency: "EUR" and currencyEvidence: "EUR". A bare "$" is ambiguous and must not be converted to USD unless the menu explicitly prints "USD" or "US$". First inspect the entire image and count every distinct visible dish, then output one item for each dish. Do not stop after the first section, sample items, summarize, merge dishes, or omit items because the menu is long. The number of output items MUST match the number of distinct visible dishes. The target language is ${menuScanLanguageNames[language]}. The translatedName, description, allergens, and every section translatedName MUST be written in ${menuScanLanguageNames[language]}, even when the source menu uses another language. Do not leave translated fields in English or copy the original name into translatedName unless the dish name is genuinely the same in ${menuScanLanguageNames[language]}. Preserve original dish names exactly where legible in originalName. Set currency to an ISO 4217 code only when a visible currency symbol or code clearly identifies it. Set currencyEvidence to the exact visible symbol or code that proves the currency, or null when no currency symbol or code is visible. A numeric amount by itself is not currency evidence. If currencyEvidence is null, currency MUST be null. Never infer currency from the user's location, language, restaurant location, or a guess. When currency is null, still return visible numeric prices in priceInPence using 100 units per whole unit so the app can show the value without a currency symbol. Group dishes under visible menu headings such as Starters, Main courses, Desserts, or Drinks. Use the zero-based section index in section, or null when no heading is visible. Each item must include number, priceInPence, originalName, translatedName, pronunciation, description, allergens, and section.${boundsInstruction} Use null when a number, price, or pronunciation is not visible. If an allergen or description is inferred from common dish knowledge rather than visible text, still include it but be conservative.`;
+}
+
+export function menuPrompt(language: MenuScanLanguage, includeBounds = true): string {
+  return `${baseMenuPrompt(language, includeBounds)} NUMBERING RULE: Preserve every visible menu item number exactly in number, including punctuation, letters, leading zeroes, and ranges. Do not invent, translate, renumber, or drop an item number. PRICE UNIT RULE: Return priceInPence in the smallest displayed currency unit only for currencies with decimal subdivisions. For currencies with zero decimal places, such as KRW and JPY, return the displayed whole amount unchanged: ₩8,000 must be 8000, not 800000; ¥1,200 must be 1200. For GBP, EUR, and USD, convert 12.50 to 1250. When currency is null, use 100 units per whole unit. SECTION RULE: Return one sections entry for each visible menu heading, in the order used by the zero-based item section index. Set originalName to the heading exactly as printed and translatedName to that heading written in ${menuScanLanguageNames[language]}. Never copy a heading in another language into translatedName.`;
+}
+
+export function normaliseMenuPayload(value: unknown): MenuScanResult {
+  const record = isRecord(value) ? value : {};
+  const rawItems = Array.isArray(record.items) ? record.items : [];
+  return {
+    sourceLanguage: typeof record.sourceLanguage === "string" ? record.sourceLanguage : "Unknown",
+    currency: normaliseCurrency(record.currency, record.currencyEvidence),
+    currencyEvidence: normaliseCurrencyEvidence(record.currencyEvidence),
+    sections: Array.isArray(record.sections)
+      ? record.sections.map(sectionLabel).filter(Boolean).slice(0, 24)
+      : [],
+    items: rawItems.map((item, index) => {
+      if (Array.isArray(item)) return normaliseMenuTuple(item, index);
+      const entry = isRecord(item) ? item : {};
+      return {
+        id: `menu-item-${index}`,
+        number: typeof entry.number === "string" ? entry.number : null,
+        priceInPence: typeof entry.priceInPence === "number" && Number.isSafeInteger(entry.priceInPence) && entry.priceInPence >= 0 ? entry.priceInPence : null,
+        originalName: text(entry.originalName),
+        translatedName: text(entry.translatedName),
+        pronunciation: typeof entry.pronunciation === "string" ? entry.pronunciation : null,
+        description: text(entry.description),
+        allergens: Array.isArray(entry.allergens) ? entry.allergens.filter((allergen): allergen is string => typeof allergen === "string").slice(0, 12) : [],
+        section: normaliseSection(entry.section),
+        bounds: normaliseBounds(entry.bounds),
+      };
+    }).filter((item) => item.originalName.length > 0 && item.translatedName.length > 0),
+  };
+}
+
+function normaliseMenuTuple(item: unknown[], index: number): MenuScanItem {
+  return {
+    id: `menu-item-${index}`,
+    number: typeof item[0] === "string" ? item[0] : null,
+    priceInPence: typeof item[1] === "number" && Number.isSafeInteger(item[1]) && item[1] >= 0 ? item[1] : null,
+    originalName: text(item[2]),
+    translatedName: text(item[3]),
+    pronunciation: typeof item[4] === "string" ? item[4] : null,
+    description: text(item[5]),
+    allergens: Array.isArray(item[6]) ? item[6].filter((allergen): allergen is string => typeof allergen === "string").slice(0, 12) : [],
+    section: normaliseSection(item[7]),
+    bounds: normaliseBounds(item[8]),
+  };
+}
+
+function normaliseBounds(value: unknown): MenuItemBounds | null {
+  if (!isRecord(value)) return null;
+  const values = [value.x, value.y, value.width, value.height];
+  if (!values.every((entry): entry is number => typeof entry === "number" && Number.isFinite(entry))) return null;
+  let [x, y, width, height] = values;
+  if (values.some((entry) => entry > 1)) {
+    if (values.some((entry) => entry < 0 || entry > 1000)) return null;
+    [x, y, width, height] = values.map((entry) => entry / 1000) as [number, number, number, number];
+  }
+  if (width <= 0 || height <= 0 || x < 0 || y < 0 || x > 1 || y > 1) return null;
+  return { x: Math.min(x, 1), y: Math.min(y, 1), width: Math.min(width, 1 - x), height: Math.min(height, 1 - y) };
+}
+
+function normaliseSection(value: unknown): number | null {
+  return typeof value === "number" && Number.isInteger(value) && value >= 0 && value < 24 ? value : null;
+}
+
+function sectionLabel(value: unknown): string {
+  if (typeof value === "string") return value.trim();
+  return isRecord(value) ? text(value.translatedName) || text(value.originalName) : "";
+}
+
+function normaliseCurrency(value: unknown, evidence: unknown): string | null {
+  if (typeof value !== "string") return null;
+  if (normaliseCurrencyEvidence(evidence) === null) return null;
+  const currency = value.trim().toUpperCase();
+  return /^[A-Z]{3}$/.test(currency) ? currency : null;
+}
+
+function normaliseCurrencyEvidence(value: unknown): string | null {
+  if (typeof value !== "string") return null;
+  const evidence = value.trim();
+  return evidence.length > 0 && evidence.length <= 12 ? evidence : null;
+}
+
+function text(value: unknown): string { return typeof value === "string" ? value.trim() : ""; }
+function isRecord(value: unknown): value is Record<string, unknown> { return typeof value === "object" && value !== null && !Array.isArray(value); }
