@@ -16,6 +16,7 @@ import {
   type SharedMenu,
 } from '../menu-domain';
 import { createSavedScan, parseSavedScan, savedScanPageCount, toSavedItems, type SavedScan } from '../saved-scan';
+import { keepScanImage, removeUnusedScanImages, resolveScanImageUri } from '../scan-images';
 import { findOcrBounds, inspectMenuImage } from '../services/mobile-ocr';
 import { extractSharedMenuId } from '../shared-menu-link';
 
@@ -81,17 +82,22 @@ export function useScanSession(language: SharedLanguage, text: AppText) {
   const showResults = (next: Omit<ScanState, 'resultKey'>) =>
     setScan((current) => ({ ...next, resultKey: current.resultKey + 1 }));
 
+  // The saved scan is always the menu just shown, so its pages are the only images still needed.
   const remember = async (saved: SavedScan) => {
     setRecentScan(saved);
     await AsyncStorage.setItem(storageKeys.activeScan, JSON.stringify(saved));
+    removeUnusedScanImages(saved.pages.map((page) => page.imageUri));
   };
 
   useEffect(() => {
     void AsyncStorage.getItem(storageKeys.activeScan)
       .then(async (raw) => {
         const saved = parseSavedScan(raw);
-        if (saved) setRecentScan(saved);
-        else if (raw) await AsyncStorage.removeItem(storageKeys.activeScan);
+        if (saved) {
+          const pages = saved.pages.map((page) => ({ ...page, imageUri: resolveScanImageUri(page.imageUri) }));
+          setRecentScan({ ...saved, pages });
+          removeUnusedScanImages(pages.map((page) => page.imageUri));
+        } else if (raw) await AsyncStorage.removeItem(storageKeys.activeScan);
       })
       .catch(() => undefined);
   }, []);
@@ -143,11 +149,12 @@ export function useScanSession(language: SharedLanguage, text: AppText) {
     };
   }, []);
 
-  const addScanResult = async (result: MenuScanResult, imageUri: string, imageAspectRatio: number) => {
+  const addScanResult = async (result: MenuScanResult, preparedUri: string, imageAspectRatio: number) => {
     if (result.error) {
       Alert.alert(text.scanFailed, apiErrorMessage(language, result));
       return;
     }
+    const imageUri = await keepScanImage(preparedUri);
     const isAdditionalPage = scan.items.length > 0;
     const pageCount = isAdditionalPage ? scan.pageCount + 1 : 1;
     const merged = mergeScanPage(
@@ -226,6 +233,7 @@ export function useScanSession(language: SharedLanguage, text: AppText) {
     showResults(emptyScan);
     setRecentScan(null);
     await AsyncStorage.removeItem(storageKeys.activeScan);
+    removeUnusedScanImages([]);
   };
 
   const setShareId = (shareId: string) => setScan((current) => ({ ...current, shareId }));

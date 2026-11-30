@@ -134,3 +134,18 @@ export function RoamenuLogo({ compact = false }: { compact?: boolean }) {
     </View>
   );
 }
+
+/** Shown in development builds started without EXPO_PUBLIC_API_URL. */
+export function MissingApiUrl() {
+  return (
+    <SafeAreaView style={styles.container}>
+      <View style={[styles.centered, { padding: 24 }]}>
+        <Text style={styles.cardTitle}>EXPO_PUBLIC_API_URL is not set</Text>
+        <Text style={styles.subtitle}>
+          Add it to apps/roamenu/.env.local, for example http://192.168.1.10:3001 (your computer&apos;s address and the
+          website&apos;s port), then restart Metro.
+        </Text>
+      </View>
+    </SafeAreaView>
+  );
+}

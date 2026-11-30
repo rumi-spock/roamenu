@@ -22,7 +22,7 @@ export function useUiText(language: SharedLanguage) {
 
   useEffect(() => {
     const option = languageOptions.find((candidate) => candidate.code === language);
-    if (option?.translationSource !== 'download') return;
+    if (option?.translationSource !== 'download' || !apiUrl) return;
     const controller = new AbortController();
     const show = (overrides: Record<string, unknown> | null) => {
       if (overrides && !controller.signal.aborted) setDownloaded({ language, overrides });

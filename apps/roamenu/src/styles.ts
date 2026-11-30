@@ -7,6 +7,7 @@ export const styles = StyleSheet.create({
     paddingTop: Platform.OS === 'android' ? (NativeStatusBar.currentHeight ?? 0) : 0,
   },
   content: { gap: 16, padding: 22, paddingBottom: 44 },
+  resultsHeader: { gap: 16 },
   centered: { alignItems: 'center', flex: 1, gap: 12, justifyContent: 'center' },
   authKeyboard: { flex: 1 },
   authContent: { flexGrow: 1, justifyContent: 'center', padding: 24, paddingBottom: 44 },

@@ -128,6 +128,7 @@ describe('languages', () => {
     expect(getSpeechLocale('ja')).toBe('ja-JP');
     expect(getSpeechLocale('it')).toBe('it');
     expect(getScanLanguage('ko')).toBe('ko');
+    expect(getScanLanguage('ja')).toBe('ja');
     expect(getScanLanguage('de')).toBe('en');
     expect(isSupportedLanguage('nb')).toBe(true);
     expect(isSupportedLanguage('de')).toBe(false);

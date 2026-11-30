@@ -1,6 +1,6 @@
 import { languageOptions, type SharedLanguage } from '@roamenu/shared-utils/translations';
 
-// Languages the website can translate scan results into. Other app languages scan in English.
+// Languages the website can translate scan results into (every app language). Others scan in English.
 export const scanLanguages: ReadonlySet<string> = new Set([
   'en',
   'es',
@@ -13,6 +13,8 @@ export const scanLanguages: ReadonlySet<string> = new Set([
   'fi',
   'nb',
   'da',
+  'zh-CN',
+  'ja',
   'ko',
 ]);
 

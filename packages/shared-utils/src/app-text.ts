@@ -101,6 +101,12 @@ export const englishAppText = {
   resetZoom: 'Reset zoom',
   speak: 'Speak {name}',
   editDisplayName: 'Edit name',
+  allSections: 'All',
+  changeLanguageTitle: 'Change language?',
+  changeLanguageMessage:
+    'The menu you scanned is translated into your current language. Keep it, or clear it and scan again in the new language?',
+  keepMenu: 'Keep menu',
+  clearMenu: 'Clear menu',
 };
 
 export type AppTextKey = keyof typeof englishAppText;
@@ -207,6 +213,12 @@ export const appTextTranslations: Record<Exclude<SharedLanguage, 'en'>, Partial<
     resetZoom: 'Restablecer zoom',
     speak: 'Escuchar {name}',
     editDisplayName: 'Editar nombre',
+    allSections: 'Todo',
+    changeLanguageTitle: '¿Cambiar de idioma?',
+    changeLanguageMessage:
+      'El menú que escaneaste está traducido a tu idioma actual. ¿Quieres conservarlo o borrarlo y volver a escanear en el nuevo idioma?',
+    keepMenu: 'Conservar menú',
+    clearMenu: 'Borrar menú',
   },
   pt: {
     account: 'Conta',
@@ -308,6 +320,12 @@ export const appTextTranslations: Record<Exclude<SharedLanguage, 'en'>, Partial<
     resetZoom: 'Repor zoom',
     speak: 'Ouvir {name}',
     editDisplayName: 'Editar nome',
+    allSections: 'Tudo',
+    changeLanguageTitle: 'Mudar de idioma?',
+    changeLanguageMessage:
+      'O menu que leu está traduzido para o seu idioma atual. Quer mantê-lo ou apagá-lo e voltar a ler no novo idioma?',
+    keepMenu: 'Manter menu',
+    clearMenu: 'Apagar menu',
   },
   nl: {
     account: 'Account',
@@ -408,6 +426,12 @@ export const appTextTranslations: Record<Exclude<SharedLanguage, 'en'>, Partial<
     resetZoom: 'Zoom herstellen',
     speak: '{name} uitspreken',
     editDisplayName: 'Naam bewerken',
+    allSections: 'Alles',
+    changeLanguageTitle: 'Taal wijzigen?',
+    changeLanguageMessage:
+      'Het gescande menu is vertaald naar je huidige taal. Wil je het bewaren, of wissen en opnieuw scannen in de nieuwe taal?',
+    keepMenu: 'Menu bewaren',
+    clearMenu: 'Menu wissen',
   },
   uk: {
     account: 'Обліковий запис',
@@ -508,6 +532,12 @@ export const appTextTranslations: Record<Exclude<SharedLanguage, 'en'>, Partial<
     resetZoom: 'Скинути масштаб',
     speak: 'Озвучити {name}',
     editDisplayName: 'Змінити ім’я',
+    allSections: 'Усі',
+    changeLanguageTitle: 'Змінити мову?',
+    changeLanguageMessage:
+      'Відскановане меню перекладено вашою поточною мовою. Залишити його чи очистити й відсканувати знову новою мовою?',
+    keepMenu: 'Залишити меню',
+    clearMenu: 'Очистити меню',
   },
   ro: {
     account: 'Cont',
@@ -609,6 +639,12 @@ export const appTextTranslations: Record<Exclude<SharedLanguage, 'en'>, Partial<
     resetZoom: 'Resetează zoomul',
     speak: 'Redă {name}',
     editDisplayName: 'Editează numele',
+    allSections: 'Toate',
+    changeLanguageTitle: 'Schimbi limba?',
+    changeLanguageMessage:
+      'Meniul scanat este tradus în limba ta actuală. Îl păstrezi sau îl ștergi și scanezi din nou în noua limbă?',
+    keepMenu: 'Păstrează meniul',
+    clearMenu: 'Șterge meniul',
   },
   lt: {
     account: 'Paskyra',
@@ -708,6 +744,12 @@ export const appTextTranslations: Record<Exclude<SharedLanguage, 'en'>, Partial<
     resetZoom: 'Atkurti mastelį',
     speak: 'Įgarsinti {name}',
     editDisplayName: 'Redaguoti vardą',
+    allSections: 'Visi',
+    changeLanguageTitle: 'Keisti kalbą?',
+    changeLanguageMessage:
+      'Nuskenuotas meniu išverstas į jūsų dabartinę kalbą. Palikti jį ar išvalyti ir nuskenuoti iš naujo nauja kalba?',
+    keepMenu: 'Palikti meniu',
+    clearMenu: 'Išvalyti meniu',
   },
   sv: {
     account: 'Konto',
@@ -807,6 +849,12 @@ export const appTextTranslations: Record<Exclude<SharedLanguage, 'en'>, Partial<
     resetZoom: 'Återställ zoom',
     speak: 'Läs upp {name}',
     editDisplayName: 'Redigera namn',
+    allSections: 'Alla',
+    changeLanguageTitle: 'Byta språk?',
+    changeLanguageMessage:
+      'Menyn du skannade är översatt till ditt nuvarande språk. Vill du behålla den eller rensa den och skanna igen på det nya språket?',
+    keepMenu: 'Behåll menyn',
+    clearMenu: 'Rensa menyn',
   },
   fi: {
     account: 'Tili',
@@ -907,6 +955,12 @@ export const appTextTranslations: Record<Exclude<SharedLanguage, 'en'>, Partial<
     resetZoom: 'Palauta zoomaus',
     speak: 'Kuuntele {name}',
     editDisplayName: 'Muokkaa nimeä',
+    allSections: 'Kaikki',
+    changeLanguageTitle: 'Vaihdetaanko kieli?',
+    changeLanguageMessage:
+      'Skannaamasi ruokalista on käännetty nykyiselle kielellesi. Säilytetäänkö se vai tyhjennetäänkö se, jotta voit skannata uudelleen uudella kielellä?',
+    keepMenu: 'Säilytä ruokalista',
+    clearMenu: 'Tyhjennä ruokalista',
   },
   nb: {
     account: 'Konto',
@@ -1007,6 +1061,12 @@ export const appTextTranslations: Record<Exclude<SharedLanguage, 'en'>, Partial<
     resetZoom: 'Tilbakestill zoom',
     speak: 'Les opp {name}',
     editDisplayName: 'Rediger navn',
+    allSections: 'Alle',
+    changeLanguageTitle: 'Bytte språk?',
+    changeLanguageMessage:
+      'Menyen du skannet er oversatt til språket du bruker nå. Vil du beholde den, eller fjerne den og skanne på nytt på det nye språket?',
+    keepMenu: 'Behold menyen',
+    clearMenu: 'Fjern menyen',
   },
   da: {
     account: 'Konto',
@@ -1107,6 +1167,12 @@ export const appTextTranslations: Record<Exclude<SharedLanguage, 'en'>, Partial<
     resetZoom: 'Nulstil zoom',
     speak: 'Læs {name} op',
     editDisplayName: 'Rediger navn',
+    allSections: 'Alle',
+    changeLanguageTitle: 'Skift sprog?',
+    changeLanguageMessage:
+      'Den menu, du scannede, er oversat til dit nuværende sprog. Vil du beholde den eller rydde den og scanne igen på det nye sprog?',
+    keepMenu: 'Behold menuen',
+    clearMenu: 'Ryd menuen',
   },
   'zh-CN': {
     account: '账户',
@@ -1204,6 +1270,11 @@ export const appTextTranslations: Record<Exclude<SharedLanguage, 'en'>, Partial<
     resetZoom: '重置缩放',
     speak: '朗读 {name}',
     editDisplayName: '编辑姓名',
+    allSections: '全部',
+    changeLanguageTitle: '更改语言？',
+    changeLanguageMessage: '你扫描的菜单已翻译成当前语言。要保留它，还是清除后用新语言重新扫描？',
+    keepMenu: '保留菜单',
+    clearMenu: '清除菜单',
   },
   ja: {
     account: 'アカウント',
@@ -1303,6 +1374,12 @@ export const appTextTranslations: Record<Exclude<SharedLanguage, 'en'>, Partial<
     resetZoom: 'ズームをリセット',
     speak: '{name} を読み上げる',
     editDisplayName: '名前を編集',
+    allSections: 'すべて',
+    changeLanguageTitle: '言語を変更しますか？',
+    changeLanguageMessage:
+      'スキャンしたメニューは現在の言語に翻訳されています。このまま残しますか？それとも消去して新しい言語でスキャンし直しますか？',
+    keepMenu: 'メニューを残す',
+    clearMenu: 'メニューを消去',
   },
   ko: {
     account: '계정',
@@ -1401,6 +1478,12 @@ export const appTextTranslations: Record<Exclude<SharedLanguage, 'en'>, Partial<
     resetZoom: '확대/축소 초기화',
     speak: '{name} 읽기',
     editDisplayName: '이름 편집',
+    allSections: '전체',
+    changeLanguageTitle: '언어를 변경할까요?',
+    changeLanguageMessage:
+      '스캔한 메뉴는 현재 언어로 번역되어 있습니다. 그대로 둘까요, 아니면 지우고 새 언어로 다시 스캔할까요?',
+    keepMenu: '메뉴 유지',
+    clearMenu: '메뉴 지우기',
   },
 };
 

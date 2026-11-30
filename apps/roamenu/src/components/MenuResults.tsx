@@ -1,6 +1,6 @@
 import type { SharedLanguage } from '@roamenu/shared-utils/translations';
-import { useState } from 'react';
-import { Image, ScrollView, Text, TouchableOpacity, View } from 'react-native';
+import { memo, useCallback, useState } from 'react';
+import { FlatList, Image, ScrollView, Text, TouchableOpacity, View } from 'react-native';
 import { formatMenuPrice, translateMenuSection, type MenuItem } from '../menu-domain';
 import type { ScanPage } from '../hooks/useScanSession';
 import type { ShareLink } from '../hooks/useShareLink';
@@ -49,87 +49,101 @@ export function MenuResults(props: Props) {
     setSelectedSection(section);
     setResultView('list');
   };
-  const toggleItem = (itemId: string) =>
-    setSelectedItemIds((current) =>
-      current.includes(itemId) ? current.filter((id) => id !== itemId) : [...current, itemId],
-    );
+  const toggleItem = useCallback(
+    (itemId: string) =>
+      setSelectedItemIds((current) =>
+        current.includes(itemId) ? current.filter((id) => id !== itemId) : [...current, itemId],
+      ),
+    [],
+  );
+  const showImage = resultView === 'image' && firstPage !== null;
 
   return (
     <>
-      <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-        <Text style={styles.title}>{text.yourMenu}</Text>
-        <View style={styles.allergyNotice}>
-          <Text style={styles.allergyNoticeText}>{text.allergyDisclaimer}</Text>
-        </View>
-        <ShareActions text={text} share={props.share} />
-        {props.canAddPage ? (
-          <View style={styles.pageActions}>
-            <TouchableOpacity style={styles.addPageButton} onPress={props.onAddPage} disabled={props.busy}>
-              <Text style={styles.addPageButtonText}>{text.addAnotherPage}</Text>
-            </TouchableOpacity>
-          </View>
-        ) : null}
-        {sections.length > 0 || selectedItemIds.length > 0 ? (
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.tabs}>
-            <TouchableOpacity
-              style={[styles.tab, selectedSection === pickedItemsTab && styles.selectedTab]}
-              onPress={() => chooseSection(pickedItemsTab)}
-            >
-              <Text>
-                {text.selectedItems} ({selectedItemIds.length})
-              </Text>
-            </TouchableOpacity>
-            <TouchableOpacity
-              style={[styles.tab, selectedSection === null && styles.selectedTab]}
-              onPress={() => chooseSection(null)}
-            >
-              <Text>{translateMenuSection('all', language)}</Text>
-            </TouchableOpacity>
-            {sections.map((section, index) => (
-              <TouchableOpacity
-                key={`${section}-${index}`}
-                style={[styles.tab, selectedSection === index && styles.selectedTab]}
-                onPress={() => chooseSection(index)}
-              >
-                <Text>{translateMenuSection(section, language)}</Text>
-              </TouchableOpacity>
-            ))}
-          </ScrollView>
-        ) : null}
-        {selectedSection === pickedItemsTab ? (
-          <View style={styles.selectedItemsPanel}>
-            {selectedItems.map((item) => (
-              <PickedItemCard key={item.id} item={item} text={text} speak={props.speak} />
-            ))}
-          </View>
-        ) : null}
-        {resultView === 'image' && firstPage ? (
-          <View style={[styles.menuImageFrame, { aspectRatio: firstPage.imageAspectRatio }]}>
-            <View style={[styles.menuImageCanvas, { transform: [{ scale: imageZoom }] }]}>
-              <Image source={{ uri: firstPage.imageUri }} style={styles.menuImage} resizeMode="contain" />
-              {items.some((item) => item.bounds) ? (
-                <ItemLabels items={visibleItems} showNumbers={false} />
-              ) : (
-                <Text style={styles.imageNotice}>{text.imageLocationsUnavailable}</Text>
-              )}
-            </View>
-            <ZoomControls text={text} zoom={imageZoom} onChange={setImageZoom} />
-          </View>
-        ) : (
-          visibleItems.map((item) => (
-            <MenuItemCard
-              key={item.id}
-              item={item}
-              text={text}
-              currency={props.currency}
-              sourceLanguage={props.sourceLanguage}
-              selected={selectedItemIds.includes(item.id)}
-              onToggle={() => toggleItem(item.id)}
-              speak={props.speak}
-            />
-          ))
+      {/* A virtualised list keeps long menus responsive; everything above the dishes is its header. */}
+      <FlatList
+        data={showImage ? [] : visibleItems}
+        keyExtractor={(item) => item.id}
+        extraData={selectedItemIds}
+        contentContainerStyle={styles.content}
+        keyboardShouldPersistTaps="handled"
+        initialNumToRender={8}
+        windowSize={7}
+        renderItem={({ item }) => (
+          <MenuItemCard
+            item={item}
+            text={text}
+            currency={props.currency}
+            sourceLanguage={props.sourceLanguage}
+            selected={selectedItemIds.includes(item.id)}
+            onToggle={toggleItem}
+            speak={props.speak}
+          />
         )}
-      </ScrollView>
+        ListHeaderComponent={
+          <View style={styles.resultsHeader}>
+            <Text style={styles.title}>{text.yourMenu}</Text>
+            <View style={styles.allergyNotice}>
+              <Text style={styles.allergyNoticeText}>{text.allergyDisclaimer}</Text>
+            </View>
+            <ShareActions text={text} share={props.share} />
+            {props.canAddPage ? (
+              <View style={styles.pageActions}>
+                <TouchableOpacity style={styles.addPageButton} onPress={props.onAddPage} disabled={props.busy}>
+                  <Text style={styles.addPageButtonText}>{text.addAnotherPage}</Text>
+                </TouchableOpacity>
+              </View>
+            ) : null}
+            {sections.length > 0 || selectedItemIds.length > 0 ? (
+              <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.tabs}>
+                <TouchableOpacity
+                  style={[styles.tab, selectedSection === pickedItemsTab && styles.selectedTab]}
+                  onPress={() => chooseSection(pickedItemsTab)}
+                >
+                  <Text>
+                    {text.selectedItems} ({selectedItemIds.length})
+                  </Text>
+                </TouchableOpacity>
+                <TouchableOpacity
+                  style={[styles.tab, selectedSection === null && styles.selectedTab]}
+                  onPress={() => chooseSection(null)}
+                >
+                  <Text>{text.allSections}</Text>
+                </TouchableOpacity>
+                {sections.map((section, index) => (
+                  <TouchableOpacity
+                    key={`${section}-${index}`}
+                    style={[styles.tab, selectedSection === index && styles.selectedTab]}
+                    onPress={() => chooseSection(index)}
+                  >
+                    <Text>{translateMenuSection(section, language)}</Text>
+                  </TouchableOpacity>
+                ))}
+              </ScrollView>
+            ) : null}
+            {selectedSection === pickedItemsTab ? (
+              <View style={styles.selectedItemsPanel}>
+                {selectedItems.map((item) => (
+                  <PickedItemCard key={item.id} item={item} text={text} speak={props.speak} />
+                ))}
+              </View>
+            ) : null}
+            {showImage && firstPage ? (
+              <View style={[styles.menuImageFrame, { aspectRatio: firstPage.imageAspectRatio }]}>
+                <View style={[styles.menuImageCanvas, { transform: [{ scale: imageZoom }] }]}>
+                  <Image source={{ uri: firstPage.imageUri }} style={styles.menuImage} resizeMode="contain" />
+                  {items.some((item) => item.bounds) ? (
+                    <ItemLabels items={visibleItems} showNumbers={false} />
+                  ) : (
+                    <Text style={styles.imageNotice}>{text.imageLocationsUnavailable}</Text>
+                  )}
+                </View>
+                <ZoomControls text={text} zoom={imageZoom} onChange={setImageZoom} />
+              </View>
+            ) : null}
+          </View>
+        }
+      />
       {resultView === 'image' && pages.length > 1 ? (
         <ScanPagesImageView text={text} pages={pages} zoom={imageZoom} onZoomChange={setImageZoom} />
       ) : null}
@@ -215,16 +229,24 @@ type MenuItemCardProps = {
   currency: string;
   sourceLanguage: string;
   selected: boolean;
-  onToggle: () => void;
+  onToggle: (itemId: string) => void;
   speak: (name: string) => void;
 };
 
-function MenuItemCard({ item, text, currency, sourceLanguage, selected, onToggle, speak }: MenuItemCardProps) {
+const MenuItemCard = memo(function MenuItemCard({
+  item,
+  text,
+  currency,
+  sourceLanguage,
+  selected,
+  onToggle,
+  speak,
+}: MenuItemCardProps) {
   return (
     <View style={[styles.itemCard, item.matchedPreferences.length > 0 && styles.warningCard]}>
       <TouchableOpacity
         style={[styles.itemSelectButton, selected && styles.itemSelectButtonSelected]}
-        onPress={onToggle}
+        onPress={() => onToggle(item.id)}
         accessibilityRole="checkbox"
         accessibilityState={{ checked: selected }}
         accessibilityLabel={selected ? text.deselectItem : text.selectItem}
@@ -264,7 +286,7 @@ function MenuItemCard({ item, text, currency, sourceLanguage, selected, onToggle
       ) : null}
     </View>
   );
-}
+});
 
 function ItemLabels({ items, showNumbers }: { items: MenuItem[]; showNumbers: boolean }) {
   return items.map((item) =>

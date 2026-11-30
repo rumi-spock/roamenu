@@ -8,14 +8,14 @@ import { Alert, SafeAreaView, ScrollView, TouchableOpacity, Text, View } from 'r
 import { apiErrorMessage } from './api-errors';
 import { isValidDisplayName } from './auth-form';
 import { AccountScreen } from './components/AccountScreen';
-import { AccountIcon, CenteredState, RoamenuLogo } from './components/common';
+import { AccountIcon, CenteredState, MissingApiUrl, RoamenuLogo } from './components/common';
 import { MenuResults } from './components/MenuResults';
 import { PreferencePrompt } from './components/PreferencePrompt';
 import { QrCodeModal } from './components/QrCodeModal';
 import { ScanHome } from './components/ScanHome';
 import { ScanProgressModal } from './components/ScanProgressModal';
 import { SignInScreen } from './components/SignInScreen';
-import { api, maxScanPages, publicSiteUrl } from './config';
+import { api, apiUrl, maxScanPages, publicSiteUrl } from './config';
 import { useAuthSession } from './hooks/useAuthSession';
 import { useLanguage } from './hooks/useLanguage';
 import { useScanSession } from './hooks/useScanSession';
@@ -32,6 +32,10 @@ import {
 import { styles } from './styles';
 
 export default function MenuScanner() {
+  return apiUrl ? <MenuScannerScreen /> : <MissingApiUrl />;
+}
+
+function MenuScannerScreen() {
   const { language, ready: languageReady, changeLanguage } = useLanguage();
   const { text, scanMessages } = useUiText(language);
   const [preferences, setPreferences] = useState<MenuPreference[]>([]);
@@ -99,10 +103,25 @@ export default function MenuScanner() {
       { text: text.cancel, style: 'cancel' },
     ]);
 
-  const chooseLanguage = async (next: SharedLanguage) => {
-    // Results are translated into the old language, so they are cleared.
-    if (next !== language && (scan.items.length > 0 || scan.recentScan)) await scan.clearAll();
-    await changeLanguage(next);
+  // An open or saved menu stays in the language it was translated into, so ask what to do with it.
+  const chooseLanguage = (next: SharedLanguage) => {
+    if (next === language) return;
+    if (scan.items.length === 0 && !scan.recentScan) {
+      void changeLanguage(next);
+      return;
+    }
+    Alert.alert(text.changeLanguageTitle, text.changeLanguageMessage, [
+      { text: text.cancel, style: 'cancel' },
+      { text: text.keepMenu, onPress: () => void changeLanguage(next) },
+      {
+        text: text.clearMenu,
+        style: 'destructive',
+        onPress: async () => {
+          await scan.clearAll();
+          await changeLanguage(next);
+        },
+      },
+    ]);
   };
 
   const logOut = async () => {
@@ -232,7 +251,7 @@ export default function MenuScanner() {
           void updatePreferences(parsePreferenceInput(preferenceInput), saveToAccount)
         }
         onSaveDisplayName={saveDisplayName}
-        onChooseLanguage={(next) => void chooseLanguage(next)}
+        onChooseLanguage={chooseLanguage}
         onOpenLegalPage={(path) => void Linking.openURL(`${publicSiteUrl}${path}?lang=${encodeURIComponent(language)}`)}
         onLogOut={() => void logOut()}
         onDeleteAccount={deleteAccount}

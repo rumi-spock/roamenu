@@ -4,7 +4,10 @@ import { MenuApi } from './menu-api';
 
 const trimUrl = (value: string) => value.replace(/\/+$/, '');
 
-export const apiUrl = trimUrl(process.env.EXPO_PUBLIC_API_URL?.trim() || 'http://localhost:3000');
+// Set in .env.local for development and in eas.json for builds. There is deliberately no
+// default: guessing an address (the old default had the wrong port) fails in confusing ways.
+const configuredApiUrl = process.env.EXPO_PUBLIC_API_URL?.trim();
+export const apiUrl = configuredApiUrl ? trimUrl(configuredApiUrl) : null;
 export const publicSiteUrl = trimUrl(process.env.EXPO_PUBLIC_PUBLIC_SITE_URL?.trim() || 'https://roamenu.vercel.app');
 export const translationPackRequestVersion = '3';
 export const translationFetchCache: RequestCache = process.env.NODE_ENV === 'production' ? 'default' : 'no-store';
@@ -38,4 +41,5 @@ type StorageApi = {
 };
 export const AsyncStorage = AsyncStorageModule.default as unknown as StorageApi;
 
-export const api = new MenuApi(apiUrl);
+// The app shows a setup message instead of making requests when apiUrl is missing.
+export const api = new MenuApi(apiUrl ?? 'http://api-url-not-set.invalid');

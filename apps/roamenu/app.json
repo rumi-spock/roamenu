@@ -23,15 +23,16 @@
         "foregroundImage": "./assets/icon.png",
         "backgroundColor": "#FFF4D6"
       },
-      "permissions": ["android.permission.RECORD_AUDIO"]
+      "blockedPermissions": ["android.permission.RECORD_AUDIO"]
     },
-    "userInterfaceStyle": "automatic",
+    "userInterfaceStyle": "light",
     "plugins": [
       [
         "expo-image-picker",
         {
           "photosPermission": "Allow Roamenu to choose menu photos.",
-          "cameraPermission": "Allow Roamenu to take menu photos."
+          "cameraPermission": "Allow Roamenu to take menu photos.",
+          "microphonePermission": false
         }
       ],
       "expo-web-browser",
