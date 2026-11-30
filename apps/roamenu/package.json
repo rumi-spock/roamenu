@@ -11,8 +11,8 @@
     "type-check": "tsc --noEmit",
     "test": "vitest run",
     "lint": "eslint .",
-    "format": "prettier --write .",
-    "format:check": "prettier --check ."
+    "format": "prettier --ignore-path ../../.prettierignore --write . ../../packages",
+    "format:check": "prettier --ignore-path ../../.prettierignore --check . ../../packages"
   },
   "dependencies": {
     "@react-native-async-storage/async-storage": "^2.2.0",

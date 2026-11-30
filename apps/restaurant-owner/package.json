@@ -11,8 +11,8 @@
     "web": "expo start --web",
     "type-check": "tsc --noEmit",
     "lint": "eslint .",
-    "format": "prettier --write .",
-    "format:check": "prettier --check ."
+    "format": "prettier --ignore-path ../../.prettierignore --write . ../../packages",
+    "format:check": "prettier --ignore-path ../../.prettierignore --check . ../../packages"
   },
   "dependencies": {
     "@roamenu/shared-utils": "file:../../packages/shared-utils",
