@@ -129,7 +129,8 @@ describe("password login route", () => {
     }
     expect(statuses.slice(0, 10).every((status) => status === 401)).toBe(true);
     expect(statuses[10]).toBe(429);
-  });
+    // Each attempt runs the deliberately slow password hash, so this test needs more than the default 5 s.
+  }, 30_000);
 });
 
 describe("CORS", () => {

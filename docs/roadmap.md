@@ -1,0 +1,196 @@
+# Roamenu improvement roadmap
+
+Covers the whole repository: the consumer app (`apps/roamenu`), the website and API (`apps/website`), the restaurant-owner app (`apps/restaurant-owner`) and the shared packages. Last updated 2026-11-30.
+
+How-to guides live next to this file: [architecture](architecture.md), [API](api.md), [environment](environment.md), [development](development.md) and [release](release.md).
+
+## Status
+
+| Phase | Status |
+|---|---|
+| 0. Automated checks (CI) | Done (app CI added in Phase 4; first run happens when the branch is pushed) |
+| 1. Critical security, cost and correctness fixes | Done; website part not yet deployed |
+| 2. Hardening and consistent API responses | Done (item 6, shorter tokens, skipped); not yet deployed |
+| 3. Database foundation | Done except item 1 (needs you); not yet deployed |
+| 4. Consumer app quality | Done; needs testing on a phone, and a live Japanese/Chinese scan check |
+| 5. Repositories, shared definitions, documentation | Done; Vercel must be pointed at this repository before the next deploy ([release.md](release.md)) |
+| 6. Product improvements | To do |
+
+### Release plan
+
+- All work is on `feature/opus_redesign` in this repository, with no branch per phase. Since Phase 5 the website is part of it (`apps/website`).
+- Production still runs the `main` branch of the old `roamenu-website` repository until Vercel is switched over.
+- When everything is tested end to end: merge to `main`, switch Vercel to this repository, then follow [release.md](release.md): migrate, deploy the website, then build and release the app.
+- Release the app at the same time as the website: from Phase 2, Apple sign-in requires a nonce that older builds don't send.
+
+### What Phases 0 and 1 delivered
+
+- **CI.** Lint, type check, tests (including Postgres integration tests against a CI database) and build. Since Phase 5, one workflow (`.github/workflows/ci.yml`) covers the website and both apps.
+- **Sign-in and accounts:**
+  - Login tokens carry an issue time and can be revoked.
+  - Account deletion removes the profile, password login and share links in one transaction, and revokes existing tokens.
+  - Production refuses to run with a missing or placeholder `AUTH_SECRET`, or without `DATABASE_URL`.
+- **Scan endpoint:**
+  - Checks sign-in and the image before charging quota, and refunds quota when a scan fails.
+  - Runs for up to 300 seconds, with a 4 MB upload limit.
+- **Share links:**
+  - Require sign-in, are rate-limited and size-capped, store their owner and last 7 days.
+  - The app creates a link only when the user taps Copy, WhatsApp or QR.
+- **App:**
+  - Login token kept in `expo-secure-store` (the device's encrypted storage).
+  - Multi-page category bug fixed.
+  - Editing preferences no longer replaces the current menu.
+  - Allergy warning in all 14 languages.
+- **Removed:** the hard-coded localhost and home-network CORS origins, the local-only Google callback route, and the app's web Google redirect setting.
+
+### Current limits
+
+See the rate limits in [api.md](api.md#rate-limits) and the settings in [environment.md](environment.md).
+
+## Before deploying or releasing
+
+Follow the checklists in [release.md](release.md).
+
+## Development builds
+
+Moved to [development.md](development.md#phone-builds-without-using-expos-build-quota).
+
+## Phase 2 — Hardening and consistent API responses (done 2026-11-30)
+
+1. **Error format.** `apiError()` in `src/lib/api-error.ts` (website) lists every code. All routes return `{ code, error }`, and 500 errors never include exception text. The daily quota error is now `scan_limit_reached` with the original wording plus a `limit` field.
+2. **App errors and tokens.**
+   - `src/api-errors.ts` (app) turns codes into messages in all 14 languages; unknown codes get a generic message, never server text.
+   - Every sign-in route returns both `token` and `accessToken`, and the app accepts either. **Follow-up:** once no tester uses a pre-Phase 2 build, drop `accessToken` from the server.
+3. **Passwords.** scrypt with p=5. Older hashes are upgraded on the next successful sign-in, and unknown emails run a dummy hash.
+4. **Small fixes:**
+   - Apple sign-in nonce: the app hashes a random nonce with `expo-crypto`, and the server requires the raw value and checks it.
+   - The Gemini key is sent in the `x-goog-api-key` header.
+   - `ROAMENU_DEBUG` is ignored in production.
+5. **Security headers** on every page: nosniff, referrer policy, `X-Frame-Options: DENY`, permissions policy, and a report-only CSP. **Follow-up:** after a few days without CSP warnings in the browser console, rename the header to `Content-Security-Policy` to enforce it.
+6. **Skipped:** shorter login tokens with silent refresh.
+7. **Privacy policy** names the processors (Google Gemini, OpenAI, Vercel, Aiven, Google and Apple sign-in), how long each kind of data is kept, and what account deletion removes. **Check before launch:** confirm production also uses Aiven, and have the text reviewed. The terms were not changed.
+
+## Phase 3 — Database foundation (after Phase 1; can run alongside Phase 4)
+
+1. **Separate databases.** Confirm preview and production use separate databases. The code labels only rate-limit records by environment, which suggests they share one. The local `DATABASE_URL` points at an Aiven server named `…-splitmesa`, so Roamenu may also share a server with the Split Mesa project; give Roamenu its own database.
+2. **Migrations (done).** `src/db/migrations.ts` holds numbered migrations, applied by `npm run db:migrate` and recorded in `schema_migrations`.
+   - The runner uses its own connection, an advisory lock, and one transaction per migration.
+   - `0001` is the baseline of the five existing tables, written with `IF NOT EXISTS` so it is safe on existing databases.
+   - The lazy `ensure*Schema` functions are gone. A database must be migrated before the website uses it; `/api/health` reports `migrations_pending` until it is.
+   - `npm run db:migrate` reads `DATABASE_URL` from the shell only (direnv provides it locally), not from `.env.local`.
+3. **JSON storage fix (done).** All JSON writes go through `toJsonParameter()` (`sql.json`), and migration `0002` converts existing quoted-string rows. The readers still accept both formats; that can be removed once `0002` has run everywhere.
+4. **Indexes (done):** migration `0003`.
+5. **Scheduled clean-up (done).** `/api/cron/cleanup`, run daily by Vercel Cron (`vercel.json`) and protected by `CRON_SECRET`. It deletes expired shares, rate-limit records untouched for over 25 hours, and token revocations older than the 30-day token lifetime. Share creation no longer does clean-up.
+
+## Phase 4 — Consumer app quality (done 2026-11-30)
+
+1. **Testable logic.** Tested modules in `src/`:
+   - `saved-scan.ts`: versioned saved-scan format; version 1 scans are upgraded when loaded.
+   - `locale.ts`: device, speech and scan languages.
+   - `auth-form.ts`: sign-in form checks.
+   - `menu-domain.ts`: preference parsing, image label layout and progress messages.
+2. **Main screen split.** Formatting was applied in its own commit.
+   - `MenuScanner.tsx` went from about 3,500 formatted lines to about 260.
+   - Hooks in `src/hooks/`, components in `src/components/`.
+   - A few small bugs were fixed along the way (see the commit message).
+3. **Translations.**
+   - `packages/shared-utils/src/app-text.ts` holds every interface string in all 14 languages; a test checks each language covers every key.
+   - Downloaded packs only replace keys the app knows. The website's packs use older key names, so they now only matter for existing test builds and can be removed once those are retired.
+   - The website packs and README no longer contain Split Mesa or trip/expense text.
+4. **Interface fixes.**
+   - The app asks before changing language.
+   - Menus can be scanned into Japanese and Simplified Chinese.
+   - Long menus use a virtualised list.
+   - Page images are kept in the documents folder.
+   - No microphone permission; light appearance only.
+   - A setup screen appears when `EXPO_PUBLIC_API_URL` is missing.
+   - The unused icon gallery is deleted.
+   - Native files (`ios/`, `android/`) were updated as well as `app.json`, because EAS builds use the committed folders.
+5. **Tooling.**
+   - ESLint (Expo config) and Prettier in both apps.
+   - `.github/workflows/apps-ci.yml` runs the type check, lint, format check and tests.
+
+**Still to check:**
+- Test on a phone:
+  - sign-in with all methods;
+  - scan, add a page and restore;
+  - share, QR code and speech;
+  - change language (both choices);
+  - delete account.
+- Run a live scan with the app set to Japanese and to Chinese, against the website from this branch.
+
+## Phase 5 — Repositories, shared definitions, documentation (done 2026-11-30)
+
+1. **Git clean-up.**
+   - The stray `500` file and the Android debug keystore are no longer tracked; [development.md](development.md) explains how to create a keystore.
+   - `.gitignore` rules now work at any folder depth, and also cover `*.tsbuildinfo` and `coverage/`.
+2. **Monorepo.**
+   - `roamenu-website` moved into `apps/website` with its full history.
+   - npm workspaces install everything with one root lockfile; React is pinned to 19.3.0 everywhere.
+   - The apps start from `index.ts`; iOS pods and `REACT_NATIVE_PATH` use the root `node_modules`.
+   - One CI workflow covers the website and both apps.
+   - `packages/contracts` holds the API types, shared-menu validation, language lists and error codes, used by the website, the app and `shared-utils`.
+   - `priceInPence` is renamed `priceMinor` everywhere:
+     - website migration `0004` renames it in stored shared menus;
+     - saved scans move to version 3;
+     - `readPriceMinor()` still accepts the old name.
+3. **Owner app.**
+   - Icon fixed (`apps/restaurant-owner/assets/icon.png`).
+   - `eas.json` added; light appearance.
+   - Still needs `eas init` to get its EAS project ID (it creates the project in your Expo account).
+4. **Documentation.**
+   - A root `README.md` and `AGENTS.md`.
+   - `docs/architecture.md`, `api.md`, `environment.md`, `development.md` and `release.md`.
+   - Complete `.env.example` files.
+   - This roadmap moved to `docs/`.
+
+**Needs you:**
+- Point Vercel at this repository, with root directory `apps/website` ([release.md](release.md)).
+- Run `npm run db:migrate` on your development database, to apply `0004`.
+- Run `eas init` for the owner app, when you want to build it.
+
+## Phase 6 — Product improvements (after Phases 1–2)
+
+1. **Shared menus in the browser** at `/menu/[shareId]`, so recipients don't need the app.
+   - Show categories, prices, allergens, an "Open in Roamenu" button and store links.
+   - Hide the page from search engines and show a friendly page for expired links.
+2. **Structured allergens.**
+   - The AI returns the 14 EU allergen codes.
+   - Preferences come from a picker (the 14 allergens, common diets, plus free text).
+   - Match on codes first, with text matching as a fallback. Keep the text matching broad: whole-word matching would miss "walnuts" and compound words.
+3. **AI reliability.**
+   - Fall back to the other provider within the time limit.
+   - Log the prompt version.
+   - Keep a manual test script with sample menus: Japanese, Korean, multi-column layouts, and KRW/JPY prices.
+4. **Subscriptions (planned before public launch).**
+   - 3 free scans per user, then scan packs of 100, 200 or 500, sold through Apple In-App Purchase and Google Play Billing as consumable purchases.
+   - Keep the credit balance on the server and verify receipts there; RevenueCat can simplify this.
+   - Reuse the existing reserve-and-refund flow, so failed scans don't use free scans or credits.
+   - Apply the global daily ceiling to free scans only, never to paid scans.
+   - Keep a minimal hashed "free scans used" record that survives account deletion, so deleting and re-signing in doesn't grant new free scans. Mention it in the privacy policy.
+   - Keep a generous daily safety cap (about 100) for paying users.
+5. **Owner app features.** These need a separate plan. Earlier decisions:
+   - It is a separate Expo app.
+   - The owner's own language is the authoritative source.
+   - Published menus are durable and live at stable public URLs on the website.
+   - The website stays the public surface.
+
+## Further considerations
+
+- **Account linking.** One person using Google, Apple and email currently gets three accounts and three quotas. Add `users` and `user_identities` tables, and link accounts by verified email before public launch.
+- **Stronger abuse protection than IP addresses:** email verification for password accounts, and Apple App Attest / Google Play Integrity.
+- **Generated native folders.** Try `npx expo prebuild --clean` on a branch, and stop committing `ios/` and `android/` if the result shows no hand-made edits.
+- **Error reporting.** Add Sentry (or similar) to both apps and the website before launch.
+
+## Decisions so far
+
+- Roamenu is pre-launch or in internal testing, so API and saved-data changes may break older builds. Small compatibility steps are kept for testers.
+- Shared links open in the browser with an "Open in app" button, and last 7 days.
+- Only successful scans count toward quotas.
+- The targets are iOS and Android. Expo web is a development convenience only.
+- The restaurant-owner app gets configuration fixes only, until its own plan.
+- The website moved into this repository (approved and done in Phase 5).
+
+## Testing
+
+See [development.md](development.md#checks).

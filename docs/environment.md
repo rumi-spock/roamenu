@@ -1,0 +1,52 @@
+# Environment settings
+
+Where to set them:
+- **Local development:** `.env.local` in each app folder. The templates are `.env.example`, and git ignores `.env*` files apart from the templates.
+- **Secrets shared between projects:** `~/.config/roamenu/secrets.env`, loaded by direnv through each `.envrc`. Run `direnv allow` once per folder.
+- **Website on Vercel:** the project's Environment Variables, set separately for Production and Preview.
+- **App builds:** `apps/roamenu/eas.json` (per build profile). Variables starting with `EXPO_PUBLIC_` are built into the app, so they must never hold secrets.
+
+## Website (`apps/website`)
+
+✱ means required in production. The website refuses to start properly without these, and `/api/health` reports them.
+
+| Variable | Local | Production | Purpose |
+|---|---|---|---|
+| `AUTH_SECRET` ✱ | any value | unique random, at least 32 characters (`openssl rand -base64 48`) | Signs sign-in tokens. Changing it signs everyone out |
+| `DATABASE_URL` ✱ (or `POSTGRES_URL`) | optional: data is kept in memory without it | Roamenu's own Postgres database | Storage. Run `npm run db:migrate` after setting it |
+| `CRON_SECRET` | optional | random (`openssl rand -base64 32`) | Authorises the daily clean-up |
+| `ROAMENU_ENVIRONMENT` | `development` | `production` (Vercel production also counts as production) | Turns on the production checks |
+| `GEMINI_ENABLED`, `GEMINI_API_KEY`, `GEMINI_MODEL` | key needed for real scans | set | Main AI provider; model defaults to `gemini-3.5-flash-lite` |
+| `OPENAI_ENABLED`, `OPENAI_API_KEY`, `OPENAI_MODEL` | optional | optional | Second AI provider; model defaults to `gpt-5.6-luna`. When both are on, requests alternate |
+| `GEMINI_MENU_SCAN_TIMEOUT_MS`, `OPENAI_SCAN_TIMEOUT_MS`, `OPENAI_IMAGE_DETAIL` | optional | optional | Timeouts (defaults 120 s and 180 s) and OpenAI image detail (`low` or `high`) |
+| `MENU_SCAN_ENABLED` | `1` | `1` | Set to `0` to switch scanning off immediately |
+| `MENU_SCAN_DAILY_USER_REQUESTS` | 15 | 15 | Successful scans per user per day |
+| `MENU_SCAN_DAILY_GLOBAL_REQUESTS` | 2000 | to suit the budget | Successful scans per day across all users |
+| `MENU_SCAN_MAX_UPLOAD_BYTES` | 4194304 | at most 4 MB | Vercel rejects bodies over 4.5 MB |
+| `MENU_SCAN_MAX_OUTPUT_TOKENS` | 8192 | 8192 | AI output budget per scan |
+| `MENU_SCAN_IMAGE_BOUNDS_ENABLED` | `1` | `1` | Ask the AI for dish positions (the app's "On image" view); `0` saves output tokens |
+| `MENU_SHARE_TTL_HOURS` | 168 | 168 | How long share links last |
+| `GOOGLE_WEB_CLIENT_ID`, `GOOGLE_IOS_CLIENT_ID`, `GOOGLE_ANDROID_CLIENT_ID` | as in the app | same | Google tokens must be issued to one of these |
+| `APPLE_CLIENT_ID` | optional | optional | Expected audience of Apple tokens; defaults to `com.roamenu.app` |
+| `NEXT_PUBLIC_ROAMENU_APP_SCHEME` | `roamenu` | `roamenu` | Deep-link scheme used by the "Open in app" button |
+| `NEXT_PUBLIC_IOS_APP_STORE_URL`, `NEXT_PUBLIC_ANDROID_PLAY_STORE_URL` | empty | the store pages, once published | Install links on shared-menu pages |
+| `CORS_ALLOWED_ORIGINS` | e.g. `http://localhost:8081` for Expo web | usually empty | Browser origins allowed to call the API |
+| `ROAMENU_MOCK_AUTH` | `1` if wanted | never | Enables `/api/mobile-auth/mock` |
+| `ROAMENU_DEBUG` | `1` if wanted | ignored | Extra debug logging |
+
+Vercel sets `VERCEL_ENV` itself.
+
+## Consumer app (`apps/roamenu`)
+
+| Variable | Local | Builds (`eas.json`) | Purpose |
+|---|---|---|---|
+| `EXPO_PUBLIC_API_URL` | `http://<your computer's address>:3001` | `https://roamenu.vercel.app` | The API. The app shows a setup screen when it is missing |
+| `EXPO_PUBLIC_PUBLIC_SITE_URL` | same as the API, or production | `https://roamenu.vercel.app` | Base of share links |
+| `EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID`, `_ANDROID_CLIENT_ID`, `_WEB_CLIENT_ID` | as in `eas.json` | set | Google sign-in |
+| `EXPO_PUBLIC_MOCK_AUTH`, `EXPO_PUBLIC_MOCK_USER_NAME` | `1` to show "Continue as local user" | `0` | Development sign-in (needs `ROAMENU_MOCK_AUTH=1` on the website) |
+
+In development, Expo reads `.env.development.local` before `.env.local`. Release builds read `.env.production.local`.
+
+## Restaurant-owner app (`apps/restaurant-owner`)
+
+`EXPO_PUBLIC_API_URL` and `EXPO_PUBLIC_PUBLIC_SITE_URL`, as in the consumer app. The app doesn't use them yet.
