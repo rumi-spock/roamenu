@@ -45,9 +45,10 @@ export function createGeminiMenuScanner(apiKey: string | undefined, model = "gem
   if (!apiKey) throw new MenuScannerConfigurationError("GEMINI_API_KEY is not configured");
   const scanner: MenuScanner = {
     async scan(input: MenuScanInput): Promise<MenuScanResult> {
-      const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`, {
+      // The key goes in a header so it never appears in URLs, which proxies and error reports may log.
+      const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
         signal: AbortSignal.timeout(geminiMenuTimeoutMilliseconds()),
         body: JSON.stringify({
           contents: [{ role: "user", parts: [{ text: menuPrompt(input.language, getMenuScanConfig().imageBoundsEnabled) }, { inline_data: { mime_type: input.mimeType, data: input.dataBase64 } }] }],

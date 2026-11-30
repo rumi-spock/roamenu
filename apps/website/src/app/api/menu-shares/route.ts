@@ -1,3 +1,4 @@
+import { apiError } from "@/lib/api-error";
 import { corsJson, corsOptions } from "@/lib/cors";
 import { getRequestId, logError } from "@/lib/observability";
 import { createMenuShare, InvalidMenuError } from "@/services/menu-share-store";
@@ -7,15 +8,15 @@ import { allowRequest, rateLimitRules } from "@/services/rate-limit";
 const maximumShareBytes = 512 * 1024;
 
 function tooLarge(request: Request): Response {
-  return corsJson(request, { code: "menu_too_large", error: "This menu is too large to share." }, { status: 413 });
+  return apiError(request, 413, "menu_too_large", "This menu is too large to share.");
 }
 
 export async function POST(request: Request): Promise<Response> {
   const user = await authenticateMobileRequest(request);
-  if (!user) return corsJson(request, { code: "authentication_required", error: "Sign in to share menus." }, { status: 401 });
+  if (!user) return apiError(request, 401, "authentication_required", "Sign in to share menus.");
   if (Number(request.headers.get("content-length") ?? 0) > maximumShareBytes) return tooLarge(request);
   if (!(await allowRequest(rateLimitRules.menuShareCreation, `user:${user.sub}`))) {
-    return corsJson(request, { code: "rate_limited", error: "You have created too many share links today. Try again tomorrow." }, { status: 429 });
+    return apiError(request, 429, "rate_limited", "You have created too many share links today. Try again tomorrow.");
   }
 
   const text = await request.text();
@@ -24,16 +25,16 @@ export async function POST(request: Request): Promise<Response> {
   try {
     body = JSON.parse(text);
   } catch {
-    return corsJson(request, { code: "invalid_menu", error: "Invalid menu." }, { status: 400 });
+    return apiError(request, 400, "invalid_menu", "Invalid menu.");
   }
 
   try {
     const shareId = await createMenuShare(body, user.sub);
     return corsJson(request, { shareId }, { status: 201 });
   } catch (error: unknown) {
-    if (error instanceof InvalidMenuError) return corsJson(request, { code: "invalid_menu", error: error.message }, { status: 400 });
+    if (error instanceof InvalidMenuError) return apiError(request, 400, "invalid_menu", "Invalid menu.");
     logError("menu_share_create_failed", error, { requestId: getRequestId(request) });
-    return corsJson(request, { error: "Unable to create a share link." }, { status: 500 });
+    return apiError(request, 500, "server_error", "Unable to create a share link.");
   }
 }
 

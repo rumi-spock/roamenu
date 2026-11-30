@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { getMobilePageTranslationPack } from "@/services/mobile-page-translation-packs";
+import { apiError } from "@/lib/api-error";
 import { corsJson, corsOptions } from "@/lib/cors";
 
 const languagePattern = /^[a-z]{2,3}(?:-[A-Z]{2})?$/;
@@ -10,12 +11,12 @@ export async function GET(
 ): Promise<NextResponse> {
   const { language } = await context.params;
   if (!languagePattern.test(language)) {
-    return corsJson(request, { error: "Invalid language code." }, { status: 400 });
+    return apiError(request, 400, "invalid_language", "Invalid language code.");
   }
 
   const pack = getMobilePageTranslationPack(language);
   if (!pack) {
-    return corsJson(request, { error: "Translation pack unavailable." }, { status: 404 });
+    return apiError(request, 404, "not_found", "Translation pack unavailable.");
   }
 
   return corsJson(request, pack, {

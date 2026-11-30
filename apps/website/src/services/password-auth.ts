@@ -2,9 +2,11 @@ import { randomBytes, randomUUID, scrypt as scryptCallback, timingSafeEqual } fr
 import { getDatabaseClient, getDatabaseUrl, type DatabaseTransaction } from "@/services/database-client";
 
 const keyLength = 64;
+// OWASP's scrypt guidance: N=2^14, r=8, p=5 (16 MiB per hash). Older hashes used p=1 and are
+// upgraded on the next successful sign-in.
 const cost = 16_384;
 const blockSize = 8;
-const parallelization = 1;
+const parallelization = 5;
 const minimumPasswordLength = 12;
 const maximumPasswordLength = 128;
 
@@ -58,6 +60,18 @@ export async function hashPassword(password: string): Promise<string> {
   const salt = randomBytes(16);
   const derivedKey = await deriveKey(password, salt, keyLength, { N: cost, r: blockSize, p: parallelization });
   return `scrypt$${cost}$${blockSize}$${parallelization}$${salt.toString("base64url")}$${derivedKey.toString("base64url")}`;
+}
+
+export function needsRehash(encodedHash: string): boolean {
+  const [, encodedCost, encodedBlockSize, encodedParallelization] = encodedHash.split("$");
+  return Number(encodedCost) !== cost || Number(encodedBlockSize) !== blockSize || Number(encodedParallelization) !== parallelization;
+}
+
+// Checked against when the email is unknown, so a missing account takes as long as a wrong password.
+let dummyHash: Promise<string> | null = null;
+function getDummyHash(): Promise<string> {
+  dummyHash ??= hashPassword(randomBytes(32).toString("base64url"));
+  return dummyHash;
 }
 
 export async function verifyPassword(password: string, encodedHash: string): Promise<boolean> {
@@ -114,8 +128,26 @@ export async function authenticatePasswordAccount(email: string, password: strin
     account = memoryAccounts.get(normalisedEmail);
   }
 
-  if (!account || !(await verifyPassword(password, account.passwordHash))) return null;
+  if (!account) {
+    await verifyPassword(password, await getDummyHash());
+    return null;
+  }
+  if (!(await verifyPassword(password, account.passwordHash))) return null;
+  if (needsRehash(account.passwordHash)) await upgradePasswordHash(account, password, databaseUrl);
   return { userId: account.userId, email: account.email };
+}
+
+async function upgradePasswordHash(account: PasswordAccount, password: string, databaseUrl: string | undefined): Promise<void> {
+  const passwordHash = await hashPassword(password);
+  if (databaseUrl) {
+    // Matching on the old hash avoids overwriting a password that changed in the meantime.
+    await getDatabaseClient(databaseUrl)`
+      UPDATE password_accounts SET password_hash = ${passwordHash}
+      WHERE user_id = ${account.userId} AND password_hash = ${account.passwordHash}
+    `;
+    return;
+  }
+  memoryAccounts.set(account.email, { ...account, passwordHash });
 }
 
 export async function deletePasswordAccountForUser(userId: string, transaction: DatabaseTransaction | null): Promise<void> {

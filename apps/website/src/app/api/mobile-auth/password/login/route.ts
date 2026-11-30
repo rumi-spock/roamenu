@@ -1,3 +1,4 @@
+import { apiError } from "@/lib/api-error";
 import { corsJson, corsOptions } from "@/lib/cors";
 import { getRequestId, logEvent } from "@/lib/observability";
 import { getClientIdentifier } from "@/lib/request-security";
@@ -9,7 +10,7 @@ import { getUserProfile } from "@/services/user-profile-store";
 export const runtime = "nodejs";
 
 function tooManyAttempts(request: Request): Response {
-  return corsJson(request, { code: "rate_limited", error: "Too many sign-in attempts. Try again later." }, { status: 429 });
+  return apiError(request, 429, "rate_limited", "Too many sign-in attempts. Try again later.");
 }
 
 export async function POST(request: Request): Promise<Response> {
@@ -20,20 +21,21 @@ export async function POST(request: Request): Promise<Response> {
   try {
     body = await request.json();
   } catch {
-    return corsJson(request, { error: "Invalid sign-in request." }, { status: 400 });
+    return apiError(request, 400, "invalid_request", "Invalid sign-in request.");
   }
 
   const email = body && typeof body === "object" && "email" in body && typeof body.email === "string" ? body.email.trim().toLowerCase() : "";
   const password = body && typeof body === "object" && "password" in body && typeof body.password === "string" ? body.password : "";
-  if (!email || !password) return corsJson(request, { error: "Email and password are required." }, { status: 400 });
+  if (!email || !password) return apiError(request, 400, "invalid_credentials", "Email and password are required.");
   if (!(await allowRequest(rateLimitRules.passwordLoginEmail, `email:${email}`))) return tooManyAttempts(request);
 
   const account = await authenticatePasswordAccount(email, password);
-  if (!account) return corsJson(request, { error: "The email address or password is incorrect." }, { status: 401 });
+  if (!account) return apiError(request, 401, "invalid_credentials", "The email address or password is incorrect.");
 
   const profile = await getUserProfile(account.userId);
-  const accessToken = createMobileAuthToken({ id: account.userId, email: account.email, name: profile?.displayName });
-  return corsJson(request, { accessToken, profile });
+  const token = createMobileAuthToken({ id: account.userId, email: account.email, name: profile?.displayName });
+  // `accessToken` is kept for builds released before every sign-in route returned `token`; remove it later.
+  return corsJson(request, { token, accessToken: token, profile });
 }
 
 export function OPTIONS(request: Request): Response {

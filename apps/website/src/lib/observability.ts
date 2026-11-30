@@ -1,3 +1,5 @@
+import { isProductionEnvironment } from "@/services/environment";
+
 const requestIds = new WeakMap<Request, string>();
 
 export function getRequestId(request: Request): string {
@@ -14,7 +16,8 @@ export function logEvent(event: string, data: Record<string, unknown> = {}): voi
 }
 
 export function logDebug(event: string, data: Record<string, unknown> = {}): void {
-  if (process.env.ROAMENU_DEBUG !== "1") return;
+  // Debug logs can include full AI responses, so production never writes them.
+  if (process.env.ROAMENU_DEBUG !== "1" || isProductionEnvironment()) return;
   console.debug(JSON.stringify({ event, timestamp: new Date().toISOString(), ...data }));
 }
 

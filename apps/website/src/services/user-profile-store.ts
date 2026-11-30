@@ -67,9 +67,12 @@ export async function getUserProfile(userId: string): Promise<UserProfile | null
   return memoryStore.get(userId) ?? null;
 }
 
+/** A profile the user supplied is invalid; its message is safe to show. */
+export class InvalidProfileError extends Error {}
+
 export async function saveUserProfile(userId: string, displayName: string, foodPreferences?: unknown): Promise<UserProfile> {
   const normalisedName = normaliseDisplayName(displayName);
-  if (normalisedName.length < 2) throw new Error("Display name must be at least 2 characters.");
+  if (normalisedName.length < 2) throw new InvalidProfileError("Display name must be at least 2 characters.");
 
   const existingProfile = foodPreferences === undefined ? await getUserProfile(userId) : null;
   const profile = { userId, displayName: normalisedName, foodPreferences: normaliseFoodPreferences(foodPreferences ?? existingProfile?.foodPreferences) };
