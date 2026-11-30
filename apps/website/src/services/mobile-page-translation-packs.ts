@@ -1,185 +1,265 @@
+// Text packs that older Roamenu app builds download for some languages.
+// Builds from Phase 4 onwards ship complete translations and only apply keys they know,
+// so these packs matter for existing test builds only and can be removed once they are retired.
+
 export type MobilePageTranslationKey =
-  | "menuKicker" | "menuTitle" | "menuLead" | "menuDescription" | "scanMenu" | "scanMenuHint" | "howItWorks" | "howItWorksHint" | "howItWorksCapture" | "howItWorksCaptureHint" | "howItWorksUnderstand" | "howItWorksUnderstandHint" | "howItWorksChoose" | "howItWorksChooseHint"
-  | "authTitle" | "authSubtitle" | "localAuth"
-  | "analysingMenu" | "analysingMenuHint" | "scanMoment" | "menuShareTitle" | "copyMenuLink" | "shareOnWhatsApp"
-  | "showMenuQr" | "savedPreferences" | "beforeScan" | "preferencesHint" | "preferencesPlaceholder"
-  | "saveNextTime" | "localOnly" | "scanMenuAction" | "menuQrTitle" | "unableQr"
-  | "travelKicker" | "signInTravel" | "travelSignInHint" | "continueWithGoogle" | "continueWithApple" | "journeyTitle"
-  | "journeyDescription" | "joinTrip" | "joinTripHint" | "createTrip" | "createTripHint"
-  | "recentTrips" | "createTripTitle" | "close" | "yourName" | "tripName" | "addYourName" | "nameGateHint" | "namePlaceholder"
-  | "startDate" | "endDate" | "tripCurrencies" | "otherCode" | "add" | "createTripAction"
-  | "joinTripTitle" | "pasteTripLink" | "joinByLink" | "scanQr" | "shareTrip" | "copyJoinLink"
-  | "showTripQr" | "updateTrip" | "deleteTrip" | "addExpense" | "tripBalance" | "settleUp"
-  | "expenses" | "expenseName" | "amount" | "currency" | "shareWith" | "shareWithAll"
-  | "saveTrip" | "editExpense" | "deleteExpense" | "updateExpense" | "accountLabel" | "accountSettings" | "accountIntro" | "login" | "signInAccountHint" | "languageLabel" | "foodPreferences" | "foodPreferencesHint" | "foodPreferencesPlaceholder"
-  | "nameSection" | "nameSectionHint" | "nameGateHint" | "namePlaceholder"
-  | "tripDetailShare" | "tripDetailSend" | "tripDetailCopyLink" | "tripDetailShareApps" | "tripDetailShowQr" | "tripDetailCancel" | "tripDetailCopy" | "tripDetailShareAction" | "tripDetailQrCode" | "tripDetailAddExpense" | "tripDetailUpdate" | "tripDetailDelete" | "tripDetailSave" | "tripDetailBalance" | "tripDetailSettle" | "tripDetailSettleHint" | "tripDetailGettingRate" | "tripDetailSettleIn" | "tripDetailRatesUsed" | "tripDetailOriginalCurrencies" | "tripDetailExpenses" | "tripDetailEditExpense" | "tripDetailDeleteExpense" | "tripDetailChangeExpense" | "tripDetailRemoveExpense" | "tripDetailExpenseName" | "tripDetailAmount" | "tripDetailCurrency" | "tripDetailShareWith" | "tripDetailShareWithAll" | "tripDetailUpdateExpense" | "tripDetailAddExpenseAction" | "tripDetailQrUnavailable" | "tripDetailDetailsNeeded" | "tripDetailDetailsNeededHint" | "tripDetailCheckDates" | "tripDetailInvalidDates" | "tripDetailCurrencyNeeded" | "tripDetailCurrencyNeededHint" | "tripDetailKeepCurrency" | "tripDetailKeepCurrencyHint" | "tripDetailCurrencyInUse" | "tripDetailCurrencyInUseHint" | "tripDetailDeleteConfirm" | "tripDetailDeleteEmpty" | "tripDetailDeleteWithExpenses" | "tripDetailCouldNotJoin" | "tripDetailCouldNotJoinHint" | "tripDetailAmountNeeded" | "tripDetailAmountNeededHint"
-  | "sharedMenuKicker" | "sharedMenuTitle" | "sharedMenuSubtitle" | "sharedMenuSayIt" | "sharedMenuAllergens" | "sharedMenuUnavailable" | "sharedMenuCouldNotOpen" | "sharedMenuFreshLinkHint" | "sharedMenuGoHome" | "saveChanges" | "saveName" | "contactLink" | "privacyLink" | "termsLink" | "logout" | "deleteAccount" | "chooseLanguage" | "deleteAccountTitle" | "deleteAccountHint" | "couldNotDeleteAccount" | "saving" | "couldNotLoadAccount" | "nameRequired" | "nameSavedTripsError" | "nameSaveError" | "sessionExpired" | "couldNotCheckProfile" | "minimumNameLength" | "couldNotSaveName" | "downloadingLanguage" | "languageDownloadFailed" | "retry" | "back" | "tripDetailCouldNotSave" | "tripDetailCouldNotUpdate" | "tripDetailCouldNotDelete" | "tripDetailExpenseUpdated" | "tripDetailExpenseAdded" | "tripDetailExpenseDeleted" | "tripDetailLinkCopied" | "tripDetailExpenseSingular" | "tripDetailExpensesPlural" | "tripDetailAuthFailed" | "tripDetailRatesUnavailable";
+  | "menuKicker"
+  | "menuTitle"
+  | "menuLead"
+  | "menuDescription"
+  | "scanMenu"
+  | "scanMenuHint"
+  | "howItWorks"
+  | "howItWorksHint"
+  | "howItWorksCapture"
+  | "howItWorksCaptureHint"
+  | "howItWorksUnderstand"
+  | "howItWorksUnderstandHint"
+  | "howItWorksChoose"
+  | "howItWorksChooseHint"
+  | "accountSettings"
+  | "accountLabel"
+  | "close"
+  | "foodPreferences"
+  | "foodPreferencesHint"
+  | "languageLabel"
+  | "saveChanges"
+  | "logout"
+  | "deleteAccount"
+  | "beforeScan"
+  | "preferencesHint"
+  | "saveNextTime"
+  | "copyMenuLink"
+  | "shareOnWhatsApp"
+  | "showMenuQr"
+  | "sharedMenuAllergens"
+  | "sharedMenuSayIt"
+  | "analysingMenu"
+  | "analysingMenuHint"
+  | "authSubtitle"
+  | "continueWithGoogle"
+  | "continueWithApple"
+  | "localAuth";
 
 export type MobilePageTranslationPack = {
   version: string;
   language: string;
   translations: Partial<Record<MobilePageTranslationKey, string>>;
-  coreTranslations?: Record<string, string>;
 };
 
-const englishPack: MobilePageTranslationPack = {
-  version: "2026-09-24.1",
-  language: "en",
-  translations: {
-    menuKicker: "INTELLIGENT MENU SCAN", menuTitle: "Choose with confidence", menuLead: "Go beyond translation.",
-    menuDescription: "Understand each dish, its ingredients, and whether it suits your preferences.", scanMenu: "Scan a Menu",
-    scanMenuHint: "Take a photo or choose one from your library", howItWorks: "See how Roamenu helps you choose", howItWorksHint: "A quick look at what happens after you scan.", howItWorksCapture: "Capture the menu", howItWorksCaptureHint: "Take a clear photo of the dishes.", howItWorksUnderstand: "Understand each dish", howItWorksUnderstandHint: "See translations, ingredients, and useful details.", howItWorksChoose: "Choose what suits you", howItWorksChooseHint: "Use your preferences to find a better match.", analysingMenu: "Analysing your menu", analysingMenuHint: "Scanning and checking the menu...", scanMoment: "This can take a moment.",
-    menuShareTitle: "Share scanned menu", copyMenuLink: "Copy menu link", shareOnWhatsApp: "Share on WhatsApp", showMenuQr: "Show menu QR code",
-    savedPreferences: "Using your saved food preferences from Settings.", beforeScan: "Before we scan",
-    preferencesHint: "Add any foods or ingredients you avoid, separated by commas. We use them to highlight menu items that may not suit you.",
-    preferencesPlaceholder: "e.g. peanuts, shellfish, spicy", saveNextTime: "Save for next time", localOnly: "Only in this app's local data, never on the server.",
-    scanMenuAction: "Scan menu", menuQrTitle: "Scanned menu QR code", unableQr: "Unable to prepare the QR code. Please copy the menu link instead.", authTitle: "Scan a menu. Know what you are ordering.", authSubtitle: "Sign in to scan menus with AI and save your food preferences.", localAuth: "Continue as local user",
-    travelKicker: "SPLIT TRAVEL", signInTravel: "Sign in to Travel.", travelSignInHint: "Travel splits are tied to your account so your trips stay available across devices.",
-    continueWithGoogle: "Continue with Google", continueWithApple: "Continue with Apple", journeyTitle: "Share the journey, not the spreadsheet.", journeyDescription: "Keep every taxi, stay, meal, and activity in one shared trip. Add expenses as you go and see everyone's balance clearly.",
-    joinTrip: "Join a Trip", joinTripHint: "Use a link, QR code, or shared app invite.", createTrip: "Create a Trip", createTripHint: "Set the dates and invite your group.", recentTrips: "Recent trips",
-    createTripTitle: "Create a Trip", close: "Close", yourName: "Your name", tripName: "Trip name", addYourName: "Add your name", nameGateHint: "Enter your name before continuing.", namePlaceholder: "Name or nickname", startDate: "Start date", endDate: "End date",
-    tripCurrencies: "Trip currencies", otherCode: "Other code", add: "Add", createTripAction: "Create Trip", joinTripTitle: "Join a Trip", pasteTripLink: "Paste trip link", joinByLink: "Join by link", scanQr: "Scan QR code",
-    shareTrip: "Share this trip", copyJoinLink: "Copy join link", showTripQr: "Show trip QR code", updateTrip: "Update trip", deleteTrip: "Delete trip", addExpense: "Add an Expense", tripBalance: "Trip balance", settleUp: "Settle up", expenses: "Expenses", expenseName: "Expense name", amount: "Amount", currency: "Currency", shareWith: "Share with", shareWithAll: "Leave everyone unselected to share with all.", saveTrip: "Save trip", editExpense: "Edit Expense", deleteExpense: "Delete expense", updateExpense: "Update Expense",
-    accountLabel: "ACCOUNT", accountSettings: "Account settings", accountIntro: "Keep your Split Mesa identity and preferences up to date.", login: "Log in", signInAccountHint: "Sign in to keep your name, menu preferences, and travel splits available across devices.", languageLabel: "Language", foodPreferences: "Food preferences", foodPreferencesHint: "Used to make menu scans more useful for you.", foodPreferencesPlaceholder: "e.g. peanuts, shellfish", nameSection: "Your name", nameSectionHint: "This is the name other people see in your bill and travel splits.",
-    tripDetailShare: "Share this trip", tripDetailSend: "Send this trip", tripDetailCopyLink: "Copy join link", tripDetailShareApps: "Share via apps", tripDetailShowQr: "Show trip QR code", tripDetailCancel: "Cancel", tripDetailCopy: "Copy link", tripDetailShareAction: "Share", tripDetailQrCode: "QR code", tripDetailAddExpense: "Add an Expense", tripDetailUpdate: "Update trip", tripDetailDelete: "Delete trip", tripDetailSave: "Save trip", tripDetailBalance: "Trip balance", tripDetailSettle: "Settle up", tripDetailSettleHint: "A clear set of payments to settle the trip.", tripDetailGettingRate: "Getting current rate...", tripDetailSettleIn: "Settle in", tripDetailRatesUsed: "Exchange rates used", tripDetailOriginalCurrencies: "Show original currencies", tripDetailExpenses: "Expenses", tripDetailEditExpense: "Edit Expense", tripDetailDeleteExpense: "Delete expense", tripDetailChangeExpense: "Change this expense", tripDetailRemoveExpense: "Remove this expense", tripDetailExpenseName: "Expense name", tripDetailAmount: "Amount", tripDetailCurrency: "Currency", tripDetailShareWith: "Share with", tripDetailShareWithAll: "Leave everyone unselected to share with all.", tripDetailUpdateExpense: "Update Expense", tripDetailAddExpenseAction: "Add Expense", tripDetailQrUnavailable: "Unable to prepare the QR code.", tripDetailDetailsNeeded: "Details needed", tripDetailDetailsNeededHint: "Add your name, trip name, and dates first.", tripDetailCheckDates: "Check the dates", tripDetailInvalidDates: "End date cannot be before start date.", tripDetailCurrencyNeeded: "Currency needed", tripDetailCurrencyNeededHint: "Enter a 3-letter currency code, such as GBP.", tripDetailKeepCurrency: "Keep one currency", tripDetailKeepCurrencyHint: "A trip needs at least one configured currency.", tripDetailCurrencyInUse: "Currency in use", tripDetailCurrencyInUseHint: "This currency is used by an expense and cannot be removed.", tripDetailDeleteConfirm: "Delete trip?", tripDetailDeleteEmpty: "This trip and its data will be permanently removed.", tripDetailDeleteWithExpenses: "This trip has {count} {label}. Deleting it will permanently remove them.", tripDetailCouldNotJoin: "Could not join trip", tripDetailCouldNotJoinHint: "Use a valid trip link and enter your name.", tripDetailAmountNeeded: "Amount needed", tripDetailAmountNeededHint: "Enter a positive amount.",
-    sharedMenuKicker: "SCANNED MENU", sharedMenuTitle: "Explore the menu", sharedMenuSubtitle: "Shared from Split Mesa so everyone can read the menu without scanning it again.", sharedMenuSayIt: "Say it:", sharedMenuAllergens: "Allergens:", sharedMenuUnavailable: "MENU LINK UNAVAILABLE", sharedMenuCouldNotOpen: "This scanned menu could not be opened.", sharedMenuFreshLinkHint: "Ask the person who scanned it to share a fresh menu link.", sharedMenuGoHome: "Go to Split Mesa", saveChanges: "Save changes", saveName: "Save name", contactLink: "Contact Us", privacyLink: "Privacy Policy", termsLink: "Terms and Conditions", logout: "Log out", deleteAccount: "Delete account", chooseLanguage: "Choose language", deleteAccountTitle: "Delete account?", deleteAccountHint: "This permanently deletes your saved name and food preferences, and clears your saved trips from this device. This cannot be undone.", couldNotDeleteAccount: "Could not delete your account data.", saving: "Saving...", couldNotLoadAccount: "Could not load your account name. Check your connection and try again.", nameRequired: "Enter a name or nickname.", nameSavedTripsError: "Your name was saved, but some trips could not be updated.", nameSaveError: "Your name could not be saved. Check your connection and try again.", sessionExpired: "Your session has expired. Please sign in again.", couldNotCheckProfile: "Could not check your account profile.", minimumNameLength: "Enter at least 2 characters.", couldNotSaveName: "Your name could not be saved.", downloadingLanguage: "Downloading language...", languageDownloadFailed: "Language download failed.", retry: "Retry", back: "Back", tripDetailCouldNotSave: "Could not save trip.", tripDetailCouldNotUpdate: "Could not update trip.", tripDetailCouldNotDelete: "Could not delete trip.", tripDetailExpenseUpdated: "Expense updated", tripDetailExpenseAdded: "Expense added", tripDetailExpenseDeleted: "Expense deleted", tripDetailLinkCopied: "Trip link copied", tripDetailExpenseSingular: "expense", tripDetailExpensesPlural: "expenses", tripDetailAuthFailed: "Sign-in could not be completed. Try again.", tripDetailRatesUnavailable: "Live exchange rates are unavailable. Showing original currencies.",
-  },
+const englishTranslations: Record<MobilePageTranslationKey, string> = {
+  menuKicker: "INTELLIGENT MENU SCAN",
+  menuTitle: "Choose with confidence",
+  menuLead: "Go beyond translation.",
+  menuDescription: "Understand each dish, its ingredients, and whether it suits your preferences.",
+  scanMenu: "Scan a Menu",
+  scanMenuHint: "Take a photo or choose one from your library",
+  howItWorks: "From menu photo to confident choice",
+  howItWorksHint: "See how Roamenu turns a menu into clear, personalised choices.",
+  howItWorksCapture: "Capture the menu",
+  howItWorksCaptureHint: "Take a clear photo of the dishes.",
+  howItWorksUnderstand: "Understand each dish",
+  howItWorksUnderstandHint: "See translations, ingredients, and useful details.",
+  howItWorksChoose: "Choose what suits you",
+  howItWorksChooseHint: "Spot dishes that may not suit your preferences.",
+  accountSettings: "Account settings",
+  accountLabel: "ACCOUNT",
+  close: "Close",
+  foodPreferences: "Food preferences",
+  foodPreferencesHint: "Used to make menu scans more useful for you.",
+  languageLabel: "Language",
+  saveChanges: "Save changes",
+  logout: "Log out",
+  deleteAccount: "Delete account",
+  beforeScan: "Before we scan",
+  preferencesHint: "Add any foods or ingredients you avoid, separated by commas. We use them to highlight menu items that may not suit you.",
+  saveNextTime: "Save for next time",
+  copyMenuLink: "Copy menu link",
+  shareOnWhatsApp: "Share on WhatsApp",
+  showMenuQr: "Show menu QR code",
+  sharedMenuAllergens: "May contain:",
+  sharedMenuSayIt: "Say it:",
+  analysingMenu: "Analysing your menu",
+  analysingMenuHint: "Scanning and checking the menu...",
+  authSubtitle: "Sign in to scan menus with AI and save your food preferences.",
+  continueWithGoogle: "Continue with Google",
+  continueWithApple: "Continue with Apple",
+  localAuth: "Continue as local user",
 };
 
-const packs: Record<string, MobilePageTranslationPack> = {
-  en: englishPack,
-  es: { ...englishPack, language: "es", translations: { ...englishPack.translations, menuKicker: "ESCANEO INTELIGENTE DEL MENÚ", menuTitle: "Elige con confianza", menuLead: "Más que una traducción.", menuDescription: "Comprende cada plato, sus ingredientes y si se adapta a tus preferencias.", scanMenu: "Escanear menú", scanMenuHint: "Toma una foto o elige una de tu biblioteca", travelKicker: "VIAJES", signInTravel: "Inicia sesión en Viajes.", travelSignInHint: "Las divisiones de gastos de viaje están vinculadas a tu cuenta para que tus viajes estén disponibles en todos tus dispositivos.", continueWithGoogle: "Continuar con Google", continueWithApple: "Continuar con Apple", accountLabel: "CUENTA", accountSettings: "Configuración de la cuenta", accountIntro: "Mantén actualizadas tu identidad y preferencias de Split Mesa.", login: "Iniciar sesión", signInAccountHint: "Inicia sesión para mantener tu nombre, preferencias del menú y viajes disponibles en todos tus dispositivos.", languageLabel: "Idioma", foodPreferences: "Preferencias de comida", foodPreferencesHint: "Se utilizan para que los escaneos de menús te resulten más útiles.", foodPreferencesPlaceholder: "p. ej., cacahuetes, marisco", createTripTitle: "Crear un viaje", yourName: "Tu nombre", tripName: "Nombre del viaje", addYourName: "Añade tu nombre", nameGateHint: "Introduce tu nombre antes de continuar.", namePlaceholder: "Nombre o apodo", tripCurrencies: "Monedas del viaje", otherCode: "Otro código", add: "Añadir", createTripAction: "Crear viaje", nameSection: "Tu nombre", nameSectionHint: "Este es el nombre que otras personas ven en tus cuentas y viajes." } },
-  pt: { ...englishPack, language: "pt", translations: { ...englishPack.translations, menuKicker: "DIGITALIZAÇÃO INTELIGENTE DO MENU", menuTitle: "Escolha com confiança", menuLead: "Muito além da tradução.", menuDescription: "Compreenda cada prato, os seus ingredientes e se é adequado às suas preferências.", scanMenu: "Digitalizar menu", scanMenuHint: "Tire uma foto ou escolha uma da sua biblioteca", travelKicker: "VIAGENS", signInTravel: "Entre em Viagens.", travelSignInHint: "As divisões de despesas de viagem estão associadas à sua conta para que as suas viagens fiquem disponíveis em todos os dispositivos.", continueWithGoogle: "Continuar com o Google", continueWithApple: "Continuar com a Apple", accountLabel: "CONTA", accountSettings: "Definições da conta", accountIntro: "Mantenha atualizadas a sua identidade e preferências do Split Mesa.", login: "Iniciar sessão", signInAccountHint: "Inicie sessão para manter o seu nome, preferências do menu e viagens disponíveis em todos os dispositivos.", languageLabel: "Idioma", foodPreferences: "Preferências alimentares", foodPreferencesHint: "São utilizadas para tornar os scans de menus mais úteis para si.", foodPreferencesPlaceholder: "ex.: amendoins, marisco", createTripTitle: "Criar uma viagem", yourName: "O seu nome", tripName: "Nome da viagem", addYourName: "Adicione o seu nome", nameGateHint: "Introduza o seu nome antes de continuar.", namePlaceholder: "Nome ou alcunha", tripCurrencies: "Moedas da viagem", otherCode: "Outro código", add: "Adicionar", createTripAction: "Criar viagem", nameSection: "O seu nome", nameSectionHint: "Este é o nome que outras pessoas veem nas suas contas e viagens." } },
-  nl: { ...englishPack, language: "nl", translations: { ...englishPack.translations, menuKicker: "INTELLIGENTE MENUSCAN", menuTitle: "Kies met vertrouwen", menuLead: "Meer dan vertalen.", menuDescription: "Begrijp elk gerecht, de ingrediënten en of het bij je voorkeuren past.", scanMenu: "Menu scannen", scanMenuHint: "Maak een foto of kies er een uit je bibliotheek", travelKicker: "REIZEN", signInTravel: "Log in bij Reizen.", travelSignInHint: "Reissplits zijn aan je account gekoppeld, zodat je reizen op al je apparaten beschikbaar blijven.", continueWithGoogle: "Doorgaan met Google", continueWithApple: "Doorgaan met Apple", accountLabel: "ACCOUNT", accountSettings: "Accountinstellingen", accountIntro: "Houd je Split Mesa-identiteit en voorkeuren up-to-date.", login: "Inloggen", signInAccountHint: "Log in om je naam, menuvoorkeuren en reizen op al je apparaten beschikbaar te houden.", languageLabel: "Taal", foodPreferences: "Voedselvoorkeuren", foodPreferencesHint: "Deze worden gebruikt om menuscans nuttiger voor je te maken.", foodPreferencesPlaceholder: "bijv. pinda’s, schaaldieren", createTripTitle: "Een reis maken", yourName: "Je naam", tripName: "Naam van de reis", addYourName: "Voeg je naam toe", nameGateHint: "Voer je naam in voordat je doorgaat.", namePlaceholder: "Naam of bijnaam", tripCurrencies: "Reisvaluta", otherCode: "Andere code", add: "Toevoegen", createTripAction: "Reis maken", nameSection: "Je naam", nameSectionHint: "Dit is de naam die anderen zien in je rekeningen en reizen." } },
-  ja: {
-    ...englishPack,
-    language: "ja",
-    translations: {
-      ...englishPack.translations,
-      menuKicker: "インテリジェントメニュースキャン",
-      menuTitle: "自信を持って選ぶ",
-      menuLead: "翻訳の先へ。",
-      menuDescription: "料理や食材を理解し、自分の好みに合うか確認できます。",
-      scanMenu: "メニューをスキャン",
-      scanMenuHint: "翻訳して、理解して、選ぶ",
-      copyMenuLink: "メニューリンクをコピー",
-      shareOnWhatsApp: "WhatsAppで共有",
-      showMenuQr: "QRを表示",
-      sharedMenuAllergens: "アレルゲン:",
-      analysingMenu: "メニューを分析中",
-      analysingMenuHint: "料理を翻訳し、アレルゲンを確認しています…",
-      beforeScan: "スキャンする前に",
-      preferencesHint: "避けたい食べ物や食材をカンマで区切って入力してください。",
-      saveNextTime: "次回のために保存",
-      scanMenuAction: "メニューをスキャン",
-      menuQrTitle: "スキャンしたメニューのQRコード",
-      authTitle: "メニューをスキャンして、注文する料理を理解しましょう。",
-      authSubtitle: "AIでメニューをスキャンし、食の好みを保存するにはログインしてください。",
-      continueWithGoogle: "Googleで続行",
-      continueWithApple: "Appleで続行",
-      localAuth: "ローカルユーザーとして続行",
-      close: "閉じる",
-      accountSettings: "アカウント設定",
-      accountLabel: "アカウント",
-      languageLabel: "言語",
-      foodPreferences: "食の好み",
-      foodPreferencesHint: "メニュースキャンをより便利にするために使用します。",
-      logout: "ログアウト",
-      deleteAccount: "アカウントを削除",
-      saveChanges: "変更を保存",
-      chooseLanguage: "言語を選択",
-      deleteAccountTitle: "アカウントを削除しますか？",
-      deleteAccountHint: "保存した名前と食の好みを完全に削除します。この操作は元に戻せません。",
-    },
+const translatedOverrides: Record<string, Partial<Record<MobilePageTranslationKey, string>>> = {
+  es: {
+    menuKicker: "ESCANEO INTELIGENTE DEL MENÚ",
+    menuTitle: "Elige con confianza",
+    menuLead: "Más que una traducción.",
+    menuDescription: "Comprende cada plato, sus ingredientes y si se adapta a tus preferencias.",
+    scanMenu: "Escanear menú",
+    scanMenuHint: "Toma una foto o elige una de tu biblioteca",
+    howItWorks: "De la foto del menú a una elección segura",
+    howItWorksHint: "Descubre cómo Roamenu convierte un menú en opciones claras y personalizadas.",
+    howItWorksChooseHint: "Detecta platos que quizá no se adapten a tus preferencias.",
+    accountSettings: "Configuración de la cuenta",
+    accountLabel: "CUENTA",
+    foodPreferences: "Preferencias de comida",
+    foodPreferencesHint: "Se utilizan para que los escaneos de menús te resulten más útiles.",
+    languageLabel: "Idioma",
+    sharedMenuAllergens: "Puede contener:",
+    sharedMenuSayIt: "Cómo decirlo:",
+    continueWithGoogle: "Continuar con Google",
+    continueWithApple: "Continuar con Apple",
   },
-  ko: {
-    ...englishPack,
-    language: "ko",
-    translations: {
-      ...englishPack.translations,
-      menuKicker: "지능형 메뉴 스캔",
-      menuTitle: "안심하고 선택하세요",
-      menuLead: "번역을 넘어.",
-      menuDescription: "각 요리와 재료를 이해하고, 나의 선호에 맞는지 확인하세요.",
-      scanMenu: "메뉴 스캔",
-      scanMenuHint: "번역하고, 이해하고, 선택하세요",
-      copyMenuLink: "메뉴 링크 복사",
-      shareOnWhatsApp: "WhatsApp으로 공유",
-      showMenuQr: "QR 표시",
-      sharedMenuAllergens: "알레르기 유발 성분:",
-      saveNextTime: "다음에도 저장",
-      authTitle: "메뉴를 스캔하고, 무엇을 주문하는지 알아보세요.",
-      authSubtitle: "AI로 메뉴를 스캔하고 음식 선호를 저장하려면 로그인하세요.",
-      accountSettings: "계정 설정",
-      foodPreferencesHint: "메뉴 스캔을 더 유용하게 만드는 데 사용됩니다.",
-      saveChanges: "변경 사항 저장",
-      continueWithGoogle: "Google로 계속하기",
-      continueWithApple: "Apple로 계속하기",
-      localAuth: "로컬 사용자로 계속하기",
-    },
+  pt: {
+    menuKicker: "DIGITALIZAÇÃO INTELIGENTE DO MENU",
+    menuTitle: "Escolha com confiança",
+    menuLead: "Muito além da tradução.",
+    menuDescription: "Compreenda cada prato, os seus ingredientes e se é adequado às suas preferências.",
+    scanMenu: "Digitalizar menu",
+    scanMenuHint: "Tire uma foto ou escolha uma da sua biblioteca",
+    howItWorks: "Da foto do menu a uma escolha segura",
+    howItWorksHint: "Veja como o Roamenu transforma um menu em escolhas claras e personalizadas.",
+    howItWorksChooseHint: "Identifique pratos que podem não se adequar às suas preferências.",
+    accountSettings: "Definições da conta",
+    accountLabel: "CONTA",
+    foodPreferences: "Preferências alimentares",
+    foodPreferencesHint: "São utilizadas para tornar os scans de menus mais úteis para si.",
+    languageLabel: "Idioma",
+    sharedMenuAllergens: "Pode conter:",
+    sharedMenuSayIt: "Como dizer:",
+    continueWithGoogle: "Continuar com o Google",
+    continueWithApple: "Continuar com a Apple",
+  },
+  nl: {
+    menuKicker: "INTELLIGENTE MENUSCAN",
+    menuTitle: "Kies met vertrouwen",
+    menuLead: "Meer dan vertalen.",
+    menuDescription: "Begrijp elk gerecht, de ingrediënten en of het bij je voorkeuren past.",
+    scanMenu: "Menu scannen",
+    scanMenuHint: "Maak een foto of kies er een uit je bibliotheek",
+    howItWorks: "Van menufoto naar een zekere keuze",
+    howItWorksHint: "Ontdek hoe Roamenu een menu omzet in duidelijke, persoonlijke keuzes.",
+    howItWorksChooseHint: "Spot gerechten die misschien niet bij je voorkeuren passen.",
+    accountSettings: "Accountinstellingen",
+    foodPreferences: "Voedselvoorkeuren",
+    foodPreferencesHint: "Deze worden gebruikt om menuscans nuttiger voor je te maken.",
+    languageLabel: "Taal",
+    sharedMenuAllergens: "Kan bevatten:",
+    sharedMenuSayIt: "Zo zeg je het:",
+    continueWithGoogle: "Doorgaan met Google",
+    continueWithApple: "Doorgaan met Apple",
   },
   "zh-CN": {
-    ...englishPack,
-    language: "zh-CN",
-    translations: {
-      ...englishPack.translations,
-      menuKicker: "智能菜单扫描", menuTitle: "放心选择", menuLead: "不止是翻译。", menuDescription: "了解每道菜、配料以及是否符合你的偏好。", scanMenu: "扫描菜单", scanMenuHint: "拍照或从图库中选择", analysingMenu: "正在分析菜单", analysingMenuHint: "正在扫描并检查菜单……", scanMoment: "这可能需要一点时间。", menuShareTitle: "分享扫描的菜单", copyMenuLink: "复制菜单链接", shareOnWhatsApp: "分享到 WhatsApp", showMenuQr: "显示菜单二维码", beforeScan: "扫描前", saveNextTime: "下次使用时保存", scanMenuAction: "扫描菜单",
-      travelKicker: "旅行分账", signInTravel: "登录旅行功能。", travelSignInHint: "旅行分账与你的账户关联，方便在不同设备上使用。", continueWithGoogle: "继续使用 Google", continueWithApple: "继续使用 Apple", journeyTitle: "分享旅程，而不是表格。", journeyDescription: "把出租车、住宿、餐饮和活动放在一次共享旅行中，随时添加费用并清楚查看每个人的余额。", joinTrip: "加入旅行", joinTripHint: "使用链接、二维码或应用邀请。", createTrip: "创建旅行", createTripHint: "设置日期并邀请同行者。", recentTrips: "最近的旅行", createTripTitle: "创建旅行", close: "关闭", yourName: "你的姓名", tripName: "旅行名称", addYourName: "添加你的姓名", nameGateHint: "请先输入你的姓名再继续。", namePlaceholder: "姓名或昵称", startDate: "开始日期", endDate: "结束日期", tripCurrencies: "旅行货币", otherCode: "其他代码", add: "添加", createTripAction: "创建旅行", joinTripTitle: "加入旅行", pasteTripLink: "粘贴旅行链接", joinByLink: "通过链接加入", scanQr: "扫描二维码", shareTrip: "分享此旅行", copyJoinLink: "复制加入链接", showTripQr: "显示旅行二维码", updateTrip: "更新旅行", deleteTrip: "删除旅行", addExpense: "添加费用", tripBalance: "旅行余额", settleUp: "结算", expenses: "费用", expenseName: "费用名称", amount: "金额", currency: "货币", shareWith: "分享给", shareWithAll: "不选择任何人则分享给所有人。", saveTrip: "保存旅行", editExpense: "编辑费用", deleteExpense: "删除费用", updateExpense: "更新费用", accountLabel: "账户", accountSettings: "账户设置", accountIntro: "更新你的 Split Mesa 身份和偏好设置。", login: "登录", signInAccountHint: "登录后，你的姓名、菜单偏好和旅行可在所有设备上使用。", languageLabel: "语言", foodPreferences: "饮食偏好", foodPreferencesHint: "用于让菜单扫描更适合你的需求。", foodPreferencesPlaceholder: "例如：花生、贝类", nameSection: "你的姓名", nameSectionHint: "其他人在账单和旅行分账中会看到这个名字。", tripDetailShare: "分享此旅行", tripDetailSend: "发送此旅行", tripDetailCopyLink: "复制加入链接", tripDetailShareApps: "通过应用分享", tripDetailShowQr: "显示旅行二维码", tripDetailCancel: "取消", tripDetailCopy: "复制链接", tripDetailShareAction: "分享", tripDetailQrCode: "二维码", tripDetailAddExpense: "添加费用", tripDetailUpdate: "更新旅行", tripDetailDelete: "删除旅行", tripDetailSave: "保存旅行", tripDetailBalance: "旅行余额", tripDetailSettle: "结算", tripDetailSettleHint: "清晰列出结清旅行费用所需的付款。", tripDetailGettingRate: "正在获取当前汇率……", tripDetailSettleIn: "以以下货币结算：", tripDetailRatesUsed: "使用的汇率", tripDetailOriginalCurrencies: "显示原始货币", tripDetailExpenses: "费用", tripDetailEditExpense: "编辑费用", tripDetailDeleteExpense: "删除费用", tripDetailChangeExpense: "修改此费用", tripDetailRemoveExpense: "删除此费用", tripDetailExpenseName: "费用名称", tripDetailAmount: "金额", tripDetailCurrency: "货币", tripDetailShareWith: "分享给", tripDetailShareWithAll: "不选择任何人则分享给所有人。", tripDetailUpdateExpense: "更新费用", tripDetailAddExpenseAction: "添加费用", tripDetailQrUnavailable: "无法准备二维码。", tripDetailDetailsNeeded: "需要填写详情", tripDetailDetailsNeededHint: "请先填写姓名、旅行名称和日期。", tripDetailCheckDates: "检查日期", tripDetailInvalidDates: "结束日期不能早于开始日期。", tripDetailCurrencyNeeded: "需要货币", tripDetailCurrencyNeededHint: "请输入 3 个字母的货币代码，例如 GBP。", tripDetailKeepCurrency: "至少保留一种货币", tripDetailKeepCurrencyHint: "旅行至少需要配置一种货币。", tripDetailCurrencyInUse: "货币正在使用", tripDetailCurrencyInUseHint: "此货币已被某项费用使用，无法删除。", tripDetailDeleteConfirm: "删除旅行？", tripDetailDeleteEmpty: "此旅行及其数据将被永久删除。", tripDetailDeleteWithExpenses: "此旅行有 {count} 笔{label}。删除后将永久移除这些费用。", tripDetailCouldNotJoin: "无法加入旅行", tripDetailCouldNotJoinHint: "请使用有效的旅行链接并输入姓名。", tripDetailAmountNeeded: "需要金额", tripDetailAmountNeededHint: "请输入正数金额。", sharedMenuKicker: "已扫描的菜单", sharedMenuTitle: "浏览菜单", sharedMenuSubtitle: "来自 Split Mesa 的分享菜单，大家无需再次扫描即可阅读。", sharedMenuSayIt: "读作：", sharedMenuAllergens: "过敏原：", sharedMenuUnavailable: "菜单链接不可用", sharedMenuCouldNotOpen: "无法打开此扫描菜单。", sharedMenuFreshLinkHint: "请让扫描菜单的人分享一个新的菜单链接。", sharedMenuGoHome: "前往 Split Mesa", saveChanges: "保存更改", saveName: "保存姓名", contactLink: "联系我们", privacyLink: "隐私政策", termsLink: "条款和条件", logout: "退出登录", deleteAccount: "删除账户", chooseLanguage: "选择语言", deleteAccountTitle: "删除账户？", deleteAccountHint: "这将永久删除你保存的姓名和饮食偏好，并清除本设备上保存的旅行记录。此操作无法撤销。", couldNotDeleteAccount: "无法删除账户数据。", saving: "正在保存……", couldNotLoadAccount: "无法加载账户姓名，请检查网络连接并重试。", nameRequired: "请输入姓名或昵称。", nameSavedTripsError: "姓名已保存，但部分旅行无法更新。", nameSaveError: "无法保存姓名，请检查网络连接并重试。", sessionExpired: "登录已过期，请重新登录。", couldNotCheckProfile: "无法检查账户资料。", minimumNameLength: "请输入至少 2 个字符。", couldNotSaveName: "无法保存姓名。", downloadingLanguage: "正在下载语言……", languageDownloadFailed: "语言下载失败。", retry: "重试", back: "返回", tripDetailCouldNotSave: "无法保存旅行。", tripDetailCouldNotUpdate: "无法更新旅行。", tripDetailCouldNotDelete: "无法删除旅行。", tripDetailExpenseUpdated: "费用已更新", tripDetailExpenseAdded: "费用已添加", tripDetailExpenseDeleted: "费用已删除", tripDetailLinkCopied: "旅行链接已复制", tripDetailExpenseSingular: "笔费用", tripDetailExpensesPlural: "笔费用", tripDetailAuthFailed: "无法完成登录，请重试。", tripDetailRatesUnavailable: "实时汇率不可用，将显示原始货币。",
-    },
-    coreTranslations: {
-      appTitle: "Split Mesa", billTab: "账单", splitTab: "分账", shareTab: "分享与同步", addItem: "添加项目", itemName: "项目名称", quantity: "数量", price: "价格 (£)", serviceCharge: "服务费 (£)", itemSubtotal: "项目小计", billTotal: "账单总额", remainingBill: "剩余账单", statusComplete: "已完成", statusIncomplete: "未完成", statusOverallocated: "分配过多", addParticipant: "添加用餐者", participantName: "用餐者姓名", whoAreYou: "你是谁？", picksHeading: "{name} 的选择", hero: "无需计算，不再尴尬，每个人支付自己的部分。", whatHad: "你吃了什么？", claimed: "已认领", waitingForClaim: "等待认领", available: "可用", addTip: "添加小费", tipMode: "小费类型", tipValue: "小费金额", yourTotal: "你的总额", syncWithServer: "与服务器同步", splitExpired: "此分账已过期", serverUrl: "服务器 API 地址", restaurantBill: "餐厅账单", createLink: "分享并分账", chooseFile: "拍摄或上传小票照片", scanReceipt: "扫描小票照片", scanning: "正在扫描小票……", scanError: "小票扫描失败。", copyLink: "复制分账链接", copyJoinLink: "复制加入链接", shareViaApps: "通过应用分享", showMyQr: "二维码", scanToJoin: "扫描二维码加入分账", joinSplit: "加入分账", joinSplitHint: "扫描另一台设备上的二维码", or: "或", startSplit: "开始分账", recentSplits: "最近的分账", activity: "活动", savedOnDevice: "已保存在此设备", open: "打开", shareWhatsApp: "分享到 WhatsApp", participants: "参与者", claimItem: "认领", selectItem: "选择项目", itemQuantity: "数量", divideItem: "平均分配", divideAmongPeople: "在多人之间分配", cancel: "取消", accept: "接受", decline: "拒绝", noItemsYet: "还没有添加账单项目。", noParticipantsYet: "还没有添加用餐者。", account: "设置", settings: "设置", languages: "语言", contactUs: "联系我们", privacyPolicy: "隐私政策", terms: "条款和条件", save: "保存", language: "语言", brandTagline: "简单的账单分账", heroDescription: "输入姓名，然后上传或扫描小票照片。", stepReceipt: "第 1 步：小票照片（AI 扫描）", stepItems: "第 2 步：账单项目", stepHost: "第 3 步：主持人姓名", organizingBill: "谁在组织这张账单？", hostNamePlaceholder: "你的姓名（例如 Alex）", scanningWithAi: "正在使用 AI 扫描小票照片……", scanErrorTitle: "扫描失败", permissionRequired: "需要权限", cameraPermission: "需要相机权限才能拍摄小票照片。", libraryPermission: "需要照片库权限才能选择小票图片。", cameraError: "相机错误", galleryError: "图库错误", error: "错误", chooseReceiptTitle: "拍摄或上传小票照片", chooseOption: "选择操作", takePhoto: "拍照", chooseFromLibrary: "从图库选择", invalidQr: "二维码无效", invalidQrHint: "请扫描 Split Mesa 二维码加入分账。", nameRequired: "需要你的姓名", nameRequiredHint: "请输入主持人的姓名以开始分账。", noItemsTitle: "没有项目", noItemsHint: "请先扫描小票再开始分账。", copied: "已复制！", splitComplete: "分账完成", allDone: "全部完成", everyItemClaimed: "所有项目都已认领。", splitAndShare: "分账并分享", shareSplit: "分享分账", sendThisSplit: "发送此分账", uploadOwnBill: "上传自己的账单", allocatedItems: "已分配项目", privateTip: "私人小费", dinersSummary: "用餐者摘要", qrCode: "二维码", qrUnavailable: "无法生成二维码，请改为复制加入链接。", closeQr: "关闭二维码", divideEquallyTitle: "平均分配项目", selectSharedDiners: "选择共享此项目的用餐者：", applyDivision: "应用分配", percent: "百分比", fixed: "固定金额", scanQrTitle: "扫描分账二维码", cameraQrPermission: "允许相机权限以扫描分账二维码。", back: "返回", returnToSplit: "返回由 {name} 开始的活动分账", returnToMenu: "返回活动菜单扫描", scannedMenuItems: "{count} 个已扫描项目", claimProgress: "已认领 {claimed}/{total} 个项目",
-    },
+    menuKicker: "智能菜单扫描",
+    menuTitle: "放心选择",
+    menuLead: "不止是翻译。",
+    menuDescription: "了解每道菜、配料以及是否符合你的偏好。",
+    scanMenu: "扫描菜单",
+    scanMenuHint: "拍照或从图库中选择",
+    howItWorks: "从菜单照片到放心选择",
+    howItWorksHint: "看看 Roamenu 如何将菜单变成清晰、适合你的选择。",
+    howItWorksCapture: "拍摄菜单",
+    howItWorksCaptureHint: "清晰拍下菜品菜单。",
+    howItWorksUnderstand: "了解每道菜",
+    howItWorksUnderstandHint: "查看翻译、配料和实用信息。",
+    howItWorksChoose: "选择适合你的菜品",
+    howItWorksChooseHint: "发现可能不符合你偏好的菜品。",
+    accountSettings: "账户设置",
+    accountLabel: "账户",
+    close: "关闭",
+    foodPreferences: "饮食偏好",
+    foodPreferencesHint: "用于让菜单扫描更适合你的需求。",
+    languageLabel: "语言",
+    saveChanges: "保存更改",
+    logout: "退出登录",
+    deleteAccount: "删除账户",
+    beforeScan: "扫描前",
+    preferencesHint: "告诉我们你的饮食偏好或可能不适合你的配料，以便突出合适的菜品。",
+    saveNextTime: "下次使用时保存",
+    copyMenuLink: "复制菜单链接",
+    shareOnWhatsApp: "分享到 WhatsApp",
+    showMenuQr: "显示菜单二维码",
+    sharedMenuAllergens: "可能含有：",
+    sharedMenuSayIt: "读法：",
+    analysingMenu: "正在分析菜单",
+    analysingMenuHint: "正在翻译菜品、检查配料并整理结果。",
+    continueWithGoogle: "继续使用 Google",
+    continueWithApple: "继续使用 Apple",
+  },
+  ja: {
+    menuKicker: "インテリジェントメニュースキャン",
+    menuTitle: "自信を持って選ぶ",
+    menuLead: "翻訳の先へ。",
+    menuDescription: "料理や食材を理解し、自分の好みに合うか確認できます。",
+    scanMenu: "メニューをスキャン",
+    scanMenuHint: "翻訳して、理解して、選ぶ",
+    howItWorks: "メニュー写真から、納得の選択へ",
+    howItWorksHint: "Roamenu がメニューをわかりやすく、あなたに合う選択肢に変える様子をご覧ください。",
+    howItWorksCapture: "メニューを撮影",
+    howItWorksCaptureHint: "料理がはっきり見える写真を撮ります。",
+    howItWorksUnderstand: "料理を理解",
+    howItWorksUnderstandHint: "翻訳、食材、役立つ詳細を確認できます。",
+    howItWorksChoose: "自分に合う料理を選ぶ",
+    howItWorksChooseHint: "好みに合わない可能性のある料理を見つけます。",
+    accountSettings: "アカウント設定",
+    accountLabel: "アカウント",
+    close: "閉じる",
+    foodPreferences: "食の好み",
+    foodPreferencesHint: "メニュースキャンをより便利にするために使用します。",
+    languageLabel: "言語",
+    saveChanges: "変更を保存",
+    logout: "ログアウト",
+    deleteAccount: "アカウントを削除",
+    beforeScan: "スキャンする前に",
+    preferencesHint: "好みや合わない可能性のある食材を入力すると、合う料理を目立たせます。",
+    saveNextTime: "次回のために保存",
+    copyMenuLink: "メニューリンクをコピー",
+    shareOnWhatsApp: "WhatsAppで共有",
+    showMenuQr: "QRを表示",
+    sharedMenuAllergens: "含まれる可能性：",
+    sharedMenuSayIt: "読み方：",
+    analysingMenu: "メニューを分析中",
+    analysingMenuHint: "料理を翻訳し、食材を確認して結果を整理しています。",
+    authSubtitle: "AIでメニューをスキャンし、食の好みを保存するにはログインしてください。",
+    continueWithGoogle: "Googleで続行",
+    continueWithApple: "Appleで続行",
+    localAuth: "ローカルユーザーとして続行",
+  },
+  ko: {
+    menuKicker: "지능형 메뉴 스캔",
+    menuTitle: "안심하고 선택하세요",
+    menuLead: "번역을 넘어.",
+    menuDescription: "각 요리와 재료를 이해하고, 나의 선호에 맞는지 확인하세요.",
+    scanMenu: "메뉴 스캔",
+    scanMenuHint: "번역하고, 이해하고, 선택하세요",
+    howItWorks: "메뉴 사진에서 자신 있는 선택까지",
+    howItWorksHint: "Roamenu가 메뉴를 명확하고 나에게 맞는 선택으로 바꾸는 방법을 확인하세요.",
+    howItWorksCapture: "메뉴 촬영하기",
+    howItWorksCaptureHint: "요리가 잘 보이도록 선명하게 촬영하세요.",
+    howItWorksUnderstand: "요리 이해하기",
+    howItWorksUnderstandHint: "번역, 재료와 유용한 정보를 확인하세요.",
+    howItWorksChoose: "나에게 맞는 요리 선택하기",
+    howItWorksChooseHint: "내 선호에 맞지 않을 수 있는 요리를 확인하세요.",
+    accountSettings: "계정 설정",
+    foodPreferencesHint: "메뉴 스캔을 더 유용하게 만드는 데 사용됩니다.",
+    saveChanges: "변경 사항 저장",
+    preferencesHint: "선호 음식이나 나에게 맞지 않을 수 있는 재료를 알려주시면 관련 요리를 표시합니다.",
+    saveNextTime: "다음에도 저장",
+    copyMenuLink: "메뉴 링크 복사",
+    shareOnWhatsApp: "WhatsApp으로 공유",
+    showMenuQr: "QR 표시",
+    sharedMenuAllergens: "포함될 수 있음:",
+    sharedMenuSayIt: "발음:",
+    analysingMenuHint: "요리를 번역하고 재료를 확인한 뒤 결과를 정리하는 중입니다.",
+    authSubtitle: "AI로 메뉴를 스캔하고 음식 선호를 저장하려면 로그인하세요.",
+    continueWithGoogle: "Google로 계속하기",
+    continueWithApple: "Apple로 계속하기",
+    localAuth: "로컬 사용자로 계속하기",
   },
 };
 
-const normalizedMenuPackTranslations: Record<string, Partial<Record<MobilePageTranslationKey, string>>> = {
-  en: { howItWorks: "From menu photo to confident choice", howItWorksHint: "See how Roamenu turns a menu into clear, personalised choices.", sharedMenuSayIt: "Say it:", sharedMenuAllergens: "May contain:" },
-  es: { howItWorks: "De la foto del menú a una elección segura", howItWorksHint: "Descubre cómo Roamenu convierte un menú en opciones claras y personalizadas.", sharedMenuSayIt: "Cómo decirlo:", sharedMenuAllergens: "Puede contener:" },
-  pt: { howItWorks: "Da foto do menu a uma escolha segura", howItWorksHint: "Veja como o Roamenu transforma um menu em escolhas claras e personalizadas.", sharedMenuSayIt: "Como dizer:", sharedMenuAllergens: "Pode conter:" },
-  nl: { howItWorks: "Van menufoto naar een zekere keuze", howItWorksHint: "Ontdek hoe Roamenu een menu omzet in duidelijke, persoonlijke keuzes.", sharedMenuSayIt: "Zo zeg je het:", sharedMenuAllergens: "Kan bevatten:" },
-  uk: { howItWorks: "Від фото меню до впевненого вибору", howItWorksHint: "Дізнайтеся, як Roamenu перетворює меню на зрозумілий вибір саме для вас.", sharedMenuSayIt: "Як вимовити:", sharedMenuAllergens: "Може містити:" },
-  ro: { howItWorks: "De la fotografia meniului la o alegere sigură", howItWorksHint: "Vezi cum Roamenu transformă un meniu în alegeri clare și personalizate.", sharedMenuSayIt: "Cum se spune:", sharedMenuAllergens: "Poate conține:" },
-  lt: { howItWorks: "Nuo meniu nuotraukos iki užtikrinto pasirinkimo", howItWorksHint: "Sužinokite, kaip Roamenu paverčia meniu aiškiais, jums pritaikytais pasirinkimais.", sharedMenuSayIt: "Kaip ištarti:", sharedMenuAllergens: "Gali būti:" },
-  sv: { howItWorks: "Från menyfoto till ett tryggt val", howItWorksHint: "Se hur Roamenu förvandlar en meny till tydliga, personliga val.", sharedMenuSayIt: "Så uttalas det:", sharedMenuAllergens: "Kan innehålla:" },
-  fi: { howItWorks: "Ruokalistan kuvasta varmaan valintaan", howItWorksHint: "Katso, miten Roamenu muuttaa ruokalistan selkeiksi, sinulle sopiviksi valinnoiksi.", sharedMenuSayIt: "Lausutaan:", sharedMenuAllergens: "Saattaa sisältää:" },
-  nb: { howItWorks: "Fra menybilde til et trygt valg", howItWorksHint: "Se hvordan Roamenu gjør en meny om til tydelige, personlige valg.", sharedMenuSayIt: "Slik sier du det:", sharedMenuAllergens: "Kan inneholde:" },
-  da: { howItWorks: "Fra menubillede til et trygt valg", howItWorksHint: "Se, hvordan Roamenu gør en menu til tydelige, personlige valg.", sharedMenuSayIt: "Sådan siger du det:", sharedMenuAllergens: "Kan indeholde:" },
-  "zh-CN": { howItWorks: "从菜单照片到放心选择", howItWorksHint: "看看 Roamenu 如何将菜单变成清晰、适合你的选择。", howItWorksCapture: "拍摄菜单", howItWorksCaptureHint: "清晰拍下菜品菜单。", howItWorksUnderstand: "了解每道菜", howItWorksUnderstandHint: "查看翻译、配料和实用信息。", howItWorksChoose: "选择适合你的菜品", howItWorksChooseHint: "使用你的偏好找到更合适的选择。", preferencesHint: "告诉我们你的饮食偏好或可能不适合你的配料，以便突出合适的菜品。", analysingMenuHint: "正在翻译菜品、检查配料并整理结果。", sharedMenuSayIt: "读法：", sharedMenuAllergens: "可能含有：" },
-  ja: { howItWorks: "メニュー写真から、納得の選択へ", howItWorksHint: "Roamenu がメニューをわかりやすく、あなたに合う選択肢に変える様子をご覧ください。", howItWorksCapture: "メニューを撮影", howItWorksCaptureHint: "料理がはっきり見える写真を撮ります。", howItWorksUnderstand: "料理を理解", howItWorksUnderstandHint: "翻訳、食材、役立つ詳細を確認できます。", howItWorksChoose: "自分に合う料理を選ぶ", howItWorksChooseHint: "好みを使って、より合う選択肢を見つけます。", preferencesHint: "好みや合わない可能性のある食材を入力すると、合う料理を目立たせます。", analysingMenuHint: "料理を翻訳し、食材を確認して結果を整理しています。", sharedMenuSayIt: "読み方：", sharedMenuAllergens: "含まれる可能性：" },
-  ko: { howItWorks: "메뉴 사진에서 자신 있는 선택까지", howItWorksHint: "Roamenu가 메뉴를 명확하고 나에게 맞는 선택으로 바꾸는 방법을 확인하세요.", howItWorksCapture: "메뉴 촬영하기", howItWorksCaptureHint: "요리가 잘 보이도록 선명하게 촬영하세요.", howItWorksUnderstand: "요리 이해하기", howItWorksUnderstandHint: "번역, 재료와 유용한 정보를 확인하세요.", howItWorksChoose: "나에게 맞는 요리 선택하기", howItWorksChooseHint: "선호를 사용해 더 잘 맞는 선택을 찾아보세요.", preferencesHint: "선호 음식이나 나에게 맞지 않을 수 있는 재료를 알려주시면 관련 요리를 표시합니다.", analysingMenuHint: "요리를 번역하고 재료를 확인한 뒤 결과를 정리하는 중입니다.", sharedMenuSayIt: "발음:", sharedMenuAllergens: "포함될 수 있음:" },
-};
-
-for (const [language, values] of Object.entries(normalizedMenuPackTranslations)) {
-  const pack = packs[language];
-  if (pack) pack.translations = { ...pack.translations, ...values };
-}
-const preferenceWarningHints: Record<string, string> = {
-  en: "Spot dishes that may not suit your preferences.", es: "Detecta platos que quizá no se adapten a tus preferencias.", pt: "Identifique pratos que podem não se adequar às suas preferências.", nl: "Spot gerechten die misschien niet bij je voorkeuren passen.", uk: "Помічайте страви, які можуть не відповідати вашим уподобанням.", ro: "Identifică preparatele care s-ar putea să nu se potrivească preferințelor tale.", lt: "Pastebėkite patiekalus, kurie gali neatitikti jūsų nuostatų.", sv: "Se vilka rätter som kanske inte passar dina önskemål.", fi: "Tunnista annokset, jotka eivät ehkä sovi mieltymyksiisi.", nb: "Se hvilke retter som kanskje ikke passer preferansene dine.", da: "Se, hvilke retter der måske ikke passer til dine præferencer.", "zh-CN": "发现可能不符合你偏好的菜品。", ja: "好みに合わない可能性のある料理を見つけます。", ko: "내 선호에 맞지 않을 수 있는 요리를 확인하세요.",
-};
-for (const [language, hint] of Object.entries(preferenceWarningHints)) {
-  const pack = packs[language];
-  if (pack) pack.translations = { ...pack.translations, howItWorksChooseHint: hint };
-}
-
-const travelPackTranslations: Record<string, Pick<Partial<Record<MobilePageTranslationKey, string>>, "journeyTitle" | "journeyDescription" | "joinTripHint" | "createTripHint">> = {
-  es: { journeyTitle: "Comparte el viaje, no la hoja de cálculo.", journeyDescription: "Mantén taxis, alojamientos, comidas y actividades en un mismo viaje compartido. Añade gastos y consulta claramente el saldo de cada persona.", joinTripHint: "Usa un enlace, un código QR o una invitación compartida desde la aplicación.", createTripHint: "Configura las fechas e invita a tu grupo." },
-  pt: { journeyTitle: "Partilhe a viagem, não a folha de cálculo.", journeyDescription: "Mantenha táxis, alojamentos, refeições e atividades numa só viagem partilhada. Adicione despesas e veja claramente o saldo de cada pessoa.", joinTripHint: "Use um link, um código QR ou um convite partilhado pela aplicação.", createTripHint: "Defina as datas e convide o seu grupo." },
-  nl: { journeyTitle: "Deel de reis, niet het spreadsheet.", journeyDescription: "Houd taxi, verblijf, maaltijden en activiteiten in één gedeelde reis. Voeg uitgaven toe en bekijk duidelijk het saldo van iedereen.", joinTripHint: "Gebruik een link, QR-code of gedeelde uitnodiging vanuit de app.", createTripHint: "Stel de datums in en nodig je groep uit." },
-  uk: { journeyTitle: "Діліться подорожжю, а не таблицею.", journeyDescription: "Зберігайте таксі, проживання, харчування та активності в одній спільній подорожі. Додавайте витрати й чітко переглядайте баланс кожного.", joinTripHint: "Скористайтеся посиланням, QR-кодом або запрошенням із застосунку.", createTripHint: "Вкажіть дати та запросіть свою групу." },
-  ro: { journeyTitle: "Împărtășiți călătoria, nu tabelul.", journeyDescription: "Păstrează taxiurile, cazarea, mesele și activitățile într-o singură călătorie comună. Adaugă cheltuieli și vezi clar soldul fiecăruia.", joinTripHint: "Folosește un link, un cod QR sau o invitație distribuită din aplicație.", createTripHint: "Setează datele și invită grupul." },
-  lt: { journeyTitle: "Dalinkitės kelione, o ne skaičiuokle.", journeyDescription: "Taksi, nakvynes, maistą ir veiklas laikykite vienoje bendroje kelionėje. Pridėkite išlaidas ir aiškiai matykite kiekvieno balansą.", joinTripHint: "Naudokite nuorodą, QR kodą arba programėlėje bendrinamą kvietimą.", createTripHint: "Nustatykite datas ir pakvieskite savo grupę." },
-  sv: { journeyTitle: "Dela resan, inte kalkylbladet.", journeyDescription: "Samla taxi, boende, måltider och aktiviteter i en gemensam resa. Lägg till utgifter och se allas saldo tydligt.", joinTripHint: "Använd en länk, QR-kod eller en delad inbjudan från appen.", createTripHint: "Ange datumen och bjud in din grupp." },
-  fi: { journeyTitle: "Jaa matka, älä taulukkoa.", journeyDescription: "Pidä taksit, majoitukset, ateriat ja aktiviteetit yhdellä jaetulla matkalla. Lisää kulut ja näe jokaisen saldo selkeästi.", joinTripHint: "Käytä linkkiä, QR-koodia tai sovelluksesta jaettua kutsua.", createTripHint: "Aseta päivämäärät ja kutsu ryhmäsi." },
-  nb: { journeyTitle: "Del reisen, ikke regnearket.", journeyDescription: "Hold taxi, overnatting, måltider og aktiviteter i én delt reise. Legg til utgifter underveis og se alles saldo tydelig.", joinTripHint: "Bruk en lenke, QR-kode eller en delt invitasjon fra appen.", createTripHint: "Angi datoene og inviter gruppen din." },
-  da: { journeyTitle: "Del rejsen, ikke regnearket.", journeyDescription: "Saml taxa, overnatning, måltider og aktiviteter i én delt rejse. Tilføj udgifter, og se alles saldo tydeligt.", joinTripHint: "Brug et link, en QR-kode eller en delt invitation fra appen.", createTripHint: "Angiv datoerne, og invitér din gruppe." },
-};
-
-for (const [language, values] of Object.entries(travelPackTranslations)) {
-  const pack = packs[language];
-  if (pack) pack.translations = { ...pack.translations, ...values };
-}
+const version = "2026-11-30.1";
 
 export function getMobilePageTranslationPack(language: string): MobilePageTranslationPack | null {
-  return packs[language] ?? null;
+  if (language === "en") return { version, language, translations: englishTranslations };
+  const overrides = translatedOverrides[language];
+  return overrides ? { version, language, translations: { ...englishTranslations, ...overrides } } : null;
 }

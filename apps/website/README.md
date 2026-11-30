@@ -1,6 +1,6 @@
 # Roamenu Website
 
-Public handoff site and standalone API for Roamenu. The API provides mobile authentication without depending on Split Mesa.
+Public handoff site and standalone API for Roamenu: shared menu pages, legal pages, and the API the mobile app uses for sign-in, profiles, menu scanning, and share links.
 
 ## Local development
 
