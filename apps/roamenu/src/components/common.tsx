@@ -1,5 +1,5 @@
 import { ActivityIndicator, SafeAreaView, Text, View } from 'react-native';
-import { Circle, Path, Rect, Svg } from 'react-native-svg';
+import { Circle, G, Path, Rect, Svg } from 'react-native-svg';
 import { styles } from '../styles';
 
 export function CenteredState({ text }: { text: string }) {
@@ -118,20 +118,47 @@ export function PencilIcon() {
 export function RoamenuLogo({ compact = false }: { compact?: boolean }) {
   return (
     <View style={[styles.logoRow, compact && styles.compactLogoRow]} accessible accessibilityLabel="Roamenu">
-      <Svg width={compact ? 30 : 38} height={compact ? 30 : 38} viewBox="0 0 64 64" fill="none">
-        <Circle cx="32" cy="32" r="26" fill="#FFF4D6" stroke="#007C83" strokeWidth="3" />
-        <Path d="M16 35h32M20 40c2.5 6 7 9 12 9s9.5-3 12-9" stroke="#007C83" strokeWidth="3" strokeLinecap="round" />
-        <Path
-          d="M23 18v12M28 18v12M33 18v12M23 24h10M43 18v13"
-          stroke="#F2B84B"
-          strokeWidth="3"
-          strokeLinecap="round"
-        />
-      </Svg>
+      <AppMark size={compact ? 30 : 38} />
       <View style={styles.logoType}>
         <Text style={[styles.logoName, compact && styles.compactLogoName]}>ROAMENU</Text>
       </View>
     </View>
+  );
+}
+
+// The app icon (assets/icon.svg): crossed fork and chopsticks inside scanner corners.
+const forkParts = (
+  <>
+    <Rect x="447" y="232" width="34" height="170" rx="17" />
+    <Rect x="495" y="232" width="34" height="170" rx="17" />
+    <Rect x="543" y="232" width="34" height="170" rx="17" />
+    <Path d="M447 380h130v14c0 58-28 96-65 96s-65-38-65-96z" />
+    <Path d="M494 470h36l8 330a26 26 0 0 1-52 0z" />
+  </>
+);
+
+export function AppMark({ size }: { size: number }) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 1024 1024">
+      <Rect width="1024" height="1024" rx="230" fill="#FFF4D6" />
+      <G fill="none" stroke="#F2B84B" strokeWidth={44} strokeLinecap="round" strokeLinejoin="round">
+        <Path d="M188 330V248a60 60 0 0 1 60-60h82" />
+        <Path d="M694 188h82a60 60 0 0 1 60 60v82" />
+        <Path d="M836 694v82a60 60 0 0 1-60 60h-82" />
+        <Path d="M330 836h-82a60 60 0 0 1-60-60v-82" />
+      </G>
+      <G transform="rotate(32 512 560)" fill="#004F54">
+        <Path d="M459 222h40l-11 600a9 9 0 0 1-18 0z" />
+        <Path d="M525 222h40l-20 600a9 9 0 0 1-18 0z" />
+      </G>
+      {/* A cream outline under the fork separates it from the chopsticks. */}
+      <G transform="rotate(-32 512 560)" fill="#FFF4D6" stroke="#FFF4D6" strokeWidth={18} strokeLinejoin="round">
+        {forkParts}
+      </G>
+      <G transform="rotate(-32 512 560)" fill="#007C83">
+        {forkParts}
+      </G>
+    </Svg>
   );
 }
 
