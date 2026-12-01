@@ -29,6 +29,20 @@ export const languageOptions: SharedLanguageOption[] = [
   { code: 'tr', label: 'Türkçe', flag: '🇹🇷', translationSource: 'embedded' },
   { code: 'sk', label: 'Slovenčina', flag: '🇸🇰', translationSource: 'embedded' },
   { code: 'hu', label: 'Magyar', flag: '🇭🇺', translationSource: 'embedded' },
+  { code: 'de', label: 'Deutsch', flag: '🇩🇪', translationSource: 'embedded' },
+  { code: 'fr', label: 'Français', flag: '🇫🇷', translationSource: 'embedded' },
+  { code: 'it', label: 'Italiano', flag: '🇮🇹', translationSource: 'embedded' },
+  { code: 'pl', label: 'Polski', flag: '🇵🇱', translationSource: 'embedded' },
+  { code: 'ru', label: 'Русский', flag: '🇷🇺', translationSource: 'embedded' },
+  { code: 'cs', label: 'Čeština', flag: '🇨🇿', translationSource: 'embedded' },
+  { code: 'el', label: 'Ελληνικά', flag: '🇬🇷', translationSource: 'embedded' },
+  { code: 'bg', label: 'Български', flag: '🇧🇬', translationSource: 'embedded' },
+  { code: 'hr', label: 'Hrvatski', flag: '🇭🇷', translationSource: 'embedded' },
+  { code: 'sr', label: 'Srpski', flag: '🇷🇸', translationSource: 'embedded' },
+  { code: 'sl', label: 'Slovenščina', flag: '🇸🇮', translationSource: 'embedded' },
+  { code: 'lv', label: 'Latviešu', flag: '🇱🇻', translationSource: 'embedded' },
+  { code: 'et', label: 'Eesti', flag: '🇪🇪', translationSource: 'embedded' },
+  { code: 'ca', label: 'Català', flag: '🇦🇩', translationSource: 'embedded' },
   { code: 'zh-CN', label: '简体中文', flag: '🇨🇳', translationSource: 'download' },
   { code: 'ja', label: '日本語', flag: '🇯🇵', translationSource: 'download' },
   { code: 'ko', label: '한국어', flag: '🇰🇷', translationSource: 'download' },
@@ -161,6 +175,132 @@ const translations: Record<SharedLanguage, SharedTranslations> = {
     cancel: 'Mégse',
     loading: 'Betöltés',
   },
+  de: {
+    language: 'Sprache',
+    chooseLanguage: 'Sprache wählen',
+    signIn: 'Anmelden',
+    signOut: 'Abmelden',
+    save: 'Speichern',
+    cancel: 'Abbrechen',
+    loading: 'Wird geladen',
+  },
+  fr: {
+    language: 'Langue',
+    chooseLanguage: 'Choisir la langue',
+    signIn: 'Se connecter',
+    signOut: 'Se déconnecter',
+    save: 'Enregistrer',
+    cancel: 'Annuler',
+    loading: 'Chargement',
+  },
+  it: {
+    language: 'Lingua',
+    chooseLanguage: 'Scegli la lingua',
+    signIn: 'Accedi',
+    signOut: 'Esci',
+    save: 'Salva',
+    cancel: 'Annulla',
+    loading: 'Caricamento',
+  },
+  pl: {
+    language: 'Język',
+    chooseLanguage: 'Wybierz język',
+    signIn: 'Zaloguj się',
+    signOut: 'Wyloguj się',
+    save: 'Zapisz',
+    cancel: 'Anuluj',
+    loading: 'Ładowanie',
+  },
+  ru: {
+    language: 'Язык',
+    chooseLanguage: 'Выберите язык',
+    signIn: 'Войти',
+    signOut: 'Выйти',
+    save: 'Сохранить',
+    cancel: 'Отмена',
+    loading: 'Загрузка',
+  },
+  cs: {
+    language: 'Jazyk',
+    chooseLanguage: 'Vyberte jazyk',
+    signIn: 'Přihlásit se',
+    signOut: 'Odhlásit se',
+    save: 'Uložit',
+    cancel: 'Zrušit',
+    loading: 'Načítání',
+  },
+  el: {
+    language: 'Γλώσσα',
+    chooseLanguage: 'Επιλογή γλώσσας',
+    signIn: 'Σύνδεση',
+    signOut: 'Αποσύνδεση',
+    save: 'Αποθήκευση',
+    cancel: 'Ακύρωση',
+    loading: 'Φόρτωση',
+  },
+  bg: {
+    language: 'Език',
+    chooseLanguage: 'Изберете език',
+    signIn: 'Вход',
+    signOut: 'Изход',
+    save: 'Запазване',
+    cancel: 'Отказ',
+    loading: 'Зареждане',
+  },
+  hr: {
+    language: 'Jezik',
+    chooseLanguage: 'Odaberite jezik',
+    signIn: 'Prijava',
+    signOut: 'Odjava',
+    save: 'Spremi',
+    cancel: 'Odustani',
+    loading: 'Učitavanje',
+  },
+  sr: {
+    language: 'Jezik',
+    chooseLanguage: 'Izaberite jezik',
+    signIn: 'Prijava',
+    signOut: 'Odjava',
+    save: 'Sačuvaj',
+    cancel: 'Otkaži',
+    loading: 'Učitavanje',
+  },
+  sl: {
+    language: 'Jezik',
+    chooseLanguage: 'Izberite jezik',
+    signIn: 'Prijava',
+    signOut: 'Odjava',
+    save: 'Shrani',
+    cancel: 'Prekliči',
+    loading: 'Nalaganje',
+  },
+  lv: {
+    language: 'Valoda',
+    chooseLanguage: 'Izvēlieties valodu',
+    signIn: 'Pieteikties',
+    signOut: 'Izrakstīties',
+    save: 'Saglabāt',
+    cancel: 'Atcelt',
+    loading: 'Ielādē',
+  },
+  et: {
+    language: 'Keel',
+    chooseLanguage: 'Vali keel',
+    signIn: 'Logi sisse',
+    signOut: 'Logi välja',
+    save: 'Salvesta',
+    cancel: 'Tühista',
+    loading: 'Laadimine',
+  },
+  ca: {
+    language: 'Idioma',
+    chooseLanguage: 'Tria l’idioma',
+    signIn: 'Inicia la sessió',
+    signOut: 'Tanca la sessió',
+    save: 'Desa',
+    cancel: 'Cancel·la',
+    loading: 'S’està carregant',
+  },
   'zh-CN': {
     language: '语言',
     chooseLanguage: '选择语言',
@@ -192,4 +332,19 @@ const translations: Record<SharedLanguage, SharedTranslations> = {
 
 export function getSharedTranslations(language: string | null | undefined): SharedTranslations {
   return translations[supportedLanguages.includes(language as SharedLanguage) ? (language as SharedLanguage) : 'en'];
+}
+
+/**
+ * The closest app language for a locale such as `pt_BR`, `zh-Hant-TW` or `sr-Latn-RS`, or null.
+ * Used for the phone's language in the app and for Accept-Language on the website.
+ */
+export function matchLanguage(locale: string | null | undefined): SharedLanguage | null {
+  const normalised = (locale ?? '').trim().replace(/_/g, '-').toLowerCase();
+  if (!normalised) return null;
+  const exact = supportedLanguages.find((code) => code.toLowerCase() === normalised);
+  if (exact) return exact;
+  const baseLanguage = normalised.split('-')[0];
+  if (baseLanguage === 'zh') return 'zh-CN';
+  if (baseLanguage === 'no' || baseLanguage === 'nn') return 'nb';
+  return supportedLanguages.find((code) => code.toLowerCase() === baseLanguage) ?? null;
 }

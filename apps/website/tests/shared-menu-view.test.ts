@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { SharedMenu, SharedMenuItem } from "@roamenu/contracts";
-import { groupMenuItems, isPlausibleShareId, preferredLocale } from "../src/lib/shared-menu-view";
+import { groupMenuItems, isPlausibleShareId, pageLanguage, preferredLocale } from "../src/lib/shared-menu-view";
 
 function item(id: string, section: number | null): SharedMenuItem {
   return { id, number: null, priceMinor: null, originalName: id, translatedName: id, pronunciation: null, description: "", allergens: [], section };
@@ -32,6 +32,21 @@ describe("preferredLocale", () => {
     expect(preferredLocale("de-DE,de;q=0.9,en;q=0.8")).toBe("de-DE");
     expect(preferredLocale("*, not a tag!, ja")).toBe("ja");
     expect(preferredLocale(null)).toBe("en");
+  });
+});
+
+describe("pageLanguage", () => {
+  it("uses the first language the app supports, otherwise English", () => {
+    expect(pageLanguage("es-ES,es;q=0.9,en;q=0.8")).toBe("es");
+    expect(pageLanguage("eu-ES,ca;q=0.9")).toBe("ca");
+    expect(pageLanguage("zh-TW")).toBe("zh-CN");
+    expect(pageLanguage("xx, *")).toBe("en");
+    expect(pageLanguage(null)).toBe("en");
+  });
+
+  it("names the group of dishes without a heading in the page language", () => {
+    const menu: SharedMenu = { sourceLanguage: "Italian", currency: null, sections: ["Pasta"], items: [item("a", 0), item("b", null)] };
+    expect(groupMenuItems(menu, "Otros platos")[1].heading).toBe("Otros platos");
   });
 });
 

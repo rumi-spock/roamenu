@@ -177,6 +177,11 @@ Moved to [development.md](development.md#phone-builds-without-using-expos-build-
    - Published menus are durable and live at stable public URLs on the website.
    - The website stays the public surface.
 6. **App redesign (done 2026-12-01).** The editorial design: white surfaces with hairline dividers, serif headlines (as on the website), one primary "Scan a menu" button with "Choose from library" beside it, dishes as a list with prices aligned right, and the menu's actions in a dark floating bar. One "Share" button opens the system share sheet, replacing "Copy menu link" and "Share on WhatsApp". Colours and fonts live in `colors` in `apps/roamenu/src/styles.ts`.
+7. **Languages (done 2026-12-01).** 31 languages: Turkish, Slovak, Hungarian, German, French, Italian, Polish, Russian, Czech, Greek, Bulgarian, Croatian, Serbian (Latin script), Slovenian, Latvian, Estonian and Catalan were added.
+   - The app starts in the phone's language: iOS and Android now declare the supported languages, which also enables the per-app language setting.
+   - The language list has a search box.
+   - The shared-menu web page and the expired-link page follow the visitor's browser language (the dishes stay in the language they were shared in).
+   - **Before launch:** have native speakers review the new translations, at least for Spain's languages and the largest markets. Valencian, Basque and Galician were left out because phones don't offer them as system languages.
 
 ## Later
 
@@ -186,7 +191,6 @@ Moved to [development.md](development.md#phone-builds-without-using-expos-build-
 - **Error reporting.** Add Sentry (or similar) to both apps and the website before launch.
 - **Database provider.** Roamenu's needs are small (well under 100 MB at 1,000 users and 100 scans a day). A serverless Postgres such as Neon, with its connection pooler and preview branches, would suit it. Update the privacy policy, which names Aiven, if the provider changes.
 - **Migration table name.** Rename `schema_migrations` to `roamenu_schema_migrations`, so a database used by another tool can't confuse the runner. A stale table from an earlier, uncommitted attempt blocked the first migration of `roamenu_local`.
-- **Shared page in the reader's language.** Shares don't record the language the menu was translated into. Store it, then show the page's own text (headings, buttons, the allergen warning) in that language from `packages/shared-utils`.
 - **Links that open the app directly.** Shared links are `https://` links; set up iOS universal links and Android app links so they open Roamenu when it's installed, instead of going through the web page.
 - **Price display.** Prices from menus whose `sourceLanguage` isn't a language code (for example "Japanese") are now formatted in English, not shown raw. Consider asking the AI for a language code.
 

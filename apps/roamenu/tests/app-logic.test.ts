@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { getScanLanguage, getSpeechLocale, isSupportedLanguage, matchDeviceLanguage } from '../src/locale';
+import { languageOptions } from '@roamenu/shared-utils/translations';
+import {
+  filterLanguageOptions,
+  getScanLanguage,
+  getSpeechLocale,
+  isSupportedLanguage,
+  matchDeviceLanguage,
+} from '../src/locale';
 import {
   formatPreferenceInput,
   parsePreferenceInput,
@@ -130,6 +137,18 @@ describe('preferences', () => {
   });
 });
 
+describe('language search', () => {
+  const codes = (query: string) => filterLanguageOptions(languageOptions, query).map((option) => option.code);
+  it('finds languages by their own name, English name or code, ignoring accents', () => {
+    expect(codes('deutsch')).toEqual(['de']);
+    expect(codes('German')).toEqual(['de']);
+    expect(codes('espanol')).toEqual(['es']);
+    expect(codes('catal')).toEqual(['ca']);
+    expect(codes('')).toHaveLength(languageOptions.length);
+    expect(codes('klingon')).toEqual([]);
+  });
+});
+
 describe('languages', () => {
   it('matches device locales to app languages', () => {
     expect(matchDeviceLanguage('pt_BR')).toBe('pt');
@@ -139,22 +158,27 @@ describe('languages', () => {
     expect(matchDeviceLanguage('tr-TR')).toBe('tr');
     expect(matchDeviceLanguage('sk_SK')).toBe('sk');
     expect(matchDeviceLanguage('hu-HU')).toBe('hu');
-    expect(matchDeviceLanguage('de-DE')).toBe('en');
+    expect(matchDeviceLanguage('de-DE')).toBe('de');
+    expect(matchDeviceLanguage('sr-Latn-RS')).toBe('sr');
+    expect(matchDeviceLanguage('ca-ES')).toBe('ca');
+    expect(matchDeviceLanguage('eu-ES')).toBe('en');
     expect(matchDeviceLanguage('')).toBe('en');
   });
 
   it('chooses speech voices and scan languages', () => {
     expect(getSpeechLocale('pt')).toBe('pt-PT');
     expect(getSpeechLocale('ja')).toBe('ja-JP');
-    expect(getSpeechLocale('it')).toBe('it');
+    expect(getSpeechLocale('eu')).toBe('eu');
+    expect(getSpeechLocale('ca')).toBe('ca-ES');
     expect(getScanLanguage('ko')).toBe('ko');
     expect(getScanLanguage('hu')).toBe('hu');
     expect(getSpeechLocale('sk')).toBe('sk-SK');
     expect(getSpeechLocale('tr')).toBe('tr-TR');
     expect(getScanLanguage('ja')).toBe('ja');
-    expect(getScanLanguage('de')).toBe('en');
+    expect(getScanLanguage('gl')).toBe('en');
+    expect(getScanLanguage('de')).toBe('de');
     expect(isSupportedLanguage('nb')).toBe(true);
-    expect(isSupportedLanguage('de')).toBe(false);
+    expect(isSupportedLanguage('eu')).toBe(false);
   });
 });
 

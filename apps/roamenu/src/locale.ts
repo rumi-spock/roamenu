@@ -1,25 +1,14 @@
-import { languageOptions, type SharedLanguage } from '@roamenu/shared-utils/translations';
+import { menuScanLanguageNames } from '@roamenu/contracts';
+import {
+  languageOptions,
+  matchLanguage,
+  supportedLanguages,
+  type SharedLanguage,
+  type SharedLanguageOption,
+} from '@roamenu/shared-utils/translations';
 
 // Languages the website can translate scan results into (every app language). Others scan in English.
-export const scanLanguages: ReadonlySet<string> = new Set([
-  'en',
-  'es',
-  'pt',
-  'nl',
-  'uk',
-  'ro',
-  'lt',
-  'sv',
-  'fi',
-  'nb',
-  'da',
-  'tr',
-  'sk',
-  'hu',
-  'zh-CN',
-  'ja',
-  'ko',
-]);
+export const scanLanguages: ReadonlySet<string> = new Set<string>(supportedLanguages);
 
 export function getScanLanguage(language: string): string {
   return scanLanguages.has(language) ? language : 'en';
@@ -40,6 +29,20 @@ const speechLocales: Record<string, string> = {
   tr: 'tr-TR',
   sk: 'sk-SK',
   hu: 'hu-HU',
+  de: 'de-DE',
+  fr: 'fr-FR',
+  it: 'it-IT',
+  pl: 'pl-PL',
+  ru: 'ru-RU',
+  cs: 'cs-CZ',
+  el: 'el-GR',
+  bg: 'bg-BG',
+  hr: 'hr-HR',
+  sr: 'sr-RS',
+  sl: 'sl-SI',
+  lv: 'lv-LV',
+  et: 'et-EE',
+  ca: 'ca-ES',
   'zh-CN': 'zh-CN',
   ja: 'ja-JP',
   ko: 'ko-KR',
@@ -52,14 +55,7 @@ export function getSpeechLocale(language: string): string {
 
 /** Picks the closest supported app language for a device locale such as `pt_BR` or `zh-Hant-TW`. */
 export function matchDeviceLanguage(locale: string | null | undefined): SharedLanguage {
-  const normalised = (locale ?? '').replace(/_/g, '-').toLowerCase();
-  if (!normalised) return 'en';
-  const exact = languageOptions.find((option) => option.code.toLowerCase() === normalised);
-  if (exact) return exact.code;
-  const baseLanguage = normalised.split('-')[0];
-  if (baseLanguage === 'zh') return 'zh-CN';
-  if (baseLanguage === 'no' || baseLanguage === 'nn') return 'nb';
-  return languageOptions.find((option) => option.code.toLowerCase() === baseLanguage)?.code ?? 'en';
+  return matchLanguage(locale) ?? 'en';
 }
 
 export function getDeviceLanguage(): SharedLanguage {
@@ -72,4 +68,19 @@ export function getDeviceLanguage(): SharedLanguage {
 
 export function isSupportedLanguage(value: string | null | undefined): value is SharedLanguage {
   return languageOptions.some((option) => option.code === value);
+}
+
+const searchable = (value: string) =>
+  value
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLocaleLowerCase();
+
+/** Languages whose own name, English name or code contains the query, ignoring case and accents. */
+export function filterLanguageOptions(options: SharedLanguageOption[], query: string): SharedLanguageOption[] {
+  const needle = searchable(query.trim());
+  if (!needle) return options;
+  return options.filter((option) =>
+    [option.label, menuScanLanguageNames[option.code], option.code].some((name) => searchable(name).includes(needle)),
+  );
 }

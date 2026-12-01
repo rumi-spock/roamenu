@@ -1,16 +1,19 @@
+import { headers } from "next/headers";
+import { getAppText } from "@roamenu/shared-utils/app-text";
+import { pageLanguage } from "@/lib/shared-menu-view";
 import { AppLinks } from "./app-links";
 import styles from "./page.module.css";
 
-export default function SharedMenuNotFound() {
+export default async function SharedMenuNotFound() {
+  const language = pageLanguage((await headers()).get("accept-language"));
+  const text = getAppText(language);
   return (
-    <main className={styles.page}>
+    <main className={styles.page} lang={language}>
       <header className={`${styles.header} ${styles.headerAlone}`}>
         <p className={styles.eyebrow}>ROAMENU</p>
-        <h1>This menu link has expired</h1>
-        <p className={styles.summary}>
-          Shared menus last 7 days. Ask the person who sent it to share the menu again, or scan it yourself with Roamenu.
-        </p>
-        <AppLinks />
+        <h1>{text.linkExpiredTitle}</h1>
+        <p className={styles.summary}>{text.linkExpiredMessage}</p>
+        <AppLinks label={text.openInApp} />
       </header>
     </main>
   );

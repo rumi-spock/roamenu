@@ -453,6 +453,16 @@ export const styles = StyleSheet.create({
     textAlignVertical: 'top',
   },
   preferenceRow: { alignItems: 'center', flexDirection: 'row', justifyContent: 'space-between' },
+  searchInput: {
+    backgroundColor: colors.white,
+    borderColor: colors.line,
+    borderRadius: 12,
+    borderWidth: 1,
+    color: colors.ink,
+    fontSize: 16,
+    minHeight: 46,
+    paddingHorizontal: 14,
+  },
   languageRow: {
     alignItems: 'center',
     borderBottomColor: colors.line,

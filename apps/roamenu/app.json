@@ -14,7 +14,42 @@
       "bundleIdentifier": "com.roamenu.app",
       "usesAppleSignIn": true,
       "infoPlist": {
-        "ITSAppUsesNonExemptEncryption": false
+        "ITSAppUsesNonExemptEncryption": false,
+        "CFBundleLocalizations": [
+          "en",
+          "es",
+          "pt",
+          "pt-PT",
+          "nl",
+          "uk",
+          "ro",
+          "lt",
+          "sv",
+          "fi",
+          "nb",
+          "da",
+          "tr",
+          "sk",
+          "hu",
+          "de",
+          "fr",
+          "it",
+          "pl",
+          "ru",
+          "cs",
+          "el",
+          "bg",
+          "hr",
+          "sr",
+          "sr-Latn",
+          "sl",
+          "lv",
+          "et",
+          "ca",
+          "zh-Hans",
+          "ja",
+          "ko"
+        ]
       }
     },
     "android": {

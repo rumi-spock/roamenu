@@ -1,4 +1,5 @@
 import { languageOptions, type SharedLanguage } from '@roamenu/shared-utils/translations';
+import { filterLanguageOptions } from '../locale';
 import { useState } from 'react';
 import { Modal, SafeAreaView, ScrollView, Switch, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import type { UserProfile } from '../menu-api';
@@ -29,6 +30,8 @@ export function AccountScreen(props: Props) {
   const [editingName, setEditingName] = useState(false);
   const [nameInput, setNameInput] = useState('');
   const [saveToAccount, setSaveToAccount] = useState(true);
+  const [languageQuery, setLanguageQuery] = useState('');
+  const languages = filterLanguageOptions(languageOptions, languageQuery);
 
   const saveName = async () => {
     if (await props.onSaveDisplayName(nameInput)) setEditingName(false);
@@ -101,7 +104,19 @@ export function AccountScreen(props: Props) {
           <View style={styles.accountSection}>
             <Text style={styles.cardTitle}>{text.language}</Text>
             <Text style={styles.cardHint}>{text.languageHint}</Text>
-            {languageOptions.map((option) => (
+            <TextInput
+              value={languageQuery}
+              onChangeText={setLanguageQuery}
+              placeholder={text.searchLanguages}
+              placeholderTextColor="#94A3B8"
+              style={styles.searchInput}
+              autoCorrect={false}
+              autoCapitalize="none"
+              clearButtonMode="while-editing"
+              accessibilityLabel={text.searchLanguages}
+            />
+            {languages.length === 0 ? <Text style={styles.cardHint}>{text.noLanguagesFound}</Text> : null}
+            {languages.map((option) => (
               <TouchableOpacity
                 key={option.code}
                 style={[styles.languageRow, option.code === language && styles.languageRowSelected]}
