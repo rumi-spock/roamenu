@@ -31,6 +31,7 @@ export const googleConfig = {
 export const storageKeys = {
   activeScan: 'roamenu.active-menu-scan',
   language: 'roamenu-language',
+  photosNoticeSeen: 'roamenu.photos-notice-seen',
   translationPack: (language: string) => `roamenu-translations.v3.${language}`,
 };
 

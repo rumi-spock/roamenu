@@ -117,14 +117,17 @@ describe("menu scan bounds", () => {
 
   it("marks set menus, which hold the price for their dishes", () => {
     expect(menuResponseJsonSchema().properties.items.items.required).toContain("isSetMenu");
+    expect(menuResponseJsonSchema().properties.items.items.required).toContain("hasPhoto");
     const result = normaliseMenuPayload({
       items: [
         { originalName: "Menu du jour", translatedName: "Set lunch", priceMinor: 3200, isSetMenu: true, section: 0 },
-        { originalName: "Soupe", translatedName: "Soup", priceMinor: null, isSetMenu: false, section: 0 },
+        { originalName: "Soupe", translatedName: "Soup", priceMinor: null, isSetMenu: false, hasPhoto: true, section: 0 },
       ],
     });
     expect(result.items[0].isSetMenu).toBe(true);
     expect(result.items[1]).not.toHaveProperty("isSetMenu");
+    expect(result.items[1].hasPhoto).toBe(true);
+    expect(result.items[0]).not.toHaveProperty("hasPhoto");
     const shared = normaliseMenu({ ...menu, items: [{ ...menu.items[0], isSetMenu: true }, { ...menu.items[0], id: "2", isSetMenu: "yes" }] });
     expect(shared.items[0].isSetMenu).toBe(true);
     expect(shared.items[1]).not.toHaveProperty("isSetMenu");

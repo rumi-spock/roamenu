@@ -22,6 +22,8 @@ export type MenuItem = {
    * in data from before December 2026, which means false.
    */
   isSetMenu?: boolean;
+  /** The menu shows its own photo of this dish, so the app offers no photo search. Absent means false. */
+  hasPhoto?: boolean;
 };
 
 /** The response of POST /api/menu-scan. */
@@ -162,6 +164,7 @@ export function normaliseSharedMenu(value: unknown): SharedMenu {
           ? source.section
           : null,
       ...(source.isSetMenu === true ? { isSetMenu: true } : {}),
+      ...(source.hasPhoto === true ? { hasPhoto: true } : {}),
     };
   });
 

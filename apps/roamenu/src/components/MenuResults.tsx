@@ -2,7 +2,8 @@ import type { SharedLanguage } from '@roamenu/shared-utils/translations';
 import { dishImageSearchUrl } from '@roamenu/contracts';
 import * as WebBrowser from 'expo-web-browser';
 import { memo, useCallback, useState } from 'react';
-import { FlatList, Image, ScrollView, Text, TouchableOpacity, View } from 'react-native';
+import { Alert, FlatList, Image, ScrollView, Text, TouchableOpacity, View } from 'react-native';
+import { AsyncStorage, storageKeys } from '../config';
 import { formatMenuPrice, translateMenuSection, type MenuItem } from '../menu-domain';
 import type { ScanPage } from '../hooks/useScanSession';
 import type { ShareLink } from '../hooks/useShareLink';
@@ -60,9 +61,27 @@ export function MenuResults(props: Props) {
     [],
   );
   // Photos open as a Google Images search in the in-app browser; the link is built here, not by the AI.
+  // The first time, a notice explains that they are only examples of the dish.
   const showPhotos = useCallback(
-    (name: string) => void WebBrowser.openBrowserAsync(dishImageSearchUrl(name, language)).catch(() => undefined),
-    [language],
+    (name: string) => {
+      const open = () => void WebBrowser.openBrowserAsync(dishImageSearchUrl(name, language)).catch(() => undefined);
+      void AsyncStorage.getItem(storageKeys.photosNoticeSeen)
+        .catch(() => null)
+        .then((seen) => {
+          if (seen) return open();
+          Alert.alert(text.photosNoticeTitle, text.photosNoticeMessage, [
+            { text: text.cancel, style: 'cancel' },
+            {
+              text: text.showPhotos,
+              onPress: () => {
+                void AsyncStorage.setItem(storageKeys.photosNoticeSeen, '1').catch(() => undefined);
+                open();
+              },
+            },
+          ]);
+        });
+    },
+    [language, text],
   );
   const showImage = resultView === 'image' && firstPage !== null;
   const tabs: { key: string; label: string; section: number | null; count?: number }[] = [
@@ -303,15 +322,18 @@ const MenuItemRow = memo(function MenuItemRow({
         </Text>
         <View style={styles.originalRow}>
           <SpeakButton name={item.originalName} text={text} speak={speak} />
-          <TouchableOpacity
-            style={styles.speakerButton}
-            onPress={() => showPhotos(item.originalName)}
-            accessibilityRole="link"
-            accessibilityLabel={`${text.photos}: ${item.originalName}`}
-            hitSlop={8}
-          >
-            <Icon name="image" size={16} color={colors.teal} />
-          </TouchableOpacity>
+          {/* Dishes the menu already pictures need no photo search. */}
+          {item.hasPhoto ? null : (
+            <TouchableOpacity
+              style={styles.speakerButton}
+              onPress={() => showPhotos(item.originalName)}
+              accessibilityRole="link"
+              accessibilityLabel={`${text.photos}: ${item.originalName}`}
+              hitSlop={8}
+            >
+              <Icon name="image" size={16} color={colors.teal} />
+            </TouchableOpacity>
+          )}
           <Text style={styles.originalName}>
             {item.originalName}
             {item.pronunciation ? <Text style={styles.pronunciation}> · {item.pronunciation}</Text> : null}

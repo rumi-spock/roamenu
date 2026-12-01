@@ -48,6 +48,7 @@ function parseItem(value: unknown, index: number): SavedMenuItem | null {
     section: numberOr(value.section, null),
     bounds: parseBounds(value.bounds),
     ...(value.isSetMenu === true ? { isSetMenu: true } : {}),
+    ...(value.hasPhoto === true ? { hasPhoto: true } : {}),
   };
 }
 
