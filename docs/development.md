@@ -11,7 +11,7 @@
    cp apps/website/.env.example apps/website/.env.local
    cp apps/roamenu/.env.example apps/roamenu/.env.local
    ```
-   Secrets such as `GEMINI_API_KEY` can go in `~/.config/roamenu/secrets.env` instead. Each app's `.envrc` loads that file through direnv; run `direnv allow` in each folder once.
+   Secrets such as `GEMINI_API_KEY` can go in `~/.config/roamenu/secrets.env` instead. Each app's `.envrc` loads that file through direnv; run `direnv allow` in each folder once. `npm run website` loads `apps/website/.envrc` itself, so it works from the repository root.
 3. In `apps/roamenu/.env.local`, set `EXPO_PUBLIC_API_URL` to your computer's local network address and port 3001 (for example `http://192.168.1.10:3001`). A phone can't reach `localhost` on your computer.
 4. If you use a database, migrate it once, and again whenever a migration is added:
    ```sh

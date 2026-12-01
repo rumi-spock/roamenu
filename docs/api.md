@@ -38,6 +38,7 @@ Rejected Google or Apple tokens return `provider_rejected`.
 - **Body:** `multipart/form-data` with these fields:
   - `menu`: the photo, as JPEG, PNG or WebP;
   - `language`: the language to translate into. Any language the app offers (`packages/contracts/src/languages.ts`) works; anything else scans into English.
+- **Providers:** when Gemini and OpenAI are both configured, scans alternate which goes first. If that one fails, the other is tried with the time that is left (at least 20 seconds), so the request still finishes within 300 seconds. A menu too large for the output budget is not retried.
 - **Response:** `{ sourceLanguage, currency, currencyEvidence, sections, items }`.
   - Each item: `{ id, number, priceMinor, originalName, translatedName, pronunciation, description, allergens, section, bounds }`.
   - `bounds` is the dish's position on the photo, as fractions of its width and height, or `null`.
@@ -63,7 +64,7 @@ Failed scans don't count towards the user's limit.
 |---|---|
 | `POST /api/menu-shares` 🔒 | Body: `{ sourceLanguage, currency, sections, items }` (items without `bounds`). Returns `201 { shareId }`. At most 512 KB (`menu_too_large`). Over 500 items, or otherwise invalid: `invalid_menu`. 50 per user per day (`rate_limited`) |
 | `GET /api/menu-shares/:shareId` | `{ menu }`, or `not_found` once expired (7 days) |
-| `GET /menu/:shareId` | The web page for a shared link |
+| `GET /menu/:shareId` | The web page for a shared link: the whole menu, grouped by heading, with prices in the viewer's locale and an "Open in Roamenu" button. Expired or unknown links show a friendly page with status `404`. Never indexed by search engines |
 
 ## Other routes
 

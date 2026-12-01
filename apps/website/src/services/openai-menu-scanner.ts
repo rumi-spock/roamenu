@@ -33,7 +33,7 @@ export function createOpenAiMenuScanner(apiKey: string | undefined, model = defa
       const response = await fetch("https://api.openai.com/v1/chat/completions", {
         method: "POST",
         headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
-        signal: AbortSignal.timeout(openAiMenuTimeoutMilliseconds()),
+        signal: AbortSignal.timeout(input.timeoutMs ?? openAiMenuTimeoutMilliseconds()),
         body: JSON.stringify({
           model,
           messages: [{

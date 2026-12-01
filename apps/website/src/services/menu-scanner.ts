@@ -3,7 +3,14 @@ import { readPriceMinor, type MenuItem, type MenuItemBounds, type MenuScanResult
 import { logDebug } from "@/lib/observability";
 import { getMenuScanConfig } from "./menu-scan-config";
 
-export type MenuScanInput = { mimeType: string; dataBase64: string; language: MenuScanLanguage };
+/** `timeoutMs` overrides the provider's own timeout, for example to fit a fallback into the time left. */
+export type MenuScanInput = { mimeType: string; dataBase64: string; language: MenuScanLanguage; timeoutMs?: number };
+
+/**
+ * Identifies the prompt and response schema in logs, so scan quality can be compared across
+ * changes. Change it whenever menuPrompt() or the response schemas change.
+ */
+export const menuPromptVersion = "2026-12-01";
 export type { MenuItemBounds, MenuScanResult };
 export type MenuScanItem = MenuItem;
 export type MenuScanUsage = { inputTokens?: number; outputTokens?: number; totalTokens?: number };
@@ -37,7 +44,7 @@ export function createGeminiMenuScanner(apiKey: string | undefined, model = "gem
       const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
         method: "POST",
         headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
-        signal: AbortSignal.timeout(geminiMenuTimeoutMilliseconds()),
+        signal: AbortSignal.timeout(input.timeoutMs ?? geminiMenuTimeoutMilliseconds()),
         body: JSON.stringify({
           contents: [{ role: "user", parts: [{ text: menuPrompt(input.language, getMenuScanConfig().imageBoundsEnabled) }, { inline_data: { mime_type: input.mimeType, data: input.dataBase64 } }] }],
           generationConfig: { responseMimeType: "application/json", responseJsonSchema: menuResponseJsonSchema(getMenuScanConfig().imageBoundsEnabled), maxOutputTokens: getMenuScanConfig().maxOutputTokens, temperature: 0.1 },

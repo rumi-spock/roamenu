@@ -146,24 +146,8 @@ export function mergeScanPage(
   return { sections, items: [...current.items, ...newItems], pageItems };
 }
 
-export function formatMenuPrice(priceInMinorUnits: number, currency: string | null, language: string): string {
-  if (!currency || currency === '__UNKNOWN__') {
-    try {
-      return new Intl.NumberFormat(language, { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(
-        priceInMinorUnits / 100,
-      );
-    } catch {
-      return (priceInMinorUnits / 100).toFixed(2);
-    }
-  }
-  try {
-    const formatter = new Intl.NumberFormat(language, { style: 'currency', currency });
-    const fractionDigits = formatter.resolvedOptions().maximumFractionDigits ?? 2;
-    return formatter.format(priceInMinorUnits / 10 ** fractionDigits);
-  } catch {
-    return `${currency} ${priceInMinorUnits}`;
-  }
-}
+// Shared with the website's shared-menu page.
+export { formatMenuPrice } from '@roamenu/contracts';
 
 /** Turns the comma-separated preference field into preferences, ignoring empty entries. */
 export function parsePreferenceInput(input: string, idPrefix = `preference-${Date.now()}`): MenuPreference[] {

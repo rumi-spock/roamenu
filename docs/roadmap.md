@@ -1,6 +1,6 @@
 # Roamenu improvement roadmap
 
-Covers the whole repository: the consumer app (`apps/roamenu`), the website and API (`apps/website`), the restaurant-owner app (`apps/restaurant-owner`) and the shared packages. Last updated 2026-11-30.
+Covers the whole repository: the consumer app (`apps/roamenu`), the website and API (`apps/website`), the restaurant-owner app (`apps/restaurant-owner`) and the shared packages. Last updated 2026-12-01.
 
 How-to guides live next to this file: [architecture](architecture.md), [API](api.md), [environment](environment.md), [development](development.md) and [release](release.md).
 
@@ -11,10 +11,10 @@ How-to guides live next to this file: [architecture](architecture.md), [API](api
 | 0. Automated checks (CI) | Done (app CI added in Phase 4; first run happens when the branch is pushed) |
 | 1. Critical security, cost and correctness fixes | Done; website part not yet deployed |
 | 2. Hardening and consistent API responses | Done (item 6, shorter tokens, skipped); not yet deployed |
-| 3. Database foundation | Done except item 1 (needs you); not yet deployed |
+| 3. Database foundation | Done; not yet deployed |
 | 4. Consumer app quality | Done; needs testing on a phone, and a live Japanese/Chinese scan check |
 | 5. Repositories, shared definitions, documentation | Done; Vercel must be pointed at this repository before the next deploy ([release.md](release.md)) |
-| 6. Product improvements | To do |
+| 6. Product improvements | In progress: shared menus in the browser and the AI fallback are done; allergens, scan packs and the owner app are next |
 
 ### Release plan
 
@@ -70,9 +70,9 @@ Moved to [development.md](development.md#phone-builds-without-using-expos-build-
 6. **Skipped:** shorter login tokens with silent refresh.
 7. **Privacy policy** names the processors (Google Gemini, OpenAI, Vercel, Aiven, Google and Apple sign-in), how long each kind of data is kept, and what account deletion removes. **Check before launch:** confirm production also uses Aiven, and have the text reviewed. The terms were not changed.
 
-## Phase 3 — Database foundation (after Phase 1; can run alongside Phase 4)
+## Phase 3 — Database foundation (done 2026-12-01)
 
-1. **Separate databases.** Confirm preview and production use separate databases. The code labels only rate-limit records by environment, which suggests they share one. The local `DATABASE_URL` points at an Aiven server named `…-splitmesa`, so Roamenu may also share a server with the Split Mesa project; give Roamenu its own database.
+1. **Separate databases (done).** Production and preview use separate database instances. Locally, Roamenu uses its own database (`roamenu_local`), on the same Aiven server as Split Mesa. Moving Roamenu to its own provider is under consideration (see [Later](#later)).
 2. **Migrations (done).** `src/db/migrations.ts` holds numbered migrations, applied by `npm run db:migrate` and recorded in `schema_migrations`.
    - The runner uses its own connection, an advisory lock, and one transaction per migration.
    - `0001` is the baseline of the five existing tables, written with `IF NOT EXISTS` so it is safe on existing databases.
@@ -146,22 +146,24 @@ Moved to [development.md](development.md#phone-builds-without-using-expos-build-
 
 **Needs you:**
 - Point Vercel at this repository, with root directory `apps/website` ([release.md](release.md)).
-- Run `npm run db:migrate` on your development database, to apply `0004`.
+- ~~Run `npm run db:migrate` on your development database~~: done 2026-12-01 on `roamenu_local`, after dropping a stale `schema_migrations` table from an earlier, uncommitted migration attempt.
 - Run `eas init` for the owner app, when you want to build it.
 
-## Phase 6 — Product improvements (after Phases 1–2)
+## Phase 6 — Product improvements (started 2026-12-01)
 
-1. **Shared menus in the browser** at `/menu/[shareId]`, so recipients don't need the app.
-   - Show categories, prices, allergens, an "Open in Roamenu" button and store links.
-   - Hide the page from search engines and show a friendly page for expired links.
+1. **Shared menus in the browser (done).** `/menu/[shareId]` shows the whole menu, so recipients don't need the app.
+   - Dishes grouped by heading, with the original name, pronunciation, description, allergens and price. Prices use the viewer's browser locale, through `formatMenuPrice()`, which moved to `packages/contracts` so the app and the page format them the same way.
+   - An "Open in Roamenu" button, plus store links once `NEXT_PUBLIC_IOS_APP_STORE_URL` and `NEXT_PUBLIC_ANDROID_PLAY_STORE_URL` are set.
+   - Never indexed (`noindex, nofollow`). Expired and unknown links get a friendly page with status 404.
+   - The page text is English. See [Later](#later) for showing it in the reader's language.
 2. **Structured allergens.**
    - The AI returns the 14 EU allergen codes.
    - Preferences come from a picker (the 14 allergens, common diets, plus free text).
    - Match on codes first, with text matching as a fallback. Keep the text matching broad: whole-word matching would miss "walnuts" and compound words.
 3. **AI reliability.**
-   - Fall back to the other provider within the time limit.
-   - Log the prompt version.
-   - Keep a manual test script with sample menus: Japanese, Korean, multi-column layouts, and KRW/JPY prices.
+   - **Done:** when both providers are configured, a failed scan falls back to the other one with the time that is left (`src/services/menu-scan-fallback.ts`). A menu too large for the output budget is not retried. Note that a scan that falls back is paid for twice.
+   - **Done:** logs include `promptVersion` (`menuPromptVersion` in `menu-scanner.ts`) and whether a fallback happened (`fallback: true` on `menu_scan_completed`; each failed attempt logs `menu_scan_provider_failed`).
+   - **To do:** a manual test script that scans a folder of sample menus (Japanese, Korean, multi-column layouts, KRW/JPY prices) with each provider and prints item counts, currency and prices. It needs sample photos from you.
 4. **Subscriptions (planned before public launch).**
    - 3 free scans per user, then scan packs of 100, 200 or 500, sold through Apple In-App Purchase and Google Play Billing as consumable purchases.
    - Keep the credit balance on the server and verify receipts there; RevenueCat can simplify this.
@@ -175,12 +177,17 @@ Moved to [development.md](development.md#phone-builds-without-using-expos-build-
    - Published menus are durable and live at stable public URLs on the website.
    - The website stays the public surface.
 
-## Further considerations
+## Later
 
 - **Account linking.** One person using Google, Apple and email currently gets three accounts and three quotas. Add `users` and `user_identities` tables, and link accounts by verified email before public launch.
 - **Stronger abuse protection than IP addresses:** email verification for password accounts, and Apple App Attest / Google Play Integrity.
 - **Generated native folders.** Try `npx expo prebuild --clean` on a branch, and stop committing `ios/` and `android/` if the result shows no hand-made edits.
 - **Error reporting.** Add Sentry (or similar) to both apps and the website before launch.
+- **Database provider.** Roamenu's needs are small (well under 100 MB at 1,000 users and 100 scans a day). A serverless Postgres such as Neon, with its connection pooler and preview branches, would suit it. Update the privacy policy, which names Aiven, if the provider changes.
+- **Migration table name.** Rename `schema_migrations` to `roamenu_schema_migrations`, so a database used by another tool can't confuse the runner. A stale table from an earlier, uncommitted attempt blocked the first migration of `roamenu_local`.
+- **Shared page in the reader's language.** Shares don't record the language the menu was translated into. Store it, then show the page's own text (headings, buttons, the allergen warning) in that language from `packages/shared-utils`.
+- **Links that open the app directly.** Shared links are `https://` links; set up iOS universal links and Android app links so they open Roamenu when it's installed, instead of going through the web page.
+- **Price display.** Prices from menus whose `sourceLanguage` isn't a language code (for example "Japanese") are now formatted in English, not shown raw. Consider asking the AI for a language code.
 
 ## Decisions so far
 

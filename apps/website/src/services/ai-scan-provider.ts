@@ -14,14 +14,18 @@ export class AiScanConfigurationError extends Error {
 
 let nextProviderIndex = 0;
 
-export function selectAiScanProvider(): AiScanProviderConfig {
+/**
+ * The configured providers, in the order to try them for one scan. When both are configured,
+ * scans alternate which one goes first; the other is the fallback.
+ */
+export function orderAiScanProviders(): AiScanProviderConfig[] {
   const providers = getConfiguredProviders();
   if (providers.length === 0) {
     throw new AiScanConfigurationError("No AI scan provider is enabled and configured");
   }
-  const selected = providers[nextProviderIndex % providers.length];
+  const first = nextProviderIndex % providers.length;
   nextProviderIndex = (nextProviderIndex + 1) % providers.length;
-  return selected;
+  return [...providers.slice(first), ...providers.slice(0, first)];
 }
 
 export function resetAiScanProviderSelection(): void {

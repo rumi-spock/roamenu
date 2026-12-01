@@ -66,13 +66,13 @@ flowchart LR
 **Scanning.**
 1. The app shrinks the photo to at most 2,400 px and uploads it to `POST /api/menu-scan` with the target language.
 2. The API checks the sign-in and the image, then reserves a scan from the user's daily quota and the global one.
-3. It sends the image to Gemini (or OpenAI) with a strict JSON schema, then checks and cleans the result.
+3. It sends the image to Gemini or OpenAI (alternating when both are set up) with a strict JSON schema, then checks and cleans the result. If that provider fails, the other one gets the time that is left (`menu-scan-fallback.ts`). Logs record the provider, whether a fallback happened, and the prompt version (`menuPromptVersion`).
 4. A failed scan gives the quota back.
 5. Each extra page is merged into the open menu on the phone, which removes duplicate dishes (`mergeScanPage`).
 
 **Sharing.**
 1. The first tap on Copy, WhatsApp or QR uploads the menu (without photos) to `POST /api/menu-shares`.
-2. The link `https://<site>/menu/<id>` opens the app if it's installed, or a web page otherwise.
+2. The link `https://<site>/menu/<id>` shows the menu in the browser, so recipients don't need the app, with an "Open in Roamenu" button for those who have it.
 3. Shares last 7 days; the daily clean-up deletes expired ones.
 
 **Database.**

@@ -7,7 +7,10 @@ export { InvalidMenuError, type SharedMenu, type SharedMenuItem };
 export const normaliseMenu = normaliseSharedMenu;
 
 const defaultShareTtlHours = 168;
-const memoryStore = new Map<string, { menu: SharedMenu; createdAt: number; ownerUserId: string }>();
+type StoredShare = { menu: SharedMenu; createdAt: number; ownerUserId: string };
+// Without a database, shares live in memory. The map hangs off globalThis because Next.js loads
+// API routes and pages as separate module copies; a module-level map would differ between them.
+const memoryStore: Map<string, StoredShare> = ((globalThis as { __roamenuMenuShares?: Map<string, StoredShare> }).__roamenuMenuShares ??= new Map());
 
 function getMenuShareTtlMs(): number {
   const configuredHours = Number(process.env.MENU_SHARE_TTL_HOURS ?? defaultShareTtlHours);

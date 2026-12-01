@@ -6,14 +6,17 @@ import { hasAllowedImageSignature } from "@/lib/request-security";
 import { getRequestId, logError, logEvent } from "@/lib/observability";
 import { reserveAiScan } from "@/services/rate-limit";
 import { authenticateMobileRequest } from "@/services/mobile-auth-token";
-import { createGeminiMenuScanner, geminiMenuTimeoutMilliseconds, MenuScannerConfigurationError, MenuScannerOutputLimitError } from "@/services/menu-scanner";
-import { createOpenAiMenuScanner, openAiMenuTimeoutMilliseconds } from "@/services/openai-menu-scanner";
-import { AiScanConfigurationError, selectAiScanProvider, type AiScanProviderConfig } from "@/services/ai-scan-provider";
+import { createGeminiMenuScanner, MenuScannerConfigurationError, MenuScannerOutputLimitError, menuPromptVersion } from "@/services/menu-scanner";
+import { createOpenAiMenuScanner } from "@/services/openai-menu-scanner";
+import { AiScanConfigurationError, orderAiScanProviders, type AiScanProviderConfig } from "@/services/ai-scan-provider";
+import { AllProvidersFailedError, providerTimeoutMilliseconds, scanWithFallback } from "@/services/menu-scan-fallback";
 import { getMenuScanConfig } from "@/services/menu-scan-config";
 
 export const runtime = "nodejs";
-// Must exceed the longest provider timeout (OpenAI allows up to 180 s).
+// Every provider attempt, including a fallback, must finish within this; see scanDeadlineMargin.
 export const maxDuration = 300;
+// Leaves time to answer (and refund the quota) before the platform stops the function.
+const scanDeadlineMargin = 15_000;
 
 const allowedMimeTypes = new Set(["image/jpeg", "image/png", "image/webp"]);
 
@@ -56,45 +59,62 @@ export async function POST(request: Request): Promise<NextResponse> {
     }
     return apiError(request, 429, "rate_limited", "Too many scan attempts today. Try again tomorrow.");
   }
-  let selectedProvider: AiScanProviderConfig | undefined;
   try {
-    selectedProvider = selectAiScanProvider();
-    const scanner = selectedProvider.provider === "gemini"
-      ? createGeminiMenuScanner(selectedProvider.apiKey, selectedProvider.model)
-      : createOpenAiMenuScanner(selectedProvider.apiKey, selectedProvider.model);
+    const providers = orderAiScanProviders();
     logEvent("menu_scan_provider_started", {
       requestId,
-      provider: selectedProvider.provider,
-      model: selectedProvider.model,
+      provider: providers[0].provider,
+      model: providers[0].model,
+      promptVersion: menuPromptVersion,
       bytes: bytes.byteLength,
     });
-    const result = await scanner.scan({ mimeType: file.type, dataBase64: Buffer.from(bytes).toString("base64"), language });
+    const outcome = await scanWithFallback(
+      providers,
+      { mimeType: file.type, dataBase64: Buffer.from(bytes).toString("base64"), language },
+      {
+        deadline: startedAt + maxDuration * 1000 - scanDeadlineMargin,
+        createScanner,
+        onAttemptFailed: ({ provider, error, elapsedMs }) => logError("menu_scan_provider_failed", error, {
+          requestId,
+          provider: provider.provider,
+          model: provider.model,
+          promptVersion: menuPromptVersion,
+          elapsedMs,
+          timeoutMs: providerTimeoutMilliseconds(provider),
+        }),
+      },
+    );
     logEvent("menu_scan_completed", {
       requestId,
       elapsedMs: Date.now() - startedAt,
-      itemCount: result.items.length,
-      provider: selectedProvider.provider,
-      model: selectedProvider.model,
-      usage: scanner.usage,
+      itemCount: outcome.result.items.length,
+      provider: outcome.provider.provider,
+      model: outcome.provider.model,
+      promptVersion: menuPromptVersion,
+      fallback: outcome.failures.length > 0,
+      usage: outcome.usage,
     });
-    return corsJson(request, result);
+    return corsJson(request, outcome.result);
   } catch (error) {
-    logError("menu_scan_failed", error, {
+    const failures = error instanceof AllProvidersFailedError ? error.failures : [];
+    logError("menu_scan_failed", error instanceof AllProvidersFailedError ? error.lastError : error, {
       requestId,
       elapsedMs: Date.now() - startedAt,
-      provider: selectedProvider?.provider,
-      model: selectedProvider?.model,
-      timeoutMs: selectedProvider?.provider === "openai"
-        ? openAiMenuTimeoutMilliseconds()
-        : selectedProvider?.provider === "gemini"
-          ? geminiMenuTimeoutMilliseconds()
-          : undefined,
+      providers: failures.map((failure) => failure.provider.provider),
+      promptVersion: menuPromptVersion,
     });
     await reservation.release().catch((releaseError: unknown) => logError("menu_scan_quota_release_failed", releaseError, { requestId }));
-    if (error instanceof AiScanConfigurationError || error instanceof MenuScannerConfigurationError) return apiError(request, 503, "service_unavailable", "AI menu scanning is not configured.");
-    if (error instanceof MenuScannerOutputLimitError) return apiError(request, 422, "menu_too_large", "This menu has too many items to scan all at once. Try scanning one section at a time.");
+    const cause = error instanceof AllProvidersFailedError ? error.lastError : error;
+    if (cause instanceof AiScanConfigurationError || cause instanceof MenuScannerConfigurationError) return apiError(request, 503, "service_unavailable", "AI menu scanning is not configured.");
+    if (cause instanceof MenuScannerOutputLimitError) return apiError(request, 422, "menu_too_large", "This menu has too many items to scan all at once. Try scanning one section at a time.");
     return apiError(request, 502, "scan_failed", "AI menu scan failed. Please try again.");
   }
+}
+
+function createScanner(provider: AiScanProviderConfig) {
+  return provider.provider === "gemini"
+    ? createGeminiMenuScanner(provider.apiKey, provider.model)
+    : createOpenAiMenuScanner(provider.apiKey, provider.model);
 }
 
 export function OPTIONS(request: Request): NextResponse { return corsOptions(request); }

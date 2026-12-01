@@ -7,7 +7,7 @@
   ],
   "scripts": {
     "check": "npm run type-check --workspaces --if-present && npm run lint --workspaces --if-present && npm test --workspaces --if-present",
-    "website": "npm run dev --workspace roamenu-website",
+    "website": "direnv exec apps/website npm run dev --workspace roamenu-website",
     "app": "npm start --workspace roamenu"
   }
 }

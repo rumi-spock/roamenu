@@ -46,6 +46,36 @@ export function readPriceMinor(source: Record<string, unknown>): number | null {
   return typeof value === 'number' && Number.isSafeInteger(value) && value >= 0 ? value : null;
 }
 
+/** A usable locale for number formatting: `language` when it is a valid BCP 47 tag, otherwise English. */
+function formattingLocale(language: string): string {
+  try {
+    return Intl.getCanonicalLocales(language)[0] ?? 'en';
+  } catch {
+    return 'en';
+  }
+}
+
+/**
+ * Formats a price for display. Without a known currency, shows the number with two decimals.
+ * `language` should be a BCP 47 tag; anything else (such as "Japanese") formats in English.
+ */
+export function formatMenuPrice(priceMinor: number, currency: string | null, language: string): string {
+  const locale = formattingLocale(language);
+  if (!currency || currency === '__UNKNOWN__') {
+    return new Intl.NumberFormat(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(
+      priceMinor / 100,
+    );
+  }
+  try {
+    const formatter = new Intl.NumberFormat(locale, { style: 'currency', currency });
+    const fractionDigits = formatter.resolvedOptions().maximumFractionDigits ?? 2;
+    return formatter.format(priceMinor / 10 ** fractionDigits);
+  } catch {
+    // An unknown currency code.
+    return `${currency} ${priceMinor}`;
+  }
+}
+
 export class InvalidMenuError extends Error {}
 
 export const sharedMenuLimits = {
