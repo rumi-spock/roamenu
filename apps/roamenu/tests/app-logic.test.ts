@@ -85,6 +85,16 @@ describe('saved scans', () => {
     expect(scan?.items[0]).not.toHaveProperty('priceInPence');
   });
 
+  it('keeps the set-menu marker', () => {
+    const items = [
+      { originalName: 'Menu du jour', translatedName: 'Set lunch', isSetMenu: true },
+      { originalName: 'Soupe', translatedName: 'Soup', isSetMenu: 'yes' },
+    ];
+    const scan = parseSavedScan(JSON.stringify({ version: 3, items, pages: [] }));
+    expect(scan?.items[0].isSetMenu).toBe(true);
+    expect(scan?.items[1]).not.toHaveProperty('isSetMenu');
+  });
+
   it('ignores missing, corrupt, or empty scans', () => {
     expect(parseSavedScan(null)).toBeNull();
     expect(parseSavedScan('{not json')).toBeNull();

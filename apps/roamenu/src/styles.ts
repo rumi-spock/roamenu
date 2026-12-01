@@ -313,6 +313,18 @@ export const styles = StyleSheet.create({
   selectedTranslatedName: { color: '#5A6E71', fontSize: 16, fontWeight: '600' },
   selectedPronunciation: { color: '#007C83', fontSize: 14, fontStyle: 'italic', fontWeight: '700' },
   warningCard: { backgroundColor: '#FFF5F3', borderColor: '#C83F3F', borderWidth: 2 },
+  // A set menu heads the dishes it covers: tinted, with a thick accent edge and no select button.
+  setMenuCard: {
+    backgroundColor: '#E8F4F4',
+    borderColor: '#007C83',
+    borderLeftWidth: 5,
+    borderRadius: 12,
+    gap: 6,
+    marginTop: 8,
+    padding: 16,
+  },
+  setMenuName: { color: '#004F54', fontSize: 20, fontWeight: '800' },
+  setMenuPrice: { color: '#004F54', fontSize: 18, fontWeight: '800' },
   itemHeader: { alignItems: 'flex-start', flexDirection: 'row', justifyContent: 'space-between' },
   itemNames: { flex: 1, paddingRight: 12 },
   itemName: { color: '#102A2E', fontSize: 18, fontWeight: '800' },

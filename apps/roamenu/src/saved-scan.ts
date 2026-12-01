@@ -47,6 +47,7 @@ function parseItem(value: unknown, index: number): SavedMenuItem | null {
     allergens: strings(value.allergens),
     section: numberOr(value.section, null),
     bounds: parseBounds(value.bounds),
+    ...(value.isSetMenu === true ? { isSetMenu: true } : {}),
   };
 }
 

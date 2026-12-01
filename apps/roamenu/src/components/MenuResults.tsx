@@ -69,17 +69,27 @@ export function MenuResults(props: Props) {
         keyboardShouldPersistTaps="handled"
         initialNumToRender={8}
         windowSize={7}
-        renderItem={({ item }) => (
-          <MenuItemCard
-            item={item}
-            text={text}
-            currency={props.currency}
-            sourceLanguage={props.sourceLanguage}
-            selected={selectedItemIds.includes(item.id)}
-            onToggle={toggleItem}
-            speak={props.speak}
-          />
-        )}
+        renderItem={({ item }) =>
+          item.isSetMenu ? (
+            <SetMenuCard
+              item={item}
+              text={text}
+              currency={props.currency}
+              sourceLanguage={props.sourceLanguage}
+              speak={props.speak}
+            />
+          ) : (
+            <MenuItemCard
+              item={item}
+              text={text}
+              currency={props.currency}
+              sourceLanguage={props.sourceLanguage}
+              selected={selectedItemIds.includes(item.id)}
+              onToggle={toggleItem}
+              speak={props.speak}
+            />
+          )
+        }
         ListHeaderComponent={
           <View style={styles.resultsHeader}>
             <Text style={styles.title}>{text.yourMenu}</Text>
@@ -222,6 +232,37 @@ function PickedItemCard({ item, text, speak }: { item: MenuItem; text: AppText; 
     </View>
   );
 }
+
+type SetMenuCardProps = {
+  item: MenuItem;
+  text: AppText;
+  currency: string;
+  sourceLanguage: string;
+  speak: (name: string) => void;
+};
+
+/** A set menu's name, price and what it includes, above its dishes. Dishes are picked, not the set. */
+const SetMenuCard = memo(function SetMenuCard({ item, text, currency, sourceLanguage, speak }: SetMenuCardProps) {
+  return (
+    <View style={styles.setMenuCard} accessibilityRole="header">
+      <View style={styles.itemHeader}>
+        <View style={styles.itemNames}>
+          <Text style={styles.setMenuName}>{item.translatedName}</Text>
+          {item.originalName !== item.translatedName ? (
+            <View style={styles.originalRow}>
+              <SpeakButton name={item.originalName} text={text} speak={speak} />
+              <Text style={styles.originalName}>{item.originalName}</Text>
+            </View>
+          ) : null}
+        </View>
+        {item.priceMinor !== null && currency ? (
+          <Text style={styles.setMenuPrice}>{formatMenuPrice(item.priceMinor, currency, sourceLanguage)}</Text>
+        ) : null}
+      </View>
+      {item.description ? <Text style={styles.detail}>{item.description}</Text> : null}
+    </View>
+  );
+});
 
 type MenuItemCardProps = {
   item: MenuItem;

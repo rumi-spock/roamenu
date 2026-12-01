@@ -16,6 +16,12 @@ export type MenuItem = {
   allergens: string[];
   section: number | null;
   bounds: MenuItemBounds | null;
+  /**
+   * A set menu: one price for several courses (prix fixe, menu du jour). Shown as a heading over
+   * its dishes, which follow it without their own price; it can't be picked like a dish. Absent
+   * in data from before December 2026, which means false.
+   */
+  isSetMenu?: boolean;
 };
 
 /** The response of POST /api/menu-scan. */
@@ -143,6 +149,7 @@ export function normaliseSharedMenu(value: unknown): SharedMenu {
         typeof source.section === 'number' && Number.isInteger(source.section) && source.section >= 0
           ? source.section
           : null,
+      ...(source.isSetMenu === true ? { isSetMenu: true } : {}),
     };
   });
 

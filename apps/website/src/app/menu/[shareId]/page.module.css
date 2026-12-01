@@ -101,6 +101,19 @@
   padding: 14px 0;
 }
 
+.setMenu {
+  background: rgba(0, 124, 131, 0.08);
+  border-left: 4px solid var(--accent);
+  border-radius: 6px;
+  margin: 12px 0 4px;
+  padding: 14px 16px;
+}
+
+.setMenu h3 {
+  color: #004f54;
+  font-size: 1.15rem;
+}
+
 .itemHeading {
   align-items: baseline;
   display: flex;

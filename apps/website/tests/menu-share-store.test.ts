@@ -115,6 +115,21 @@ describe("menu scan bounds", () => {
     expect(result.sections).toEqual(["Starters", "飲み物", "Desserts"]);
   });
 
+  it("marks set menus, which hold the price for their dishes", () => {
+    expect(menuResponseJsonSchema().properties.items.items.required).toContain("isSetMenu");
+    const result = normaliseMenuPayload({
+      items: [
+        { originalName: "Menu du jour", translatedName: "Set lunch", priceMinor: 3200, isSetMenu: true, section: 0 },
+        { originalName: "Soupe", translatedName: "Soup", priceMinor: null, isSetMenu: false, section: 0 },
+      ],
+    });
+    expect(result.items[0].isSetMenu).toBe(true);
+    expect(result.items[1]).not.toHaveProperty("isSetMenu");
+    const shared = normaliseMenu({ ...menu, items: [{ ...menu.items[0], isSetMenu: true }, { ...menu.items[0], id: "2", isSetMenu: "yes" }] });
+    expect(shared.items[0].isSetMenu).toBe(true);
+    expect(shared.items[1]).not.toHaveProperty("isSetMenu");
+  });
+
   it("accepts the old price field name from the AI provider", () => {
     const result = normaliseMenuPayload({ items: [{ originalName: "Sopa", translatedName: "Soup", priceInPence: 450 }] });
     expect(result.items[0]?.priceMinor).toBe(450);
