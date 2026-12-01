@@ -84,14 +84,29 @@ function MenuScannerScreen() {
     if (asset) await scan.scanImage(asset);
   };
 
+  const pickImage = async (launch: () => Promise<ImagePicker.ImagePickerResult>) => {
+    try {
+      const result = await launch();
+      if (!result.canceled && result.assets[0]) await handleAsset(result.assets[0]);
+    } catch (error) {
+      Alert.alert(text.scanFailed, error instanceof Error ? error.message : String(error));
+    }
+  };
+  // The camera needs permission first. iOS asks once; after a refusal only Settings can change it.
   const takePhoto = async () => {
-    const result = await ImagePicker.launchCameraAsync({ mediaTypes: ['images'], quality: 0.9 });
-    if (!result.canceled && result.assets[0]) await handleAsset(result.assets[0]);
+    const permission = await ImagePicker.requestCameraPermissionsAsync();
+    if (!permission.granted) {
+      Alert.alert(text.cameraPermissionTitle, text.cameraPermissionMessage, [
+        { text: text.cancel, style: 'cancel' },
+        ...(permission.canAskAgain ? [] : [{ text: text.openSettings, onPress: () => void Linking.openSettings() }]),
+      ]);
+      return;
+    }
+    await pickImage(() => ImagePicker.launchCameraAsync({ mediaTypes: ['images'], quality: 0.9 }));
   };
-  const chooseFromLibrary = async () => {
-    const result = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], quality: 0.9 });
-    if (!result.canceled && result.assets[0]) await handleAsset(result.assets[0]);
-  };
+  // The system photo picker needs no permission: the app only receives the photo chosen.
+  const chooseFromLibrary = () =>
+    pickImage(() => ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], quality: 0.9 }));
   // The home screen has a button for each source; adding a page asks which one.
   const chooseImage = () =>
     Alert.alert(text.scanAMenu, text.chooseImageSource, [
