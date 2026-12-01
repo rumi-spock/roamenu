@@ -115,5 +115,6 @@ cd apps/website && ROAMENU_TEST_DATABASE_URL=postgres://postgres:postgres@localh
 ## Notes
 
 - **Fresh website checkout:** run `npx next typegen` before `tsc` (`npm run type-check` does this). After removing a route, delete `apps/website/.next/dev/types`.
-- **Translations:** add app text to `packages/shared-utils/src/app-text.ts` in all 14 languages. A test checks every key and placeholder.
+- **Translations:** add app text to `packages/shared-utils/src/app-text.ts` in all 17 languages. A test checks every key and placeholder.
+- **A new language:** add its code to `appLanguages` and its English name to `menuScanLanguageNames` (`packages/contracts/src/languages.ts`), then add it to `languageOptions` and `translations` (`packages/shared-utils/src/translations.ts`), `englishAppText`'s translations and `scanProgressMessages` (`app-text.ts`), `errorMessages` (`apps/roamenu/src/api-errors.ts`), `scanLanguages` and `speechLocales` (`apps/roamenu/src/locale.ts`), and the legal page titles (`apps/website/src/app/legal-content.ts`). The type checker flags most of these once the code is added.
 - **API changes:** update `packages/contracts` first, then the website and the app.

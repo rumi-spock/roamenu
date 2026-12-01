@@ -136,6 +136,9 @@ describe('languages', () => {
     expect(matchDeviceLanguage('zh-Hant-TW')).toBe('zh-CN');
     expect(matchDeviceLanguage('zh-CN')).toBe('zh-CN');
     expect(matchDeviceLanguage('no-NO')).toBe('nb');
+    expect(matchDeviceLanguage('tr-TR')).toBe('tr');
+    expect(matchDeviceLanguage('sk_SK')).toBe('sk');
+    expect(matchDeviceLanguage('hu-HU')).toBe('hu');
     expect(matchDeviceLanguage('de-DE')).toBe('en');
     expect(matchDeviceLanguage('')).toBe('en');
   });
@@ -145,6 +148,9 @@ describe('languages', () => {
     expect(getSpeechLocale('ja')).toBe('ja-JP');
     expect(getSpeechLocale('it')).toBe('it');
     expect(getScanLanguage('ko')).toBe('ko');
+    expect(getScanLanguage('hu')).toBe('hu');
+    expect(getSpeechLocale('sk')).toBe('sk-SK');
+    expect(getSpeechLocale('tr')).toBe('tr-TR');
     expect(getScanLanguage('ja')).toBe('ja');
     expect(getScanLanguage('de')).toBe('en');
     expect(isSupportedLanguage('nb')).toBe(true);

@@ -12,7 +12,7 @@ The product name is provisional.
 | `apps/website` | The website and API (Next.js on Vercel): sign-in, profiles, menu scanning, share links, shared-menu pages, legal pages |
 | `apps/restaurant-owner` | An early app for restaurant owners (configuration only so far) |
 | `packages/contracts` | Types, validation, language lists and error codes shared by the website and apps |
-| `packages/shared-utils` | App text in 14 languages, language options and brand colours |
+| `packages/shared-utils` | App text in 17 languages, language options and brand colours |
 | `docs/` | Architecture, API, environment, development and release guides, and the roadmap |
 
 npm workspaces install everything from the root with one lockfile.

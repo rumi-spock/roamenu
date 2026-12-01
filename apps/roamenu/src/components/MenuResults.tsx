@@ -194,7 +194,7 @@ function ActionDock({ actions }: { actions: DockAction[] }) {
           accessibilityRole="button"
         >
           <Icon name={action.icon} color={colors.white} />
-          <Text style={styles.dockLabel} numberOfLines={1}>
+          <Text style={styles.dockLabel} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}>
             {action.label}
           </Text>
         </TouchableOpacity>

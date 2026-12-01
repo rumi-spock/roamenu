@@ -26,7 +26,7 @@ Run from the repository root unless noted.
 - **Never touch real services from tests.** `apps/website/vitest.config.ts` blanks `DATABASE_URL` and the AI keys because direnv exports the real values. Postgres tests run only with `ROAMENU_TEST_DATABASE_URL` pointing at a throwaway database (see `docs/development.md`).
 - **Do not run migrations or scripts against the configured database** without the owner's explicit approval; it may be shared.
 - **API errors** are `{ code, error }` built with `apiError()`; add new codes to `packages/contracts/src/api.ts` and a translated message in `apps/roamenu/src/api-errors.ts`.
-- **App text** goes in `packages/shared-utils/src/app-text.ts` in all 14 languages; a test fails if a language misses a key or a `{placeholder}`.
+- **App text** goes in `packages/shared-utils/src/app-text.ts` in all 17 languages; a test fails if a language misses a key or a `{placeholder}`.
 - **Database changes** are new numbered migrations; never edit an applied one.
 - **Prices** are `priceMinor` (smallest currency unit). Read possibly-old data with `readPriceMinor()`.
 - **Native folders** (`apps/roamenu/ios`, `android`) are committed and used by EAS builds: when changing `app.json`, make the matching native change too.
