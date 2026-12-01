@@ -198,7 +198,7 @@ function MenuScannerScreen() {
       </View>
       {hasResults ? (
         <MenuResults
-          key={scan.resultKey}
+          key={`results-${scan.resultKey}`}
           text={text}
           language={language}
           items={matchedItems}
@@ -230,7 +230,7 @@ function MenuScannerScreen() {
         previewUri={scan.previewUri}
       />
       <PreferencePrompt
-        key={promptKey}
+        key={`prompt-${promptKey}`}
         visible={pendingAsset !== null}
         text={text}
         onConfirm={(input, saveForNextTime) => void confirmPrompt(input, saveForNextTime)}
