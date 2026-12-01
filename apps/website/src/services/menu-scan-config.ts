@@ -8,6 +8,8 @@ const defaults = {
   maxOutputTokens: 8192,
   imageBoundsEnabled: true,
   scanningEnabled: true,
+  // Off until the backup provider and its prompt are decided (roadmap, Phase 6 item 3).
+  providerFallbackEnabled: false,
 } as const;
 
 function integerSetting(name: string, fallback: number, minimum: number, maximum: number): number {
@@ -29,6 +31,8 @@ export type MenuScanConfig = {
   maxOutputTokens: number;
   imageBoundsEnabled: boolean;
   scanningEnabled: boolean;
+  /** Retry a failed scan with the other configured provider. */
+  providerFallbackEnabled: boolean;
 };
 
 export function getMenuScanConfig(): MenuScanConfig {
@@ -39,5 +43,6 @@ export function getMenuScanConfig(): MenuScanConfig {
     maxOutputTokens: integerSetting("MENU_SCAN_MAX_OUTPUT_TOKENS", defaults.maxOutputTokens, 256, 32_768),
     imageBoundsEnabled: booleanSetting("MENU_SCAN_IMAGE_BOUNDS_ENABLED", defaults.imageBoundsEnabled),
     scanningEnabled: booleanSetting("MENU_SCAN_ENABLED", defaults.scanningEnabled),
+    providerFallbackEnabled: booleanSetting("MENU_SCAN_PROVIDER_FALLBACK_ENABLED", defaults.providerFallbackEnabled),
   };
 }

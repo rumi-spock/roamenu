@@ -66,7 +66,7 @@ flowchart LR
 **Scanning.**
 1. The app shrinks the photo to at most 2,400 px and uploads it to `POST /api/menu-scan` with the target language.
 2. The API checks the sign-in and the image, then reserves a scan from the user's daily quota and the global one.
-3. It sends the image to Gemini or OpenAI (alternating when both are set up) with a strict JSON schema, then checks and cleans the result. If that provider fails, the other one gets the time that is left (`menu-scan-fallback.ts`). Logs record the provider, whether a fallback happened, and the prompt version (`menuPromptVersion`).
+3. It sends the image to Gemini or OpenAI (alternating when both are set up) with a strict JSON schema, then checks and cleans the result. A fallback to the other provider exists (`menu-scan-fallback.ts`) but is switched off for now (`MENU_SCAN_PROVIDER_FALLBACK_ENABLED`). Logs record the provider, whether a fallback happened, and the prompt version (`menuPromptVersion`).
 4. A failed scan gives the quota back.
 5. Each extra page is merged into the open menu on the phone, which removes duplicate dishes (`mergeScanPage`).
 

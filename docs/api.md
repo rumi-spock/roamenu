@@ -38,7 +38,7 @@ Rejected Google or Apple tokens return `provider_rejected`.
 - **Body:** `multipart/form-data` with these fields:
   - `menu`: the photo, as JPEG, PNG or WebP;
   - `language`: the language to translate into. Any language the app offers (`packages/contracts/src/languages.ts`) works; anything else scans into English.
-- **Providers:** when Gemini and OpenAI are both configured, scans alternate which goes first. If that one fails, the other is tried with the time that is left (at least 20 seconds), so the request still finishes within 300 seconds. A menu too large for the output budget is not retried.
+- **Providers:** when Gemini and OpenAI are both configured, scans alternate between them. A failed scan is not retried with the other provider unless `MENU_SCAN_PROVIDER_FALLBACK_ENABLED=1`; then the other is tried with the time that is left (at least 20 seconds), so the request still finishes within 300 seconds.
 - **Response:** `{ sourceLanguage, currency, currencyEvidence, sections, items }`.
   - Each item: `{ id, number, priceMinor, originalName, translatedName, pronunciation, description, allergens, section, bounds }`.
   - `bounds` is the dish's position on the photo, as fractions of its width and height, or `null`.

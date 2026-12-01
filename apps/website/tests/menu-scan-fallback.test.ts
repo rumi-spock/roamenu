@@ -114,3 +114,16 @@ describe("orderAiScanProviders", () => {
     expect(orderAiScanProviders().map((entry) => entry.provider)).toEqual(["gemini"]);
   });
 });
+
+describe("provider fallback setting", () => {
+  afterEach(() => {
+    delete process.env.MENU_SCAN_PROVIDER_FALLBACK_ENABLED;
+  });
+
+  it("is off unless switched on", async () => {
+    const { getMenuScanConfig } = await import("../src/services/menu-scan-config");
+    expect(getMenuScanConfig().providerFallbackEnabled).toBe(false);
+    process.env.MENU_SCAN_PROVIDER_FALLBACK_ENABLED = "1";
+    expect(getMenuScanConfig().providerFallbackEnabled).toBe(true);
+  });
+});

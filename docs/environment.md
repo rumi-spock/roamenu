@@ -19,6 +19,7 @@ Where to set them:
 | `GEMINI_ENABLED`, `GEMINI_API_KEY`, `GEMINI_MODEL` | key needed for real scans | set | Main AI provider; model defaults to `gemini-3.5-flash-lite` |
 | `OPENAI_ENABLED`, `OPENAI_API_KEY`, `OPENAI_MODEL` | optional | optional | Second AI provider; model defaults to `gpt-5.6-luna`. When both are on, requests alternate |
 | `GEMINI_MENU_SCAN_TIMEOUT_MS`, `OPENAI_SCAN_TIMEOUT_MS`, `OPENAI_IMAGE_DETAIL` | optional | optional | Timeouts (defaults 120 s and 180 s) and OpenAI image detail (`low` or `high`). A fallback to the other provider gets only the time left |
+| `MENU_SCAN_PROVIDER_FALLBACK_ENABLED` | `0` | `0` for now | `1` retries a failed scan with the other configured provider. Off until the backup provider and its prompt are decided |
 | `MENU_SCAN_ENABLED` | `1` | `1` | Set to `0` to switch scanning off immediately |
 | `MENU_SCAN_DAILY_USER_REQUESTS` | 15 | 15 | Successful scans per user per day |
 | `MENU_SCAN_DAILY_GLOBAL_REQUESTS` | 2000 | to suit the budget | Successful scans per day across all users |

@@ -14,7 +14,7 @@ How-to guides live next to this file: [architecture](architecture.md), [API](api
 | 3. Database foundation | Done; not yet deployed |
 | 4. Consumer app quality | Done; needs testing on a phone, and a live Japanese/Chinese scan check |
 | 5. Repositories, shared definitions, documentation | Done; Vercel must be pointed at this repository before the next deploy ([release.md](release.md)) |
-| 6. Product improvements | In progress: shared menus in the browser and the AI fallback are done; allergens, scan packs and the owner app are next |
+| 6. Product improvements | In progress: shared menus in the browser are done; the AI fallback is built but switched off; allergens, scan packs and the owner app are next |
 
 ### Release plan
 
@@ -161,7 +161,7 @@ Moved to [development.md](development.md#phone-builds-without-using-expos-build-
    - Preferences come from a picker (the 14 allergens, common diets, plus free text).
    - Match on codes first, with text matching as a fallback. Keep the text matching broad: whole-word matching would miss "walnuts" and compound words.
 3. **AI reliability.**
-   - **Done:** when both providers are configured, a failed scan falls back to the other one with the time that is left (`src/services/menu-scan-fallback.ts`). A menu too large for the output budget is not retried. Note that a scan that falls back is paid for twice.
+   - **Built, switched off:** a failed scan can fall back to the other configured provider with the time that is left (`src/services/menu-scan-fallback.ts`; a menu too large for the output budget is not retried; a scan that falls back is paid for twice). It stays off (`MENU_SCAN_PROVIDER_FALLBACK_ENABLED`, default `0`) until it becomes its own feature: choose the backup provider, and give it a prompt tuned for it rather than the Gemini prompt. Then switch the setting on, or rework the module.
    - **Done:** logs include `promptVersion` (`menuPromptVersion` in `menu-scanner.ts`) and whether a fallback happened (`fallback: true` on `menu_scan_completed`; each failed attempt logs `menu_scan_provider_failed`).
    - **To do:** a manual test script that scans a folder of sample menus (Japanese, Korean, multi-column layouts, KRW/JPY prices) with each provider and prints item counts, currency and prices. It needs sample photos from you.
 4. **Subscriptions (planned before public launch).**

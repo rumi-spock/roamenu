@@ -23,7 +23,7 @@ const allowedMimeTypes = new Set(["image/jpeg", "image/png", "image/webp"]);
 export async function POST(request: Request): Promise<NextResponse> {
   const startedAt = Date.now();
   const requestId = getRequestId(request);
-  const { maxUploadBytes, dailyUserRequests, scanningEnabled } = getMenuScanConfig();
+  const { maxUploadBytes, dailyUserRequests, scanningEnabled, providerFallbackEnabled } = getMenuScanConfig();
   const uploadLimitMegabytes = Math.round(maxUploadBytes / (1024 * 1024));
   if (!scanningEnabled) return apiError(request, 503, "scanning_disabled", "Menu scanning is temporarily unavailable. Try again later.");
   if (request.headers.get("x-client") !== "mobile") return apiError(request, 403, "mobile_app_required", "Menu scanning is available in the mobile app.");
@@ -60,7 +60,9 @@ export async function POST(request: Request): Promise<NextResponse> {
     return apiError(request, 429, "rate_limited", "Too many scan attempts today. Try again tomorrow.");
   }
   try {
-    const providers = orderAiScanProviders();
+    // Without the fallback, each scan uses one provider (alternating when both are configured).
+    const ordered = orderAiScanProviders();
+    const providers = providerFallbackEnabled ? ordered : ordered.slice(0, 1);
     logEvent("menu_scan_provider_started", {
       requestId,
       provider: providers[0].provider,
