@@ -1,33 +1,64 @@
-import { Text, TouchableOpacity, View } from 'react-native';
+import { Image, Text, TouchableOpacity, View } from 'react-native';
 import type { SavedScan } from '../saved-scan';
-import { styles } from '../styles';
+import { resolveScanImageUri } from '../scan-images';
+import { colors, styles } from '../styles';
 import type { AppText } from '@roamenu/shared-utils/app-text';
+import { HowItWorksPreview, Icon } from './common';
 
-type Props = { text: AppText; recentScan: SavedScan | null; busy: boolean; onScan: () => void; onRestore: () => void };
+type Props = {
+  text: AppText;
+  recentScan: SavedScan | null;
+  busy: boolean;
+  onTakePhoto: () => void;
+  onChooseFromLibrary: () => void;
+  onRestore: () => void;
+};
 
-export function ScanHome({ text, recentScan, busy, onScan, onRestore }: Props) {
+export function ScanHome({ text, recentScan, busy, onTakePhoto, onChooseFromLibrary, onRestore }: Props) {
+  const recentImage = recentScan?.pages[0]?.imageUri;
   return (
     <>
-      <Text style={styles.scanHeading}>{text.intelligentScan}</Text>
-      <View style={styles.descriptionTextGroup}>
-        <Text style={styles.subtitleLead}>{text.chooseConfidence}</Text>
-        <Text style={styles.subtitle}>{text.description}</Text>
+      <View style={styles.hero}>
+        <Text style={styles.eyebrow}>{text.intelligentScan.toLocaleUpperCase()}</Text>
+        <Text style={styles.heroTitle}>
+          {text.heroTitle}
+          {'\n'}
+          <Text style={styles.heroAccent}>{text.heroAccent}</Text>
+        </Text>
+        <Text style={styles.lede}>{text.description}</Text>
       </View>
-      <TouchableOpacity style={styles.scanButton} onPress={onScan} disabled={busy}>
-        <Text style={styles.scanButtonText}>{text.scanMenu}</Text>
-        <Text style={styles.scanButtonHint}>{text.scanHint}</Text>
-      </TouchableOpacity>
+      <View style={styles.buttonStack}>
+        <TouchableOpacity style={styles.primaryButton} onPress={onTakePhoto} disabled={busy}>
+          <Icon name="camera" color={colors.white} />
+          <Text style={styles.primaryButtonText}>{text.scanAMenu}</Text>
+        </TouchableOpacity>
+        <TouchableOpacity style={styles.secondaryButton} onPress={onChooseFromLibrary} disabled={busy}>
+          <Icon name="photos" color={colors.tealDark} />
+          <Text style={styles.secondaryButtonText}>{text.chooseFromLibrary}</Text>
+        </TouchableOpacity>
+      </View>
       {recentScan ? (
-        <TouchableOpacity style={styles.resumeCard} onPress={onRestore}>
-          <View style={styles.resumeTextGroup}>
-            <Text style={styles.resumeTitle}>{text.recent}</Text>
-            <Text style={styles.resumeProgress}>
+        <TouchableOpacity style={styles.recentRow} onPress={onRestore} accessibilityRole="button">
+          <View style={styles.recentThumb}>
+            {recentImage ? (
+              <Image source={{ uri: resolveScanImageUri(recentImage) }} style={styles.recentThumbImage} />
+            ) : (
+              <Icon name="image" color={colors.goldDark} />
+            )}
+          </View>
+          <View style={styles.recentText}>
+            <Text style={styles.recentTitle}>{text.recent}</Text>
+            <Text style={styles.recentHint}>
               {recentScan.items.length} {text.scannedItems}
             </Text>
           </View>
-          <Text style={styles.resumeArrow}>›</Text>
+          <Icon name="chevron" color={colors.muted} />
         </TouchableOpacity>
       ) : null}
+      <View style={styles.homeSection}>
+        <Text style={styles.sectionLabel}>{text.howItWorks.toLocaleUpperCase()}</Text>
+        <HowItWorksPreview text={text} />
+      </View>
     </>
   );
 }

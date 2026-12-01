@@ -176,6 +176,7 @@ Moved to [development.md](development.md#phone-builds-without-using-expos-build-
    - The owner's own language is the authoritative source.
    - Published menus are durable and live at stable public URLs on the website.
    - The website stays the public surface.
+6. **App redesign (done 2026-12-01).** The editorial design: white surfaces with hairline dividers, serif headlines (as on the website), one primary "Scan a menu" button with "Choose from library" beside it, dishes as a list with prices aligned right, and the menu's actions in a dark floating bar. One "Share" button opens the system share sheet, replacing "Copy menu link" and "Share on WhatsApp". Colours and fonts live in `colors` in `apps/roamenu/src/styles.ts`.
 
 ## Later
 

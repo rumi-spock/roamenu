@@ -73,7 +73,8 @@ export function formatMenuPrice(priceMinor: number, currency: string | null, lan
     );
   }
   try {
-    const formatter = new Intl.NumberFormat(locale, { style: 'currency', currency });
+    // The short symbol (¥ rather than JP¥): a menu has one currency, so it can't be confused.
+    const formatter = new Intl.NumberFormat(locale, { style: 'currency', currency, currencyDisplay: 'narrowSymbol' });
     const fractionDigits = formatter.resolvedOptions().maximumFractionDigits ?? 2;
     return formatter.format(priceMinor / 10 ** fractionDigits);
   } catch {

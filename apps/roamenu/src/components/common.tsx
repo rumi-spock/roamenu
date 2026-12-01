@@ -1,5 +1,5 @@
 import { ActivityIndicator, SafeAreaView, Text, View } from 'react-native';
-import { Circle, G, Path, Rect, Svg } from 'react-native-svg';
+import { G, Path, Rect, Svg } from 'react-native-svg';
 import { styles } from '../styles';
 
 export function CenteredState({ text }: { text: string }) {
@@ -14,7 +14,6 @@ export function CenteredState({ text }: { text: string }) {
 }
 
 type HowItWorksText = Record<
-  | 'chooseConfidence'
   | 'howItWorksCapture'
   | 'howItWorksCaptureHint'
   | 'howItWorksUnderstand'
@@ -24,72 +23,57 @@ type HowItWorksText = Record<
   string
 >;
 
+/** Three numbered steps, separated by hairlines. */
 export function HowItWorksPreview({ text }: { text: HowItWorksText }) {
   const steps = [
-    { number: '1', title: text.howItWorksCapture, hint: text.howItWorksCaptureHint },
-    { number: '2', title: text.howItWorksUnderstand, hint: text.howItWorksUnderstandHint },
-    { number: '3', title: text.howItWorksChoose, hint: text.howItWorksChooseHint },
+    { number: '01', title: text.howItWorksCapture, hint: text.howItWorksCaptureHint },
+    { number: '02', title: text.howItWorksUnderstand, hint: text.howItWorksUnderstandHint },
+    { number: '03', title: text.howItWorksChoose, hint: text.howItWorksChooseHint },
   ];
 
   return (
-    <View style={styles.howItWorksCard}>
-      <View style={styles.howItWorksSteps}>
-        {steps.map((step) => (
-          <View key={step.number} style={styles.howItWorksStep}>
-            <View style={styles.howItWorksNumber}>
-              <Text style={styles.howItWorksNumberText}>{step.number}</Text>
-            </View>
-            <View style={styles.howItWorksStepText}>
-              <Text style={styles.howItWorksStepTitle}>{step.title}</Text>
-              <Text style={styles.howItWorksStepHint}>{step.hint}</Text>
-            </View>
+    <View>
+      {steps.map((step) => (
+        <View key={step.number} style={styles.step}>
+          <Text style={styles.stepNumber}>{step.number}</Text>
+          <View style={styles.stepText}>
+            <Text style={styles.stepTitle}>{step.title}</Text>
+            <Text style={styles.stepHint}>{step.hint}</Text>
           </View>
-        ))}
-      </View>
+        </View>
+      ))}
     </View>
   );
 }
 
-export function AccountIcon() {
+const iconPaths = {
+  camera: ['M4 8h3l2-3h6l2 3h3v11H4z', 'M15.5 13a3.5 3.5 0 1 1-7 0 3.5 3.5 0 0 1 7 0z'],
+  photos: [
+    'M5 5h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z',
+    'M21 16l-5-5-8 8',
+    'M10.5 10a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0z',
+  ],
+  back: ['M15 5l-7 7 7 7'],
+  user: ['M16 8a4 4 0 1 1-8 0 4 4 0 0 1 8 0z', 'M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6'],
+  share: ['M12 3v12', 'M7 8l5-5 5 5', 'M5 13v7h14v-7'],
+  qr: ['M4 4h6v6H4z', 'M14 4h6v6h-6z', 'M4 14h6v6H4z', 'M14 14h2v2h-2z', 'M18 18h2v2h-2z', 'M14 20h2'],
+  plus: ['M12 5v14', 'M5 12h14'],
+  check: ['M5 12l5 5 9-10'],
+  speaker: ['M4 10v4h4l5 4V6l-5 4z', 'M16 9a4 4 0 0 1 0 6'],
+  chevron: ['M9 5l7 7-7 7'],
+  list: ['M9 6h11', 'M9 12h11', 'M9 18h11', 'M4.5 6h.01', 'M4.5 12h.01', 'M4.5 18h.01'],
+  image: ['M5 4h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z', 'M3 15l5-4 4 3 3-2 6 5'],
+} as const;
+
+export type IconName = keyof typeof iconPaths;
+
+/** Line icons drawn on a 24-point grid, in the current text colour. */
+export function Icon({ name, size = 20, color = '#102A2E' }: { name: IconName; size?: number; color?: string }) {
   return (
-    <Svg width={28} height={28} viewBox="0 0 64 64" fill="none">
-      <Circle cx="32" cy="32" r="24" fill="#FFF4D6" stroke="#007C83" strokeWidth="2.5" />
-      <Circle cx="32" cy="23.5" r="8" fill="#F2B84B" stroke="#005E63" strokeWidth="2.5" />
-      <Path
-        d="M15.5 50c1.75-10.25 8.75-15.5 16.5-15.5S46.75 39.75 48.5 50"
-        fill="#E6F2F3"
-        stroke="#007C83"
-        strokeWidth="2.5"
-        strokeLinecap="round"
-      />
-      <Path
-        d="M22.5 42.5c2.75-2.25 5.9-3.25 9.5-3.25s6.75 1 9.5 3.25"
-        stroke="#F2B84B"
-        strokeWidth="2"
-        strokeLinecap="round"
-      />
-    </Svg>
-  );
-}
-
-export type ViewIconMode = 'list' | 'image';
-
-export function CardsViewIcon({ mode, color }: { mode: ViewIconMode; color: string }) {
-  return mode === 'list' ? (
-    <Svg width={22} height={22} viewBox="0 0 24 24" fill="none">
-      <Rect x="4" y="5" width="13" height="14" rx="3" stroke={color} strokeWidth="2" />
-      <Path d="M8 9h5M8 13h5M8 16h3M17 8h2v11" stroke={color} strokeWidth="2" strokeLinecap="round" />
-    </Svg>
-  ) : (
-    <Svg width={22} height={22} viewBox="0 0 24 24" fill="none">
-      <Rect x="4" y="7" width="13" height="12" rx="3" stroke={color} strokeWidth="2" />
-      <Path
-        d="m7 16 3-3 2 2 2-2 3 3M7 5h10a3 3 0 0 1 3 3v8"
-        stroke={color}
-        strokeWidth="2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+      {iconPaths[name].map((d) => (
+        <Path key={d} d={d} stroke={color} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" />
+      ))}
     </Svg>
   );
 }

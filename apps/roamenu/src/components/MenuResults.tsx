@@ -4,9 +4,9 @@ import { FlatList, Image, ScrollView, Text, TouchableOpacity, View } from 'react
 import { formatMenuPrice, translateMenuSection, type MenuItem } from '../menu-domain';
 import type { ScanPage } from '../hooks/useScanSession';
 import type { ShareLink } from '../hooks/useShareLink';
-import { styles } from '../styles';
+import { colors, styles } from '../styles';
 import { formatAppText, type AppText } from '@roamenu/shared-utils/app-text';
-import { CardsViewIcon } from './common';
+import { Icon, type IconName } from './common';
 
 // selectedSection: null shows every section, -1 shows the dishes the user picked, otherwise a section index.
 const pickedItemsTab = -1;
@@ -42,6 +42,7 @@ export function MenuResults(props: Props) {
       : selectedSection === null
         ? items
         : items.filter((item) => item.section === selectedSection);
+  const dishCount = items.filter((item) => !item.isSetMenu).length;
   const canViewOnImage = pages.some((page) => page.items.some((item) => item.bounds));
   const firstPage = pages[0] ?? null;
 
@@ -57,6 +58,15 @@ export function MenuResults(props: Props) {
     [],
   );
   const showImage = resultView === 'image' && firstPage !== null;
+  const tabs: { key: string; label: string; section: number | null; count?: number }[] = [
+    { key: 'all', label: text.allSections, section: null },
+    ...sections.map((section, index) => ({
+      key: `${section}-${index}`,
+      label: translateMenuSection(section, language),
+      section: index,
+    })),
+    { key: 'picked', label: text.selectedItems, section: pickedItemsTab, count: selectedItemIds.length },
+  ];
 
   return (
     <>
@@ -65,7 +75,7 @@ export function MenuResults(props: Props) {
         data={showImage ? [] : visibleItems}
         keyExtractor={(item) => item.id}
         extraData={selectedItemIds}
-        contentContainerStyle={styles.content}
+        contentContainerStyle={styles.resultsContent}
         keyboardShouldPersistTaps="handled"
         initialNumToRender={8}
         windowSize={7}
@@ -79,7 +89,7 @@ export function MenuResults(props: Props) {
               speak={props.speak}
             />
           ) : (
-            <MenuItemCard
+            <MenuItemRow
               item={item}
               text={text}
               currency={props.currency}
@@ -91,46 +101,38 @@ export function MenuResults(props: Props) {
           )
         }
         ListHeaderComponent={
-          <View style={styles.resultsHeader}>
-            <Text style={styles.title}>{text.yourMenu}</Text>
+          <View>
+            <View style={styles.resultsHeader}>
+              <Text style={styles.screenTitle}>{text.yourMenu}</Text>
+              <Text style={styles.screenMeta}>
+                {dishCount} {text.scannedItems}
+              </Text>
+            </View>
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              style={styles.tabBar}
+              contentContainerStyle={styles.tabs}
+            >
+              {tabs.map((tab) => {
+                const active = selectedSection === tab.section;
+                return (
+                  <TouchableOpacity
+                    key={tab.key}
+                    style={[styles.tab, active && styles.tabActive]}
+                    onPress={() => chooseSection(tab.section)}
+                    accessibilityRole="tab"
+                    accessibilityState={{ selected: active }}
+                  >
+                    <Text style={[styles.tabText, active && styles.tabTextActive]}>{tab.label}</Text>
+                    {tab.count ? <Text style={styles.tabCount}>{tab.count}</Text> : null}
+                  </TouchableOpacity>
+                );
+              })}
+            </ScrollView>
             <View style={styles.allergyNotice}>
               <Text style={styles.allergyNoticeText}>{text.allergyDisclaimer}</Text>
             </View>
-            <ShareActions text={text} share={props.share} />
-            {props.canAddPage ? (
-              <View style={styles.pageActions}>
-                <TouchableOpacity style={styles.addPageButton} onPress={props.onAddPage} disabled={props.busy}>
-                  <Text style={styles.addPageButtonText}>{text.addAnotherPage}</Text>
-                </TouchableOpacity>
-              </View>
-            ) : null}
-            {sections.length > 0 || selectedItemIds.length > 0 ? (
-              <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.tabs}>
-                <TouchableOpacity
-                  style={[styles.tab, selectedSection === pickedItemsTab && styles.selectedTab]}
-                  onPress={() => chooseSection(pickedItemsTab)}
-                >
-                  <Text>
-                    {text.selectedItems} ({selectedItemIds.length})
-                  </Text>
-                </TouchableOpacity>
-                <TouchableOpacity
-                  style={[styles.tab, selectedSection === null && styles.selectedTab]}
-                  onPress={() => chooseSection(null)}
-                >
-                  <Text>{text.allSections}</Text>
-                </TouchableOpacity>
-                {sections.map((section, index) => (
-                  <TouchableOpacity
-                    key={`${section}-${index}`}
-                    style={[styles.tab, selectedSection === index && styles.selectedTab]}
-                    onPress={() => chooseSection(index)}
-                  >
-                    <Text>{translateMenuSection(section, language)}</Text>
-                  </TouchableOpacity>
-                ))}
-              </ScrollView>
-            ) : null}
             {selectedSection === pickedItemsTab ? (
               <View style={styles.selectedItemsPanel}>
                 {selectedItems.map((item) => (
@@ -157,46 +159,44 @@ export function MenuResults(props: Props) {
       {resultView === 'image' && pages.length > 1 ? (
         <ScanPagesImageView text={text} pages={pages} zoom={imageZoom} onZoomChange={setImageZoom} />
       ) : null}
-      {canViewOnImage ? (
-        <View style={styles.fixedViewModeRow}>
-          <TouchableOpacity
-            style={[styles.viewModeButton, resultView === 'list' && styles.viewModeButtonSelected]}
-            onPress={() => setResultView('list')}
-            accessibilityRole="button"
-            accessibilityLabel={text.viewList}
-          >
-            <CardsViewIcon mode="list" color={resultView === 'list' ? '#007C83' : '#8A989A'} />
-          </TouchableOpacity>
-          <TouchableOpacity
-            style={[styles.viewModeButton, resultView === 'image' && styles.viewModeButtonSelected]}
-            onPress={() => setResultView('image')}
-            accessibilityRole="button"
-            accessibilityLabel={text.viewImage}
-          >
-            <CardsViewIcon mode="image" color={resultView === 'image' ? '#F2B84B' : '#8A989A'} />
-          </TouchableOpacity>
-        </View>
-      ) : null}
+      <ActionDock
+        actions={[
+          { icon: 'share', label: text.share, onPress: () => void props.share.shareLink(), disabled: props.share.busy },
+          { icon: 'qr', label: text.showQr, onPress: () => void props.share.showQr(), disabled: props.share.busy },
+          ...(props.canAddPage
+            ? [{ icon: 'plus' as const, label: text.addPage, onPress: props.onAddPage, disabled: props.busy }]
+            : []),
+          ...(canViewOnImage
+            ? [
+                resultView === 'list'
+                  ? { icon: 'image' as const, label: text.viewImage, onPress: () => setResultView('image') }
+                  : { icon: 'list' as const, label: text.viewList, onPress: () => setResultView('list') },
+              ]
+            : []),
+        ]}
+      />
     </>
   );
 }
 
-function ShareActions({ text, share }: { text: AppText; share: ShareLink }) {
-  const actions = [
-    { label: text.copyMenuLink, onPress: share.copyLink },
-    { label: text.shareOnWhatsApp, onPress: share.shareOnWhatsApp },
-    { label: text.showQr, onPress: share.showQr },
-  ];
+type DockAction = { icon: IconName; label: string; onPress: () => void; disabled?: boolean };
+
+/** The menu's actions, in a dark bar floating above the list. */
+function ActionDock({ actions }: { actions: DockAction[] }) {
   return (
-    <View style={styles.shareRow}>
+    <View style={styles.dock}>
       {actions.map((action) => (
         <TouchableOpacity
           key={action.label}
-          style={styles.shareButton}
-          onPress={() => void action.onPress()}
-          disabled={share.busy}
+          style={styles.dockAction}
+          onPress={action.onPress}
+          disabled={action.disabled}
+          accessibilityRole="button"
         >
-          <Text style={styles.shareText}>{action.label}</Text>
+          <Icon name={action.icon} color={colors.white} />
+          <Text style={styles.dockLabel} numberOfLines={1}>
+            {action.label}
+          </Text>
         </TouchableOpacity>
       ))}
     </View>
@@ -210,12 +210,14 @@ function SpeakButton({ name, text, speak }: { name: string; text: AppText; speak
       onPress={() => speak(name)}
       accessibilityRole="button"
       accessibilityLabel={formatAppText(text.speak, { name })}
+      hitSlop={8}
     >
-      <Text style={styles.speakerIcon}>🔊</Text>
+      <Icon name="speaker" size={16} color={colors.teal} />
     </TouchableOpacity>
   );
 }
 
+/** A picked dish, large enough to show to the waiter. */
 function PickedItemCard({ item, text, speak }: { item: MenuItem; text: AppText; speak: (name: string) => void }) {
   return (
     <View style={styles.selectedItemCard}>
@@ -245,26 +247,24 @@ type SetMenuCardProps = {
 const SetMenuCard = memo(function SetMenuCard({ item, text, currency, sourceLanguage, speak }: SetMenuCardProps) {
   return (
     <View style={styles.setMenuCard} accessibilityRole="header">
-      <View style={styles.itemHeader}>
-        <View style={styles.itemNames}>
-          <Text style={styles.setMenuName}>{item.translatedName}</Text>
-          {item.originalName !== item.translatedName ? (
-            <View style={styles.originalRow}>
-              <SpeakButton name={item.originalName} text={text} speak={speak} />
-              <Text style={styles.originalName}>{item.originalName}</Text>
-            </View>
-          ) : null}
-        </View>
+      <View style={styles.dishTop}>
+        <Text style={styles.setMenuName}>{item.translatedName}</Text>
         {item.priceMinor !== null && currency ? (
           <Text style={styles.setMenuPrice}>{formatMenuPrice(item.priceMinor, currency, sourceLanguage)}</Text>
         ) : null}
       </View>
-      {item.description ? <Text style={styles.detail}>{item.description}</Text> : null}
+      {item.originalName !== item.translatedName ? (
+        <View style={styles.originalRow}>
+          <SpeakButton name={item.originalName} text={text} speak={speak} />
+          <Text style={styles.originalName}>{item.originalName}</Text>
+        </View>
+      ) : null}
+      {item.description ? <Text style={styles.dishDescription}>{item.description}</Text> : null}
     </View>
   );
 });
 
-type MenuItemCardProps = {
+type MenuItemRowProps = {
   item: MenuItem;
   text: AppText;
   currency: string;
@@ -274,7 +274,7 @@ type MenuItemCardProps = {
   speak: (name: string) => void;
 };
 
-const MenuItemCard = memo(function MenuItemCard({
+const MenuItemRow = memo(function MenuItemRow({
   item,
   text,
   currency,
@@ -282,49 +282,56 @@ const MenuItemCard = memo(function MenuItemCard({
   selected,
   onToggle,
   speak,
-}: MenuItemCardProps) {
+}: MenuItemRowProps) {
+  const warning = item.matchedPreferences.length > 0;
   return (
-    <View style={[styles.itemCard, item.matchedPreferences.length > 0 && styles.warningCard]}>
-      <TouchableOpacity
-        style={[styles.itemSelectButton, selected && styles.itemSelectButtonSelected]}
-        onPress={() => onToggle(item.id)}
-        accessibilityRole="checkbox"
-        accessibilityState={{ checked: selected }}
-        accessibilityLabel={selected ? text.deselectItem : text.selectItem}
-      >
-        <Text style={[styles.itemSelectText, selected && styles.itemSelectTextSelected]}>{selected ? '✓' : '+'}</Text>
-      </TouchableOpacity>
-      <View style={styles.itemHeader}>
-        <View style={styles.itemNames}>
-          <Text style={styles.itemName}>
-            {item.number ? `${item.number}. ` : ''}
-            {item.translatedName}
+    <View style={[styles.dishRow, warning && styles.dishRowWarning]}>
+      <View style={styles.dishBody}>
+        <Text style={styles.dishName}>
+          {item.number ? <Text style={styles.dishNumber}>{item.number} </Text> : null}
+          {item.translatedName}
+        </Text>
+        <View style={styles.originalRow}>
+          <SpeakButton name={item.originalName} text={text} speak={speak} />
+          <Text style={styles.originalName}>
+            {item.originalName}
+            {item.pronunciation ? <Text style={styles.pronunciation}> · {item.pronunciation}</Text> : null}
           </Text>
-          <View style={styles.originalRow}>
-            <SpeakButton name={item.originalName} text={text} speak={speak} />
-            <Text style={styles.originalName}>{item.originalName}</Text>
-          </View>
         </View>
-        {item.priceMinor !== null && currency ? (
-          <Text style={styles.price}>{formatMenuPrice(item.priceMinor, currency, sourceLanguage)}</Text>
+        {item.description ? <Text style={styles.dishDescription}>{item.description}</Text> : null}
+        {warning ? (
+          <Text style={styles.warning}>
+            {text.matches} {item.matchedPreferences.join(', ')}
+          </Text>
+        ) : null}
+        {item.allergens.length > 0 ? (
+          <View style={styles.chips}>
+            <Text style={styles.chipLabel}>{text.allergens}</Text>
+            {item.allergens.map((allergen, index) => (
+              <Text key={index} style={styles.chip}>
+                {allergen}
+              </Text>
+            ))}
+          </View>
         ) : null}
       </View>
-      {item.pronunciation ? (
-        <Text style={styles.detail}>
-          {text.sayIt} {item.pronunciation}
-        </Text>
-      ) : null}
-      <Text style={styles.detail}>{item.description}</Text>
-      {item.allergens.length > 0 ? (
-        <Text style={styles.detail}>
-          {text.allergens} {item.allergens.join(', ')}
-        </Text>
-      ) : null}
-      {item.matchedPreferences.length > 0 ? (
-        <Text style={styles.warning}>
-          {text.matches} {item.matchedPreferences.join(', ')}
-        </Text>
-      ) : null}
+      <View style={styles.dishSide}>
+        {item.priceMinor !== null && currency ? (
+          <Text style={styles.price}>{formatMenuPrice(item.priceMinor, currency, sourceLanguage)}</Text>
+        ) : (
+          <View />
+        )}
+        <TouchableOpacity
+          style={[styles.pickButton, selected && styles.pickButtonSelected]}
+          onPress={() => onToggle(item.id)}
+          accessibilityRole="checkbox"
+          accessibilityState={{ checked: selected }}
+          accessibilityLabel={selected ? text.deselectItem : text.selectItem}
+          hitSlop={8}
+        >
+          <Icon name={selected ? 'check' : 'plus'} size={18} color={selected ? colors.white : colors.teal} />
+        </TouchableOpacity>
+      </View>
     </View>
   );
 });

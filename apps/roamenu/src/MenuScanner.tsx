@@ -4,11 +4,11 @@ import * as ImagePicker from 'expo-image-picker';
 import * as Linking from 'expo-linking';
 import { StatusBar } from 'expo-status-bar';
 import { useCallback, useMemo, useState } from 'react';
-import { Alert, SafeAreaView, ScrollView, TouchableOpacity, Text, View } from 'react-native';
+import { Alert, SafeAreaView, ScrollView, TouchableOpacity, View } from 'react-native';
 import { apiErrorMessage } from './api-errors';
 import { isValidDisplayName } from './auth-form';
 import { AccountScreen } from './components/AccountScreen';
-import { AccountIcon, CenteredState, MissingApiUrl, RoamenuLogo } from './components/common';
+import { AppMark, CenteredState, Icon, MissingApiUrl, RoamenuLogo } from './components/common';
 import { MenuResults } from './components/MenuResults';
 import { PreferencePrompt } from './components/PreferencePrompt';
 import { QrCodeModal } from './components/QrCodeModal';
@@ -84,22 +84,19 @@ function MenuScannerScreen() {
     if (asset) await scan.scanImage(asset);
   };
 
+  const takePhoto = async () => {
+    const result = await ImagePicker.launchCameraAsync({ mediaTypes: ['images'], quality: 0.9 });
+    if (!result.canceled && result.assets[0]) await handleAsset(result.assets[0]);
+  };
+  const chooseFromLibrary = async () => {
+    const result = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], quality: 0.9 });
+    if (!result.canceled && result.assets[0]) await handleAsset(result.assets[0]);
+  };
+  // The home screen has a button for each source; adding a page asks which one.
   const chooseImage = () =>
     Alert.alert(text.scanAMenu, text.chooseImageSource, [
-      {
-        text: text.takePhoto,
-        onPress: async () => {
-          const result = await ImagePicker.launchCameraAsync({ mediaTypes: ['images'], quality: 0.9 });
-          if (!result.canceled && result.assets[0]) await handleAsset(result.assets[0]);
-        },
-      },
-      {
-        text: text.chooseFromLibrary,
-        onPress: async () => {
-          const result = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], quality: 0.9 });
-          if (!result.canceled && result.assets[0]) await handleAsset(result.assets[0]);
-        },
-      },
+      { text: text.takePhoto, onPress: () => void takePhoto() },
+      { text: text.chooseFromLibrary, onPress: () => void chooseFromLibrary() },
       { text: text.cancel, style: 'cancel' },
     ]);
 
@@ -179,46 +176,55 @@ function MenuScannerScreen() {
     <SafeAreaView style={styles.container}>
       <StatusBar style="dark" />
       <View style={styles.topBar}>
-        <View style={styles.topBarBrand}>
-          {hasResults ? (
-            <TouchableOpacity style={styles.backButton} onPress={scan.closeResults}>
-              <Text style={styles.backButtonText}>‹</Text>
-            </TouchableOpacity>
-          ) : null}
+        {hasResults ? (
+          <TouchableOpacity
+            style={styles.iconButton}
+            onPress={scan.closeResults}
+            accessibilityRole="button"
+            accessibilityLabel={text.close}
+          >
+            <Icon name="back" />
+          </TouchableOpacity>
+        ) : (
           <RoamenuLogo compact />
-        </View>
+        )}
+        {hasResults ? <AppMark size={30} /> : null}
         <TouchableOpacity
-          style={styles.accountButton}
+          style={styles.iconButton}
           onPress={() => setAccountVisible(true)}
           accessibilityRole="button"
           accessibilityLabel={text.account}
         >
-          <AccountIcon />
+          <Icon name="user" />
         </TouchableOpacity>
       </View>
       {hasResults ? (
-        <MenuResults
-          key={`results-${scan.resultKey}`}
-          text={text}
-          language={language}
-          items={matchedItems}
-          sections={scan.sections}
-          currency={scan.currency}
-          sourceLanguage={scan.sourceLanguage}
-          pages={scan.pages}
-          canAddPage={scan.pageCount < maxScanPages}
-          busy={scan.loading}
-          share={share}
-          speak={speak}
-          onAddPage={chooseImage}
-        />
+        // A plain container keeps the floating action bar inside the safe area.
+        <View style={styles.fill}>
+          <MenuResults
+            key={`results-${scan.resultKey}`}
+            text={text}
+            language={language}
+            items={matchedItems}
+            sections={scan.sections}
+            currency={scan.currency}
+            sourceLanguage={scan.sourceLanguage}
+            pages={scan.pages}
+            canAddPage={scan.pageCount < maxScanPages}
+            busy={scan.loading}
+            share={share}
+            speak={speak}
+            onAddPage={chooseImage}
+          />
+        </View>
       ) : (
         <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
           <ScanHome
             text={text}
             recentScan={scan.recentScan}
             busy={scan.loading}
-            onScan={chooseImage}
+            onTakePhoto={() => void takePhoto()}
+            onChooseFromLibrary={() => void chooseFromLibrary()}
             onRestore={scan.restoreRecentScan}
           />
         </ScrollView>
