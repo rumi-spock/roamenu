@@ -83,6 +83,17 @@ export function formatMenuPrice(priceMinor: number, currency: string | null, lan
   }
 }
 
+/**
+ * A Google Images search for a dish, built on the device rather than by the AI, so it costs no
+ * tokens. Searches the name as printed on the menu, which finds more authentic photos than a
+ * translation; `language` only sets the language of Google's own page.
+ */
+export function dishImageSearchUrl(originalName: string, language?: string): string {
+  const query = encodeURIComponent(originalName.trim());
+  const interfaceLanguage = language ? `&hl=${encodeURIComponent(language)}` : '';
+  return `https://www.google.com/search?tbm=isch&q=${query}${interfaceLanguage}`;
+}
+
 export class InvalidMenuError extends Error {}
 
 export const sharedMenuLimits = {

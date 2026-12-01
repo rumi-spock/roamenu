@@ -147,6 +147,18 @@
   overflow-wrap: anywhere;
 }
 
+.photosLink {
+  align-items: center;
+  color: var(--accent);
+  display: inline-flex;
+  gap: 4px;
+  vertical-align: middle;
+  font-size: 0.85rem;
+  font-weight: 600;
+  margin-left: 10px;
+  white-space: nowrap;
+}
+
 .pronunciation {
   font-style: italic;
 }

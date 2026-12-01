@@ -1,4 +1,6 @@
 import type { SharedLanguage } from '@roamenu/shared-utils/translations';
+import { dishImageSearchUrl } from '@roamenu/contracts';
+import * as WebBrowser from 'expo-web-browser';
 import { memo, useCallback, useState } from 'react';
 import { FlatList, Image, ScrollView, Text, TouchableOpacity, View } from 'react-native';
 import { formatMenuPrice, translateMenuSection, type MenuItem } from '../menu-domain';
@@ -57,6 +59,11 @@ export function MenuResults(props: Props) {
       ),
     [],
   );
+  // Photos open as a Google Images search in the in-app browser; the link is built here, not by the AI.
+  const showPhotos = useCallback(
+    (name: string) => void WebBrowser.openBrowserAsync(dishImageSearchUrl(name, language)).catch(() => undefined),
+    [language],
+  );
   const showImage = resultView === 'image' && firstPage !== null;
   const tabs: { key: string; label: string; section: number | null; count?: number }[] = [
     { key: 'all', label: text.allSections, section: null },
@@ -97,6 +104,7 @@ export function MenuResults(props: Props) {
               selected={selectedItemIds.includes(item.id)}
               onToggle={toggleItem}
               speak={props.speak}
+              showPhotos={showPhotos}
             />
           )
         }
@@ -272,6 +280,7 @@ type MenuItemRowProps = {
   selected: boolean;
   onToggle: (itemId: string) => void;
   speak: (name: string) => void;
+  showPhotos: (name: string) => void;
 };
 
 const MenuItemRow = memo(function MenuItemRow({
@@ -282,6 +291,7 @@ const MenuItemRow = memo(function MenuItemRow({
   selected,
   onToggle,
   speak,
+  showPhotos,
 }: MenuItemRowProps) {
   const warning = item.matchedPreferences.length > 0;
   return (
@@ -293,6 +303,15 @@ const MenuItemRow = memo(function MenuItemRow({
         </Text>
         <View style={styles.originalRow}>
           <SpeakButton name={item.originalName} text={text} speak={speak} />
+          <TouchableOpacity
+            style={styles.speakerButton}
+            onPress={() => showPhotos(item.originalName)}
+            accessibilityRole="link"
+            accessibilityLabel={`${text.photos}: ${item.originalName}`}
+            hitSlop={8}
+          >
+            <Icon name="image" size={16} color={colors.teal} />
+          </TouchableOpacity>
           <Text style={styles.originalName}>
             {item.originalName}
             {item.pronunciation ? <Text style={styles.pronunciation}> · {item.pronunciation}</Text> : null}

@@ -6,6 +6,7 @@ import {
   translateMenuSection,
   type MenuItem,
 } from '../src/menu-domain';
+import { dishImageSearchUrl } from '@roamenu/contracts';
 import { extractSharedMenuId } from '../src/shared-menu-link';
 
 const item: MenuItem = {
@@ -108,5 +109,14 @@ describe('multi-page scans', () => {
     expect(mergeScanPage(empty, { sections: [], items: [dish('menu-item-0', 'Soup', null)] }, 1).items[0]?.id).toBe(
       'menu-item-0',
     );
+  });
+});
+
+describe('dish photo links', () => {
+  it("searches Google Images for the name as printed, with the page in the reader's language", () => {
+    expect(dishImageSearchUrl('豚骨ラーメン', 'es')).toBe(
+      'https://www.google.com/search?tbm=isch&q=%E8%B1%9A%E9%AA%A8%E3%83%A9%E3%83%BC%E3%83%A1%E3%83%B3&hl=es',
+    );
+    expect(dishImageSearchUrl(' Fish & chips ')).toBe('https://www.google.com/search?tbm=isch&q=Fish%20%26%20chips');
   });
 });

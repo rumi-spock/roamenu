@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { headers } from "next/headers";
 import { notFound } from "next/navigation";
-import { formatMenuPrice, type SharedMenuItem } from "@roamenu/contracts";
+import { dishImageSearchUrl, formatMenuPrice, type SharedMenuItem } from "@roamenu/contracts";
 import { getAppText, type AppText } from "@roamenu/shared-utils/app-text";
 import { groupMenuItems, isPlausibleShareId, pageLanguage, preferredLocale } from "@/lib/shared-menu-view";
 import { getMenuShare } from "@/services/menu-share-store";
@@ -56,7 +56,7 @@ export default async function SharedMenuPage({ params }: SharedMenuPageProps) {
           <ul className={styles.items}>
             {group.items.map((item) => item.isSetMenu
               ? <SetMenuRow key={item.id} item={item} currency={menu.currency} locale={locale} />
-              : <MenuItemRow key={item.id} item={item} currency={menu.currency} locale={locale} text={text} />)}
+              : <MenuItemRow key={item.id} item={item} currency={menu.currency} locale={locale} text={text} language={language} />)}
           </ul>
         </section>
       ))}
@@ -84,7 +84,7 @@ function SetMenuRow({ item, currency, locale }: { item: SharedMenuItem; currency
   );
 }
 
-function MenuItemRow({ item, currency, locale, text }: { item: SharedMenuItem; currency: string | null; locale: string; text: AppText }) {
+function MenuItemRow({ item, currency, locale, text, language }: { item: SharedMenuItem; currency: string | null; locale: string; text: AppText; language: string }) {
   const showOriginal = item.originalName !== item.translatedName;
   return (
     <li className={styles.item}>
@@ -97,13 +97,19 @@ function MenuItemRow({ item, currency, locale, text }: { item: SharedMenuItem; c
           <span className={styles.price}>{formatMenuPrice(item.priceMinor, currency, locale)}</span>
         ) : null}
       </div>
-      {showOriginal || item.pronunciation ? (
-        <p className={styles.original}>
-          {showOriginal ? item.originalName : null}
-          {showOriginal && item.pronunciation ? " · " : null}
-          {item.pronunciation ? <span className={styles.pronunciation}>{item.pronunciation}</span> : null}
-        </p>
-      ) : null}
+      <p className={styles.original}>
+        {showOriginal ? item.originalName : null}
+        {showOriginal && item.pronunciation ? " · " : null}
+        {item.pronunciation ? <span className={styles.pronunciation}>{item.pronunciation}</span> : null}
+        {/* A Google Images search for the name as printed on the menu. */}
+        <a className={styles.photosLink} href={dishImageSearchUrl(item.originalName, language)} target="_blank" rel="noopener noreferrer">
+          <svg aria-hidden="true" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M5 4h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z" />
+            <path d="M3 15l5-4 4 3 3-2 6 5" />
+          </svg>
+          {text.photos}
+        </a>
+      </p>
       {item.description ? <p className={styles.description}>{item.description}</p> : null}
       {item.allergens.length > 0 ? (
         <p className={styles.allergens}>

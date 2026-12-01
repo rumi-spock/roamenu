@@ -182,6 +182,7 @@ Moved to [development.md](development.md#phone-builds-without-using-expos-build-
    - The language list has a search box.
    - The shared-menu web page and the expired-link page follow the visitor's browser language (the dishes stay in the language they were shared in).
    - **Before launch:** have native speakers review the new translations, at least for Spain's languages and the largest markets. Valencian, Basque and Galician were left out because phones don't offer them as system languages.
+8. **Dish photos (done 2026-12-01).** Each dish has a photo button in the app and a "Photos" link on the shared page. They open a Google Images search for the dish's name as printed on the menu (`dishImageSearchUrl` in `packages/contracts`). The link is built on the device, so it adds no AI tokens or cost. Set menus have none. Showing real thumbnails would need a paid image search service and permission to display the images.
 
 ## Later
 
