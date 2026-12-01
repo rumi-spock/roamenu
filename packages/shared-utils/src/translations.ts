@@ -42,7 +42,8 @@ export const languageOptions: SharedLanguageOption[] = [
   { code: 'sl', label: 'Slovenščina', flag: '🇸🇮', translationSource: 'embedded' },
   { code: 'lv', label: 'Latviešu', flag: '🇱🇻', translationSource: 'embedded' },
   { code: 'et', label: 'Eesti', flag: '🇪🇪', translationSource: 'embedded' },
-  { code: 'ca', label: 'Català', flag: '🇦🇩', translationSource: 'embedded' },
+  // The Catalan flag's emoji code; phones don't draw it, so the apps draw the senyera themselves.
+  { code: 'ca', label: 'Català', flag: '🏴󠁥󠁳󠁣󠁴󠁿', translationSource: 'embedded' },
   { code: 'zh-CN', label: '简体中文', flag: '🇨🇳', translationSource: 'download' },
   { code: 'ja', label: '日本語', flag: '🇯🇵', translationSource: 'download' },
   { code: 'ko', label: '한국어', flag: '🇰🇷', translationSource: 'download' },

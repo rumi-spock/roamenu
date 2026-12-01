@@ -5,7 +5,7 @@ import { Modal, SafeAreaView, ScrollView, Switch, Text, TextInput, TouchableOpac
 import type { UserProfile } from '../menu-api';
 import { styles } from '../styles';
 import type { AppText } from '@roamenu/shared-utils/app-text';
-import { PencilIcon } from './common';
+import { LanguageFlag, PencilIcon } from './common';
 
 type Props = {
   visible: boolean;
@@ -122,7 +122,7 @@ export function AccountScreen(props: Props) {
                 style={[styles.languageRow, option.code === language && styles.languageRowSelected]}
                 onPress={() => props.onChooseLanguage(option.code)}
               >
-                <Text style={styles.languageFlag}>{option.flag}</Text>
+                <LanguageFlag code={option.code} emoji={option.flag} style={styles.languageFlag} />
                 <Text style={styles.languageLabel}>{option.label}</Text>
                 {option.code === language ? <Text style={styles.link}>✓</Text> : null}
               </TouchableOpacity>

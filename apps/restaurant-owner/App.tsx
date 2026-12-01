@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Pressable, SafeAreaView, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { languageOptions } from '@roamenu/shared-utils/translations';
 import { StatusBar } from 'expo-status-bar';
+import { LanguageFlag } from './LanguageFlag';
 
 export default function App() {
   const [restaurantName, setRestaurantName] = useState('');
@@ -38,7 +39,7 @@ export default function App() {
                   onPress={() => setSourceLanguage(language.code)}
                   style={[styles.languageOption, selected && styles.languageOptionSelected]}
                 >
-                  <Text style={styles.languageFlag}>{language.flag}</Text>
+                  <LanguageFlag code={language.code} emoji={language.flag} style={styles.languageFlag} />
                   <Text style={[styles.languageLabel, selected && styles.languageLabelSelected]}>{language.label}</Text>
                 </Pressable>
               );
