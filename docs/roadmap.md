@@ -171,7 +171,7 @@ Moved to [development.md](development.md#phone-builds-without-using-expos-build-
    - Apply the global daily ceiling to free scans only, never to paid scans.
    - Keep a minimal hashed "free scans used" record that survives account deletion, so deleting and re-signing in doesn't grant new free scans. Mention it in the privacy policy.
    - Keep a generous daily safety cap (about 100) for paying users.
-5. **Owner app features.** These need a separate plan. Earlier decisions:
+5. **Owner app features.** Planned in [restaurants.md](restaurants.md) (2026-12-02). Earlier decisions:
    - It is a separate Expo app.
    - The owner's own language is the authoritative source.
    - Published menus are durable and live at stable public URLs on the website.
