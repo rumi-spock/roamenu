@@ -14,26 +14,61 @@
       "bundleIdentifier": "com.roamenu.app",
       "usesAppleSignIn": true,
       "infoPlist": {
-        "ITSAppUsesNonExemptEncryption": false
+        "ITSAppUsesNonExemptEncryption": false,
+        "CFBundleLocalizations": [
+          "en",
+          "es",
+          "pt",
+          "pt-PT",
+          "nl",
+          "uk",
+          "ro",
+          "lt",
+          "sv",
+          "fi",
+          "nb",
+          "da",
+          "tr",
+          "sk",
+          "hu",
+          "de",
+          "fr",
+          "it",
+          "pl",
+          "ru",
+          "cs",
+          "el",
+          "bg",
+          "hr",
+          "sr",
+          "sr-Latn",
+          "sl",
+          "lv",
+          "et",
+          "ca",
+          "ar",
+          "zh-Hans",
+          "ja",
+          "ko"
+        ]
       }
     },
     "android": {
       "package": "com.roamenu.app",
       "adaptiveIcon": {
-        "foregroundImage": "./assets/icon.png",
+        "foregroundImage": "./assets/adaptive-icon.png",
         "backgroundColor": "#FFF4D6"
       },
-      "permissions": [
-        "android.permission.RECORD_AUDIO"
-      ]
+      "blockedPermissions": ["android.permission.RECORD_AUDIO"]
     },
-    "userInterfaceStyle": "automatic",
+    "userInterfaceStyle": "light",
     "plugins": [
       [
         "expo-image-picker",
         {
           "photosPermission": "Allow Roamenu to choose menu photos.",
-          "cameraPermission": "Allow Roamenu to take menu photos."
+          "cameraPermission": "Allow Roamenu to take menu photos.",
+          "microphonePermission": false
         }
       ],
       "expo-web-browser",

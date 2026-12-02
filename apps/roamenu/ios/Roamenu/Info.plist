@@ -8,6 +8,43 @@
 	<true/>
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
+	<key>CFBundleLocalizations</key>
+	<array>
+		<string>en</string>
+		<string>es</string>
+		<string>pt</string>
+		<string>pt-PT</string>
+		<string>nl</string>
+		<string>uk</string>
+		<string>ro</string>
+		<string>lt</string>
+		<string>sv</string>
+		<string>fi</string>
+		<string>nb</string>
+		<string>da</string>
+		<string>tr</string>
+		<string>sk</string>
+		<string>hu</string>
+		<string>de</string>
+		<string>fr</string>
+		<string>it</string>
+		<string>pl</string>
+		<string>ru</string>
+		<string>cs</string>
+		<string>el</string>
+		<string>bg</string>
+		<string>hr</string>
+		<string>sr</string>
+		<string>sr-Latn</string>
+		<string>sl</string>
+		<string>lv</string>
+		<string>et</string>
+		<string>ca</string>
+		<string>ar</string>
+		<string>zh-Hans</string>
+		<string>ja</string>
+		<string>ko</string>
+	</array>
 	<key>CFBundleDisplayName</key>
 	<string>Roamenu</string>
 	<key>CFBundleExecutable</key>
@@ -53,8 +90,6 @@
 	</dict>
 	<key>NSCameraUsageDescription</key>
 	<string>Allow Roamenu to take menu photos.</string>
-	<key>NSMicrophoneUsageDescription</key>
-	<string>Allow $(PRODUCT_NAME) to access your microphone</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>Allow Roamenu to choose menu photos.</string>
 	<key>RCTMetroPort</key>
@@ -94,7 +129,7 @@
 		<string>UIInterfaceOrientationPortraitUpsideDown</string>
 	</array>
 	<key>UIUserInterfaceStyle</key>
-	<string>Automatic</string>
+	<string>Light</string>
 	<key>UIViewControllerBasedStatusBarAppearance</key>
 	<false/>
 </dict>

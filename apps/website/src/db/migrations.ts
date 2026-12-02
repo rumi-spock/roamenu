@@ -1,0 +1,151 @@
+import postgres, { type Sql } from "postgres";
+
+// Versioned schema changes, applied in order by `npm run db:migrate` and recorded in schema_migrations.
+// Never edit a migration that has run anywhere; add a new one instead.
+// This file imports only `postgres`, so scripts/migrate.mjs can run it with plain Node.
+
+export type Migration = { version: string; description: string; sql: string };
+
+export const migrations: Migration[] = [
+  {
+    version: "0001",
+    description: "Baseline: the tables the lazy setup functions used to create",
+    // IF NOT EXISTS makes this safe on databases those functions already set up.
+    sql: `
+      CREATE TABLE IF NOT EXISTS user_profiles (
+        user_id TEXT PRIMARY KEY,
+        display_name TEXT NOT NULL,
+        food_preferences JSONB NOT NULL DEFAULT '[]'::jsonb,
+        updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+      );
+      ALTER TABLE user_profiles ADD COLUMN IF NOT EXISTS food_preferences JSONB NOT NULL DEFAULT '[]'::jsonb;
+
+      CREATE TABLE IF NOT EXISTS password_accounts (
+        user_id TEXT PRIMARY KEY,
+        email TEXT NOT NULL UNIQUE,
+        password_hash TEXT NOT NULL,
+        created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+      );
+
+      CREATE TABLE IF NOT EXISTS menu_shares (
+        share_id TEXT PRIMARY KEY,
+        menu JSONB NOT NULL,
+        created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+      );
+      ALTER TABLE menu_shares ADD COLUMN IF NOT EXISTS owner_user_id TEXT;
+
+      CREATE TABLE IF NOT EXISTS scan_rate_limits (
+        client_key TEXT PRIMARY KEY,
+        request_times JSONB NOT NULL,
+        updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+      );
+
+      CREATE TABLE IF NOT EXISTS revoked_user_tokens (
+        user_id TEXT PRIMARY KEY,
+        revoked_after BIGINT NOT NULL
+      );
+    `,
+  },
+  {
+    version: "0002",
+    description: "Convert JSON that older code stored as a quoted string into real JSON",
+    // Writes like ${JSON.stringify(value)}::jsonb stored the JSON text as a JSON string.
+    sql: `
+      UPDATE scan_rate_limits SET request_times = (request_times #>> '{}')::jsonb WHERE jsonb_typeof(request_times) = 'string';
+      UPDATE menu_shares SET menu = (menu #>> '{}')::jsonb WHERE jsonb_typeof(menu) = 'string';
+      UPDATE user_profiles SET food_preferences = (food_preferences #>> '{}')::jsonb WHERE jsonb_typeof(food_preferences) = 'string';
+    `,
+  },
+  {
+    version: "0003",
+    description: "Indexes for share expiry, account deletion and rate-limit clean-up",
+    sql: `
+      CREATE INDEX IF NOT EXISTS menu_shares_created_at_idx ON menu_shares (created_at);
+      CREATE INDEX IF NOT EXISTS menu_shares_owner_user_id_idx ON menu_shares (owner_user_id);
+      CREATE INDEX IF NOT EXISTS scan_rate_limits_updated_at_idx ON scan_rate_limits (updated_at);
+    `,
+  },
+  {
+    version: "0004",
+    description: "Rename priceInPence to priceMinor in stored shared menus",
+    // Prices are not always pence. Reading code accepts both names, so this can run before or after deploying.
+    sql: `
+      UPDATE menu_shares
+      SET menu = jsonb_set(menu, '{items}', (
+        SELECT COALESCE(jsonb_agg(
+          CASE WHEN item ? 'priceInPence'
+            THEN (item - 'priceInPence') || jsonb_build_object('priceMinor', item -> 'priceInPence')
+            ELSE item END
+          ORDER BY position), '[]'::jsonb)
+        FROM jsonb_array_elements(menu -> 'items') WITH ORDINALITY AS entries(item, position)
+      ))
+      WHERE jsonb_typeof(menu -> 'items') = 'array'
+        AND EXISTS (SELECT 1 FROM jsonb_array_elements(menu -> 'items') AS entries(item) WHERE item ? 'priceInPence');
+    `,
+  },
+];
+
+export const latestMigrationVersion = migrations[migrations.length - 1].version;
+
+// Any fixed number works; it stops two deployments migrating the same database at once.
+const migrationLockId = 7_340_210;
+
+async function ensureMigrationTable(sql: Sql): Promise<void> {
+  await sql`
+    CREATE TABLE IF NOT EXISTS schema_migrations (
+      version TEXT PRIMARY KEY,
+      description TEXT NOT NULL,
+      applied_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    )
+  `;
+}
+
+async function appliedVersions(sql: Sql): Promise<Set<string>> {
+  const rows = await sql<Array<{ version: string }>>`SELECT version FROM schema_migrations`;
+  return new Set(rows.map((row) => row.version));
+}
+
+/** Versions not yet applied, or null when the migrations table doesn't exist yet. */
+export async function getPendingMigrations(sql: Sql, available: Migration[] = migrations): Promise<string[] | null> {
+  const [table] = await sql<Array<{ exists: boolean }>>`SELECT to_regclass('schema_migrations') IS NOT NULL AS exists`;
+  if (!table?.exists) return null;
+  const applied = await appliedVersions(sql);
+  return available.filter((migration) => !applied.has(migration.version)).map((migration) => migration.version);
+}
+
+/**
+ * Applies pending migrations, each in its own transaction, and returns the versions applied.
+ * Uses its own single connection, separate from the app's client, and holds an advisory lock throughout.
+ */
+export async function runMigrations(databaseUrl: string, options: { migrations?: Migration[]; log?: (message: string) => void } = {}): Promise<string[]> {
+  const available = options.migrations ?? migrations;
+  const log = options.log ?? (() => undefined);
+  const sql = postgres(databaseUrl, {
+    ssl: databaseUrl.includes("sslmode=require") ? "require" : undefined,
+    connect_timeout: 10,
+    max: 1,
+    onnotice: () => undefined,
+  });
+  const applied: string[] = [];
+  try {
+    await sql`SELECT pg_advisory_lock(${migrationLockId})`;
+    try {
+      await ensureMigrationTable(sql);
+      const done = await appliedVersions(sql);
+      for (const migration of available) {
+        if (done.has(migration.version)) continue;
+        log(`Applying ${migration.version}: ${migration.description}`);
+        await sql.begin(async (transaction) => {
+          await transaction.unsafe(migration.sql);
+          await transaction`INSERT INTO schema_migrations (version, description) VALUES (${migration.version}, ${migration.description})`;
+        });
+        applied.push(migration.version);
+      }
+    } finally {
+      await sql`SELECT pg_advisory_unlock(${migrationLockId})`;
+    }
+  } finally {
+    await sql.end();
+  }
+  return applied;
+}

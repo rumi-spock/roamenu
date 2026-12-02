@@ -55,7 +55,11 @@ function normaliseBlock(frame: NativeFrame | undefined, imageWidth: number, imag
   return { x, y, width: right - x, height: bottom - y };
 }
 
-export async function inspectMenuImage(imageUri: string, imageWidth: number, imageHeight: number): Promise<MobileOcrResult | null> {
+export async function inspectMenuImage(
+  imageUri: string,
+  imageWidth: number,
+  imageHeight: number,
+): Promise<MobileOcrResult | null> {
   if (Platform.OS === 'web' || !nativeTextRecognition) return null;
   try {
     const result = await nativeTextRecognition.recognize(imageUri, 'Latin');

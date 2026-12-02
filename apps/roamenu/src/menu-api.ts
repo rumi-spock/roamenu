@@ -3,7 +3,9 @@ import { File as ExpoFile } from 'expo-file-system';
 import { fetch as expoFetch } from 'expo/fetch';
 import * as SecureStore from 'expo-secure-store';
 import { Platform } from 'react-native';
-import type { MenuPreference, MenuScanResult, SharedMenu } from './menu-domain';
+import { networkErrorCode, type ApiFailure } from './api-errors';
+import { readPriceMinor, type FoodPreference, type UserProfile } from '@roamenu/contracts';
+import type { MenuScanResult, SharedMenu } from './menu-domain';
 
 const authTokenKey = 'roamenu-mobile-auth-token';
 // expo-secure-store has no web implementation; web is only used for local development.
@@ -15,11 +17,12 @@ type StorageApi = {
 };
 const AsyncStorage = AsyncStorageModule.default as unknown as StorageApi;
 
-export type UserProfile = {
-  userId: string;
-  displayName: string;
-  foodPreferences: MenuPreference[];
-};
+export type { UserProfile };
+
+// Websites before Phase 5 send the price as priceInPence.
+function withPriceMinor<T extends object>(items: T[]): T[] {
+  return items.map((item) => ({ ...item, priceMinor: readPriceMinor(item as Record<string, unknown>) }));
+}
 
 function normaliseBaseUrl(url: string): string {
   return url.trim().replace(/\/+$/, '');
@@ -33,6 +36,23 @@ async function readJson<T>(response: Response): Promise<T | null> {
   } catch {
     return null;
   }
+}
+
+/** The error fields every API error response carries: `{ code, error }`, plus `limit` for quota errors. */
+type ErrorBody = { code?: string; error?: string; limit?: number };
+type SignInBody = ErrorBody & { token?: string; accessToken?: string; profile?: UserProfile | null };
+export type SignInResult = ApiFailure & { token?: string; profile?: UserProfile | null };
+
+function failure(data: ErrorBody | null, fallback: string): ApiFailure {
+  return {
+    code: data?.code,
+    error: data?.error ?? fallback,
+    limit: typeof data?.limit === 'number' ? data.limit : undefined,
+  };
+}
+
+function networkFailure(error: unknown): ApiFailure {
+  return { code: networkErrorCode, error: error instanceof Error ? error.message : 'Network request failed.' };
 }
 
 export class MenuApi {
@@ -51,74 +71,49 @@ export class MenuApi {
     return this.authToken;
   }
 
-  async mockLogin(displayName: string): Promise<{ token?: string; profile?: UserProfile; error?: string }> {
+  private async signIn(path: string, body: Record<string, unknown>, fallback: string): Promise<SignInResult> {
     try {
-      const response = await fetch(`${this.baseUrl}/api/mobile-auth/mock`, {
+      const response = await fetch(`${this.baseUrl}${path}`, {
         method: 'POST',
         headers: { ...this.headers(), 'Content-Type': 'application/json' },
-        body: JSON.stringify({ displayName }),
+        body: JSON.stringify(body),
       });
-      const data = await readJson<{ token?: string; profile?: UserProfile; error?: string }>(response);
-      return response.ok && data ? data : { error: data?.error ?? 'Unable to start mock login.' };
+      const data = await readJson<SignInBody>(response);
+      // Servers before Phase 2 returned `accessToken` from the password routes and `token` elsewhere.
+      const token = data?.token ?? data?.accessToken;
+      return response.ok && token ? { token, profile: data?.profile } : failure(data, fallback);
     } catch (error) {
-      return { error: error instanceof Error ? error.message : 'Network request failed.' };
+      return networkFailure(error);
     }
   }
 
-  async googleLogin(accessToken: string): Promise<{ token?: string; profile?: UserProfile; error?: string }> {
-    try {
-      const response = await fetch(`${this.baseUrl}/api/mobile-auth/google`, {
-        method: 'POST',
-        headers: { ...this.headers(), 'Content-Type': 'application/json' },
-        body: JSON.stringify({ accessToken }),
-      });
-      const data = await readJson<{ token?: string; profile?: UserProfile; error?: string }>(response);
-      return response.ok && data?.token ? data : { error: data?.error ?? 'Unable to sign in with Google.' };
-    } catch (error) {
-      return { error: error instanceof Error ? error.message : 'Network request failed.' };
-    }
+  mockLogin(displayName: string): Promise<SignInResult> {
+    return this.signIn('/api/mobile-auth/mock', { displayName }, 'Unable to start mock login.');
   }
 
-  async appleLogin(identityToken: string, displayName?: string): Promise<{ token?: string; profile?: UserProfile; error?: string }> {
-    try {
-      const response = await fetch(`${this.baseUrl}/api/mobile-auth/apple`, {
-        method: 'POST',
-        headers: { ...this.headers(), 'Content-Type': 'application/json' },
-        body: JSON.stringify({ identityToken, displayName }),
-      });
-      const data = await readJson<{ token?: string; profile?: UserProfile; error?: string }>(response);
-      return response.ok && data?.token ? data : { error: data?.error ?? 'Unable to sign in with Apple.' };
-    } catch (error) {
-      return { error: error instanceof Error ? error.message : 'Network request failed.' };
-    }
+  googleLogin(accessToken: string): Promise<SignInResult> {
+    return this.signIn('/api/mobile-auth/google', { accessToken }, 'Unable to sign in with Google.');
   }
 
-  async passwordLogin(email: string, password: string): Promise<{ token?: string; profile?: UserProfile | null; error?: string }> {
-    try {
-      const response = await fetch(`${this.baseUrl}/api/mobile-auth/password/login`, {
-        method: 'POST',
-        headers: { ...this.headers(), 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email, password }),
-      });
-      const data = await readJson<{ accessToken?: string; profile?: UserProfile | null; error?: string }>(response);
-      return response.ok && data?.accessToken ? { token: data.accessToken, profile: data.profile } : { error: data?.error ?? 'Unable to sign in.' };
-    } catch (error) {
-      return { error: error instanceof Error ? error.message : 'Network request failed.' };
-    }
+  /** `nonce` is the raw value; Apple must have been given its SHA-256. */
+  appleLogin(identityToken: string, nonce: string, displayName?: string): Promise<SignInResult> {
+    return this.signIn(
+      '/api/mobile-auth/apple',
+      { identityToken, nonce, displayName },
+      'Unable to sign in with Apple.',
+    );
   }
 
-  async passwordRegister(email: string, password: string, displayName: string): Promise<{ token?: string; profile?: UserProfile; error?: string }> {
-    try {
-      const response = await fetch(`${this.baseUrl}/api/mobile-auth/password/register`, {
-        method: 'POST',
-        headers: { ...this.headers(), 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email, password, displayName }),
-      });
-      const data = await readJson<{ accessToken?: string; profile?: UserProfile; error?: string }>(response);
-      return response.ok && data?.accessToken ? { token: data.accessToken, profile: data.profile } : { error: data?.error ?? 'Unable to create your account.' };
-    } catch (error) {
-      return { error: error instanceof Error ? error.message : 'Network request failed.' };
-    }
+  passwordLogin(email: string, password: string): Promise<SignInResult> {
+    return this.signIn('/api/mobile-auth/password/login', { email, password }, 'Unable to sign in.');
+  }
+
+  passwordRegister(email: string, password: string, displayName: string): Promise<SignInResult> {
+    return this.signIn(
+      '/api/mobile-auth/password/register',
+      { email, password, displayName },
+      'Unable to create your account.',
+    );
   }
 
   private headers(): Record<string, string> {
@@ -130,6 +125,7 @@ export class MenuApi {
   }
 
   async scanMenu(imageUri: string, language: string): Promise<MenuScanResult> {
+    const empty = { sourceLanguage: '', currency: null, currencyEvidence: null, sections: [], items: [] };
     try {
       const formData = new FormData();
       formData.append('menu', new ExpoFile(imageUri));
@@ -139,76 +135,92 @@ export class MenuApi {
         body: formData,
         headers: this.headers(),
       });
-      const data = await readJson<MenuScanResult>(response);
+      const data = await readJson<MenuScanResult & ErrorBody>(response);
       if (response.ok && data) {
-        return { ...data, currency: data.currencyEvidence?.trim() ? data.currency : null };
+        return {
+          ...data,
+          items: withPriceMinor(Array.isArray(data.items) ? data.items : []),
+          currency: data.currencyEvidence?.trim() ? data.currency : null,
+        };
       }
-      return { sourceLanguage: '', currency: null, currencyEvidence: null, sections: [], items: [], code: data?.code, error: data?.error ?? 'Failed to scan menu.' };
+      // A gateway timeout from the hosting platform has no JSON body; it means the same as the server's own.
+      if (response.status === 504 && !data?.code)
+        return { ...empty, code: 'scan_timed_out', error: 'Menu scan timed out.' };
+      return { ...empty, ...failure(data, 'Failed to scan menu.') };
     } catch (error) {
-      return { sourceLanguage: '', currency: null, currencyEvidence: null, sections: [], items: [], error: error instanceof Error ? error.message : 'Network request failed.' };
+      return { ...empty, ...networkFailure(error) };
     }
   }
 
-  async getProfile(): Promise<{ profile?: UserProfile | null; error?: string }> {
+  async getProfile(): Promise<ApiFailure & { profile?: UserProfile | null }> {
     try {
       const response = await fetch(`${this.baseUrl}/api/profile`, { headers: this.headers() });
-      const data = await readJson<{ profile?: UserProfile | null; error?: string }>(response);
-      return response.ok && data ? data : { error: data?.error ?? 'Unable to load your profile.' };
+      const data = await readJson<ErrorBody & { profile?: UserProfile | null }>(response);
+      return response.ok && data ? { profile: data.profile } : failure(data, 'Unable to load your profile.');
     } catch (error) {
-      return { error: error instanceof Error ? error.message : 'Network request failed.' };
+      return networkFailure(error);
     }
   }
 
-  async saveProfile(displayName: string, foodPreferences: MenuPreference[]): Promise<{ profile?: UserProfile; error?: string }> {
+  async saveProfile(
+    displayName: string,
+    foodPreferences: FoodPreference[],
+  ): Promise<ApiFailure & { profile?: UserProfile }> {
     try {
       const response = await fetch(`${this.baseUrl}/api/profile`, {
         method: 'PUT',
         headers: { ...this.headers(), 'Content-Type': 'application/json' },
         body: JSON.stringify({ displayName, foodPreferences }),
       });
-      const data = await readJson<{ profile?: UserProfile; error?: string }>(response);
-      return response.ok && data ? data : { error: data?.error ?? 'Unable to save your preferences.' };
+      const data = await readJson<ErrorBody & { profile?: UserProfile }>(response);
+      return response.ok && data?.profile
+        ? { profile: data.profile }
+        : failure(data, 'Unable to save your preferences.');
     } catch (error) {
-      return { error: error instanceof Error ? error.message : 'Network request failed.' };
+      return networkFailure(error);
     }
   }
 
-  async deleteProfile(): Promise<{ success: boolean; error?: string }> {
+  async deleteProfile(): Promise<ApiFailure & { success: boolean }> {
     try {
       const response = await fetch(`${this.baseUrl}/api/profile`, {
         method: 'DELETE',
         headers: this.headers(),
       });
-      const data = await readJson<{ success?: boolean; error?: string }>(response);
-      return response.ok && data?.success ? { success: true } : { success: false, error: data?.error ?? 'Unable to delete your account.' };
+      const data = await readJson<ErrorBody & { success?: boolean }>(response);
+      return response.ok && data?.success
+        ? { success: true }
+        : { success: false, ...failure(data, 'Unable to delete your account.') };
     } catch (error) {
-      return { success: false, error: error instanceof Error ? error.message : 'Network request failed.' };
+      return { success: false, ...networkFailure(error) };
     }
   }
 
-  async createMenuShare(menu: SharedMenu): Promise<{ shareId?: string; error?: string }> {
+  async createMenuShare(menu: SharedMenu): Promise<ApiFailure & { shareId?: string }> {
     try {
       const response = await fetch(`${this.baseUrl}/api/menu-shares`, {
         method: 'POST',
         headers: { ...this.headers(), 'Content-Type': 'application/json' },
         body: JSON.stringify(menu),
       });
-      const data = await readJson<{ shareId?: string; error?: string }>(response);
-      return response.ok && data ? data : { error: data?.error ?? 'Unable to create a share link.' };
+      const data = await readJson<ErrorBody & { shareId?: string }>(response);
+      return response.ok && data?.shareId ? { shareId: data.shareId } : failure(data, 'Unable to create a share link.');
     } catch (error) {
-      return { error: error instanceof Error ? error.message : 'Network request failed.' };
+      return networkFailure(error);
     }
   }
 
-  async getMenuShare(shareId: string): Promise<{ menu?: SharedMenu; error?: string }> {
+  async getMenuShare(shareId: string): Promise<ApiFailure & { menu?: SharedMenu }> {
     try {
       const response = await fetch(`${this.baseUrl}/api/menu-shares/${encodeURIComponent(shareId)}`, {
         headers: this.headers(),
       });
-      const data = await readJson<{ menu?: SharedMenu; error?: string }>(response);
-      return response.ok && data?.menu ? { menu: data.menu } : { error: data?.error ?? 'Unable to load the shared menu.' };
+      const data = await readJson<ErrorBody & { menu?: SharedMenu }>(response);
+      return response.ok && data?.menu
+        ? { menu: { ...data.menu, items: withPriceMinor(data.menu.items ?? []) } }
+        : failure(data, 'Unable to load the shared menu.');
     } catch (error) {
-      return { error: error instanceof Error ? error.message : 'Network request failed.' };
+      return networkFailure(error);
     }
   }
 }

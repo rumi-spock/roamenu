@@ -1,0 +1,43 @@
+/** Every `code` an API error response can carry. The apps translate these into messages. */
+export const apiErrorCodes = [
+  'invalid_request',
+  'authentication_required',
+  'invalid_credentials',
+  'provider_rejected',
+  'account_exists',
+  'invalid_email',
+  'invalid_password',
+  'invalid_display_name',
+  'rate_limited',
+  'scan_limit_reached',
+  'daily_capacity_reached',
+  'scanning_disabled',
+  'mobile_app_required',
+  'invalid_image',
+  'image_too_large',
+  'menu_too_large',
+  'invalid_menu',
+  'invalid_language',
+  'not_found',
+  'service_unavailable',
+  'scan_failed',
+  'scan_timed_out',
+  'server_error',
+] as const;
+
+export type ApiErrorCode = (typeof apiErrorCodes)[number];
+
+/** Error responses: `{ code, error }`, plus fields such as `limit` for quota errors. */
+export type ApiErrorBody = { code: ApiErrorCode; error: string } & Record<string, unknown>;
+
+export function isApiErrorCode(value: unknown): value is ApiErrorCode {
+  return typeof value === 'string' && (apiErrorCodes as readonly string[]).includes(value);
+}
+
+export type FoodPreference = { id: string; label: string };
+
+export type UserProfile = {
+  userId: string;
+  displayName: string;
+  foodPreferences: FoodPreference[];
+};
