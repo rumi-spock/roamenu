@@ -115,7 +115,7 @@ cd apps/website && ROAMENU_TEST_DATABASE_URL=postgres://postgres:postgres@localh
 ## Notes
 
 - **Fresh website checkout:** run `npx next typegen` before `tsc` (`npm run type-check` does this). After removing a route, delete `apps/website/.next/dev/types`.
-- **Translations:** add app text to `packages/shared-utils/src/app-text.ts` in all 31 languages. A test checks every key and placeholder.
+- **Translations:** add app text to `packages/shared-utils/src/app-text.ts` in all 32 languages. A test checks every key and placeholder.
 - **A new language:** add its code to `appLanguages` and its English name to `menuScanLanguageNames` (`packages/contracts/src/languages.ts`), then add it to:
   - `languageOptions` and `translations` (`packages/shared-utils/src/translations.ts`);
   - the translations and `scanProgressMessages` in `app-text.ts`;
@@ -124,4 +124,5 @@ cd apps/website && ROAMENU_TEST_DATABASE_URL=postgres://postgres:postgres@localh
   - the phone's language lists, so the app starts in the phone's language: `CFBundleLocalizations` in `apps/roamenu/ios/Roamenu/Info.plist` and in `app.json`, and `android/app/src/main/res/xml/locales_config.xml`.
 
   The tests flag missing text; the type checker flags most of the rest.
+  - A right-to-left language also goes in `isRtlLanguage` (`apps/roamenu/src/layout-direction.ts`) and `textDirection` (`apps/website/src/lib/shared-menu-view.ts`). Use start/end rather than left/right in new styles, and check the screens with the language selected.
 - **API changes:** update `packages/contracts` first, then the website and the app.

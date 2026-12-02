@@ -1,4 +1,13 @@
-import { ActivityIndicator, SafeAreaView, StyleSheet, Text, View, type StyleProp, type TextStyle } from 'react-native';
+import {
+  ActivityIndicator,
+  I18nManager,
+  SafeAreaView,
+  StyleSheet,
+  Text,
+  View,
+  type StyleProp,
+  type TextStyle,
+} from 'react-native';
 import { G, Path, Rect, Svg } from 'react-native-svg';
 import { styles } from '../styles';
 
@@ -66,11 +75,19 @@ const iconPaths = {
 } as const;
 
 export type IconName = keyof typeof iconPaths;
+const mirroredIcons = new Set<IconName>(['back', 'chevron']);
 
 /** Line icons drawn on a 24-point grid, in the current text colour. */
 export function Icon({ name, size = 20, color = '#102A2E' }: { name: IconName; size?: number; color?: string }) {
   return (
-    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+    <Svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      // Arrows point the way the text reads, so they mirror in right-to-left languages.
+      style={I18nManager.isRTL && mirroredIcons.has(name) ? { transform: [{ scaleX: -1 }] } : undefined}
+    >
       {iconPaths[name].map((d) => (
         <Path key={d} d={d} stroke={color} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" />
       ))}

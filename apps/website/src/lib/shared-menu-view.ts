@@ -53,6 +53,11 @@ export function pageLanguage(acceptLanguage: string | null): SharedLanguage {
   return "en";
 }
 
+/** Text direction for a page language. */
+export function textDirection(language: string): "rtl" | "ltr" {
+  return language === "ar" ? "rtl" : "ltr";
+}
+
 /** Share IDs are UUIDs; anything else can't exist, so it isn't worth a database query. */
 export function isPlausibleShareId(shareId: string): boolean {
   return /^[0-9a-f-]{36}$/i.test(shareId);

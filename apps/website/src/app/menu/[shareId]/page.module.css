@@ -71,7 +71,7 @@
 
 .notice {
   background: rgba(242, 184, 75, 0.16);
-  border-left: 3px solid var(--warm);
+  border-inline-start: 3px solid var(--warm);
   border-radius: 4px;
   font-size: 0.9rem;
   line-height: 1.5;
@@ -103,7 +103,7 @@
 
 .setMenu {
   background: rgba(0, 124, 131, 0.08);
-  border-left: 4px solid var(--accent);
+  border-inline-start: 4px solid var(--accent);
   border-radius: 6px;
   margin: 12px 0 4px;
   padding: 14px 16px;
@@ -131,7 +131,7 @@
 .number {
   color: var(--muted);
   font-weight: 500;
-  margin-right: 8px;
+  margin-inline-end: 8px;
 }
 
 .price {
@@ -155,7 +155,7 @@
   vertical-align: middle;
   font-size: 0.85rem;
   font-weight: 600;
-  margin-left: 10px;
+  margin-inline-start: 10px;
   white-space: nowrap;
 }
 
@@ -193,4 +193,15 @@
   font-size: 0.85rem;
   line-height: 1.5;
   margin-top: 40px;
+}
+
+/* Arabic: name fonts that have Arabic letters, so browsers don't fall back to a decorative one. */
+.page:lang(ar),
+.page:lang(ar) h1 {
+  font-family: "SF Arabic", "Geeza Pro", "Noto Sans Arabic", "Segoe UI", Tahoma, sans-serif;
+}
+
+/* In a right-to-left page, headings in another language still line up with the rest of the page. */
+.page[dir="rtl"] .section h2 {
+  text-align: right;
 }

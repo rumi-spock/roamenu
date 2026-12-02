@@ -70,13 +70,21 @@ function formattingLocale(language: string): string {
 export function formatMenuPrice(priceMinor: number, currency: string | null, language: string): string {
   const locale = formattingLocale(language);
   if (!currency || currency === '__UNKNOWN__') {
-    return new Intl.NumberFormat(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(
-      priceMinor / 100,
-    );
+    return new Intl.NumberFormat(locale, {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+      numberingSystem: 'latn',
+    }).format(priceMinor / 100);
   }
   try {
     // The short symbol (¥ rather than JP¥): a menu has one currency, so it can't be confused.
-    const formatter = new Intl.NumberFormat(locale, { style: 'currency', currency, currencyDisplay: 'narrowSymbol' });
+    // Western digits, as printed on menus, even for Arabic readers.
+    const formatter = new Intl.NumberFormat(locale, {
+      style: 'currency',
+      currency,
+      currencyDisplay: 'narrowSymbol',
+      numberingSystem: 'latn',
+    });
     const fractionDigits = formatter.resolvedOptions().maximumFractionDigits ?? 2;
     return formatter.format(priceMinor / 10 ** fractionDigits);
   } catch {

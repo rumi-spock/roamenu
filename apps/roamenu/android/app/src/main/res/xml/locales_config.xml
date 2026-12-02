@@ -29,6 +29,7 @@
   <locale android:name="lv"/>
   <locale android:name="et"/>
   <locale android:name="ca"/>
+  <locale android:name="ar"/>
   <locale android:name="zh-CN"/>
   <locale android:name="ja"/>
   <locale android:name="ko"/>

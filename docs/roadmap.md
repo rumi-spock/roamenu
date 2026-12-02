@@ -177,7 +177,9 @@ Moved to [development.md](development.md#phone-builds-without-using-expos-build-
    - Published menus are durable and live at stable public URLs on the website.
    - The website stays the public surface.
 6. **App redesign (done 2026-12-01).** The editorial design: white surfaces with hairline dividers, serif headlines (as on the website), one primary "Scan a menu" button with "Choose from library" beside it, dishes as a list with prices aligned right, and the menu's actions in a dark floating bar. One "Share" button opens the system share sheet, replacing "Copy menu link" and "Share on WhatsApp". Colours and fonts live in `colors` in `apps/roamenu/src/styles.ts`.
-7. **Languages (done 2026-12-01).** 31 languages: Turkish, Slovak, Hungarian, German, French, Italian, Polish, Russian, Czech, Greek, Bulgarian, Croatian, Serbian (Latin script), Slovenian, Latvian, Estonian and Catalan were added.
+7. **Languages (done 2026-12-01; Arabic 2026-12-02).** 32 languages: Turkish, Slovak, Hungarian, German, French, Italian, Polish, Russian, Czech, Greek, Bulgarian, Croatian, Serbian (Latin script), Slovenian, Latvian, Estonian, Catalan and Arabic were added.
+   - Arabic is laid out right to left. Switching between Arabic and a left-to-right language takes effect when the app is reopened (a React Native limit), and the app says so. Prices always use Western digits; the menu photo and its labels never mirror.
+   - Pronunciation is written in the reader's own script (Cyrillic for Russian, Arabic script for Arabic, katakana for Japanese, and so on).
    - The app starts in the phone's language: iOS and Android now declare the supported languages, which also enables the per-app language setting.
    - The language list has a search box.
    - The shared-menu web page and the expired-link page follow the visitor's browser language (the dishes stay in the language they were shared in).

@@ -43,6 +43,7 @@ const speechLocales: Record<string, string> = {
   lv: 'lv-LV',
   et: 'et-EE',
   ca: 'ca-ES',
+  ar: 'ar-SA',
   'zh-CN': 'zh-CN',
   ja: 'ja-JP',
   ko: 'ko-KR',

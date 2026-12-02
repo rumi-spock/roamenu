@@ -162,6 +162,7 @@ describe('languages', () => {
     expect(matchDeviceLanguage('de-DE')).toBe('de');
     expect(matchDeviceLanguage('sr-Latn-RS')).toBe('sr');
     expect(matchDeviceLanguage('ca-ES')).toBe('ca');
+    expect(matchDeviceLanguage('ar-AE')).toBe('ar');
     expect(matchDeviceLanguage('eu-ES')).toBe('en');
     expect(matchDeviceLanguage('')).toBe('en');
   });

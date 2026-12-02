@@ -102,6 +102,7 @@ describe("menu scan bounds", () => {
   it("asks the provider for original and translated section headings", () => {
     expect(menuPrompt("en")).toContain("translatedName to that heading written in English");
     expect(menuPrompt("en")).toContain("Never copy such a price onto the individual dishes");
+    expect(menuPrompt("ru")).toContain("pronunciation is a simple guide to saying originalName aloud, written for a Russian reader");
     expect(menuResponseJsonSchema().properties.sections.items.required).toEqual(["originalName", "translatedName"]);
   });
 

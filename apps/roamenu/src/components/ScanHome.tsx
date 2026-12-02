@@ -1,4 +1,4 @@
-import { Image, Text, TouchableOpacity, View } from 'react-native';
+import { I18nManager, Image, Text, TouchableOpacity, View } from 'react-native';
 import type { SavedScan } from '../saved-scan';
 import { resolveScanImageUri } from '../scan-images';
 import { colors, styles } from '../styles';
@@ -23,7 +23,8 @@ export function ScanHome({ text, recentScan, busy, onTakePhoto, onChooseFromLibr
         <Text style={styles.heroTitle}>
           {text.heroTitle}
           {'\n'}
-          <Text style={styles.heroAccent}>{text.heroAccent}</Text>
+          {/* Arabic has no italic, so the accent is only coloured there. */}
+          <Text style={[styles.heroAccent, I18nManager.isRTL && styles.heroAccentUpright]}>{text.heroAccent}</Text>
         </Text>
         <Text style={styles.lede}>{text.description}</Text>
       </View>

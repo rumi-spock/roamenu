@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { SharedMenu, SharedMenuItem } from "@roamenu/contracts";
-import { groupMenuItems, isPlausibleShareId, pageLanguage, preferredLocale } from "../src/lib/shared-menu-view";
+import { groupMenuItems, isPlausibleShareId, pageLanguage, preferredLocale, textDirection } from "../src/lib/shared-menu-view";
 
 function item(id: string, section: number | null): SharedMenuItem {
   return { id, number: null, priceMinor: null, originalName: id, translatedName: id, pronunciation: null, description: "", allergens: [], section };
@@ -42,6 +42,9 @@ describe("pageLanguage", () => {
     expect(pageLanguage("zh-TW")).toBe("zh-CN");
     expect(pageLanguage("xx, *")).toBe("en");
     expect(pageLanguage(null)).toBe("en");
+    expect(pageLanguage("ar-AE,ar;q=0.9")).toBe("ar");
+    expect(textDirection("ar")).toBe("rtl");
+    expect(textDirection("es")).toBe("ltr");
   });
 
   it("names the group of dishes without a heading in the page language", () => {

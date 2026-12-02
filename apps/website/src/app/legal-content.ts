@@ -66,6 +66,7 @@ const titleTranslations: Record<string, { eyebrow: string; privacy: string; term
   lv: { eyebrow: "Juridiskā informācija", privacy: "Privātuma politika", terms: "Lietošanas noteikumi" },
   et: { eyebrow: "Õigusteave", privacy: "Privaatsuspoliitika", terms: "Kasutustingimused" },
   ca: { eyebrow: "Informació legal", privacy: "Política de privadesa", terms: "Termes i condicions" },
+  ar: { eyebrow: "معلومات قانونية", privacy: "سياسة الخصوصية", terms: "الشروط والأحكام" },
   'zh-CN': { eyebrow: '法律信息', privacy: '隐私政策', terms: '条款和条件' },
   ja: { eyebrow: '法的情報', privacy: 'プライバシーポリシー', terms: '利用規約' },
   ko: { eyebrow: '법률 정보', privacy: '개인정보 처리방침', terms: '이용약관' },

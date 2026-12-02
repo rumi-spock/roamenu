@@ -63,6 +63,7 @@ export const styles = StyleSheet.create({
   eyebrow: { color: colors.teal, fontSize: 12, fontWeight: '700', letterSpacing: 2 },
   heroTitle: { color: colors.ink, fontFamily: serif, fontSize: 38, lineHeight: 42 },
   heroAccent: { color: colors.teal, fontStyle: 'italic' },
+  heroAccentUpright: { fontStyle: 'normal' },
   lede: { color: colors.muted, fontSize: 16, lineHeight: 24 },
   buttonStack: { gap: 10, marginTop: 26 },
   primaryButton: {
@@ -285,8 +286,10 @@ export const styles = StyleSheet.create({
   dockLabel: { color: colors.white, fontSize: 12, fontWeight: '600' },
 
   // Menu photo views
+  // The menu photo and the dish labels on it never mirror: label positions are fractions from the left.
   menuImageFrame: {
     backgroundColor: colors.ink,
+    direction: 'ltr',
     marginTop: 14,
     overflow: 'hidden',
     position: 'relative',
@@ -306,7 +309,7 @@ export const styles = StyleSheet.create({
   multiPageImageTitle: { color: colors.ink, fontFamily: serif, fontSize: 24 },
   scanPageBlock: { gap: 6 },
   scanPageLabel: { color: colors.muted, fontSize: 13, fontWeight: '600' },
-  menuImageCanvas: { height: '100%', position: 'absolute', width: '100%' },
+  menuImageCanvas: { direction: 'ltr', height: '100%', position: 'absolute', width: '100%' },
   menuImage: { height: '100%', width: '100%' },
   menuImageLabel: {
     backgroundColor: 'rgba(255, 244, 214, 0.9)',

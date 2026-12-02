@@ -47,6 +47,9 @@ describe('menu domain', () => {
     expect(formatMenuPrice(1200, 'JPY', 'ja-JP')).toBe('￥1,200');
     expect(formatMenuPrice(8000, 'KRW', 'ko-KR')).toContain('8,000');
     expect(formatMenuPrice(1250, null, 'en-GB')).toBe('12.50');
+    // Western digits even for Arabic readers, as printed on menus.
+    expect(formatMenuPrice(1250, 'EUR', 'ar')).toMatch(/12[.,٫]50/);
+    expect(formatMenuPrice(1250, null, 'ar')).toMatch(/^12[.,٫]50$/);
     // The AI's sourceLanguage is often a name rather than a tag.
     expect(formatMenuPrice(1200, 'JPY', 'Japanese')).toBe('¥1,200');
     expect(formatMenuPrice(1250, 'XYZ1', 'en')).toBe('XYZ1 1250');

@@ -3,7 +3,7 @@ import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 import { dishImageSearchUrl, formatMenuPrice, type SharedMenuItem } from "@roamenu/contracts";
 import { getAppText, type AppText } from "@roamenu/shared-utils/app-text";
-import { groupMenuItems, isPlausibleShareId, pageLanguage, preferredLocale } from "@/lib/shared-menu-view";
+import { groupMenuItems, isPlausibleShareId, pageLanguage, preferredLocale, textDirection } from "@/lib/shared-menu-view";
 import { getMenuShare } from "@/services/menu-share-store";
 import { AppLinks } from "./app-links";
 import styles from "./page.module.css";
@@ -34,7 +34,7 @@ export default async function SharedMenuPage({ params }: SharedMenuPageProps) {
   const dishCount = menu.items.filter((item) => !item.isSetMenu).length;
 
   return (
-    <main className={styles.page} lang={language}>
+    <main className={styles.page} lang={language} dir={textDirection(language)}>
       <header className={styles.header}>
         <p className={styles.eyebrow}>ROAMENU</p>
         <h1>{text.sharedMenu}</h1>
@@ -52,7 +52,7 @@ export default async function SharedMenuPage({ params }: SharedMenuPageProps) {
 
       {groups.map((group, groupIndex) => (
         <section key={groupIndex} className={styles.section} aria-label={group.heading ?? "Dishes"}>
-          {group.heading ? <h2>{group.heading}</h2> : null}
+          {group.heading ? <h2 dir="auto">{group.heading}</h2> : null}
           <ul className={styles.items}>
             {group.items.map((item) => item.isSetMenu
               ? <SetMenuRow key={item.id} item={item} currency={menu.currency} locale={locale} />
@@ -73,13 +73,13 @@ function SetMenuRow({ item, currency, locale }: { item: SharedMenuItem; currency
   return (
     <li className={styles.setMenu}>
       <div className={styles.itemHeading}>
-        <h3>{item.translatedName}</h3>
+        <h3 dir="auto">{item.translatedName}</h3>
         {item.priceMinor !== null ? (
           <span className={styles.price}>{formatMenuPrice(item.priceMinor, currency, locale)}</span>
         ) : null}
       </div>
-      {item.originalName !== item.translatedName ? <p className={styles.original}>{item.originalName}</p> : null}
-      {item.description ? <p className={styles.description}>{item.description}</p> : null}
+      {item.originalName !== item.translatedName ? <p className={styles.original} dir="auto">{item.originalName}</p> : null}
+      {item.description ? <p className={styles.description} dir="auto">{item.description}</p> : null}
     </li>
   );
 }
@@ -89,7 +89,7 @@ function MenuItemRow({ item, currency, locale, text, language }: { item: SharedM
   return (
     <li className={styles.item}>
       <div className={styles.itemHeading}>
-        <h3>
+        <h3 dir="auto">
           {item.number ? <span className={styles.number}>{item.number}</span> : null}
           {item.translatedName}
         </h3>
@@ -97,7 +97,7 @@ function MenuItemRow({ item, currency, locale, text, language }: { item: SharedM
           <span className={styles.price}>{formatMenuPrice(item.priceMinor, currency, locale)}</span>
         ) : null}
       </div>
-      <p className={styles.original}>
+      <p className={styles.original} dir="auto">
         {showOriginal ? item.originalName : null}
         {showOriginal && item.pronunciation ? " · " : null}
         {item.pronunciation ? <span className={styles.pronunciation}>{item.pronunciation}</span> : null}
@@ -112,12 +112,12 @@ function MenuItemRow({ item, currency, locale, text, language }: { item: SharedM
         </a>
         )}
       </p>
-      {item.description ? <p className={styles.description}>{item.description}</p> : null}
+      {item.description ? <p className={styles.description} dir="auto">{item.description}</p> : null}
       {item.allergens.length > 0 ? (
         <p className={styles.allergens}>
           <span className={styles.allergenLabel}>{text.allergens}</span>
           {item.allergens.map((allergen, index) => (
-            <span key={index} className={styles.allergen}>{allergen}</span>
+            <span key={index} className={styles.allergen} dir="auto">{allergen}</span>
           ))}
         </p>
       ) : null}
