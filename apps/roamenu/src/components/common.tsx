@@ -72,6 +72,8 @@ const iconPaths = {
   chevron: ['M9 5l7 7-7 7'],
   list: ['M9 6h11', 'M9 12h11', 'M9 18h11', 'M4.5 6h.01', 'M4.5 12h.01', 'M4.5 18h.01'],
   image: ['M5 4h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z', 'M3 15l5-4 4 3 3-2 6 5'],
+  // A bowl in a magnifier: look up photos of this dish.
+  dishSearch: ['M16.5 10a6.5 6.5 0 1 1-13 0a6.5 6.5 0 1 1 13 0z', 'M15 15l5.5 5.5', 'M6.5 9.5h7a3.5 3.5 0 0 1-7 0z'],
 } as const;
 
 export type IconName = keyof typeof iconPaths;

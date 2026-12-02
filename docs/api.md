@@ -40,7 +40,9 @@ Rejected Google or Apple tokens return `provider_rejected`.
   - `language`: the language to translate into. Any language the app offers (`packages/contracts/src/languages.ts`) works; anything else scans into English.
 - **Providers:** when Gemini and OpenAI are both configured, scans alternate between them. A failed scan is not retried with the other provider unless `MENU_SCAN_PROVIDER_FALLBACK_ENABLED=1`; then the other is tried with the time that is left (at least 20 seconds), so the request still finishes within 300 seconds.
 - **Response:** `{ sourceLanguage, currency, currencyEvidence, sections, items }`.
-  - Each item: `{ id, number, priceMinor, originalName, translatedName, pronunciation, description, allergens, section, bounds, isSetMenu? }`.
+  - Each item: `{ id, number, priceMinor, originalName, translatedName, pronunciation, description, allergens, tags, section, bounds, isSetMenu?, hasPhoto? }`.
+  - `tags` lists what the dish contains, as codes from `dietaryTags` in `packages/contracts/src/dietary.ts`: the 14 EU allergens, plus `meat`, `pork`, `beef`, `poultry` and `alcohol`. The AI picks them; the apps match food preferences against them. Data from before December 2026 has no `tags`.
+  - `allergens` are names for the tags in the scan language, written by the server, for older app builds and the shared-menu page. Apps that know `tags` show the tags in their own language instead.
   - `isSetMenu: true` marks a set menu (one price for several courses). It comes before its dishes, which have `priceMinor: null` unless the menu prints a supplement. The field is left out for ordinary dishes, and data from before December 2026 doesn't have it.
   - `bounds` is the dish's position on the photo, as fractions of its width and height, or `null`.
   - `currency` is only set when the menu visibly shows it; `currencyEvidence` is the symbol or code that proves it.
@@ -56,6 +58,7 @@ Rejected Google or Apple tokens return `provider_rejected`.
 | `service_unavailable` | 503 | No AI provider configured |
 | `menu_too_large` | 422 | The AI ran out of output space; scan fewer pages at once |
 | `scan_failed` | 502 | The AI provider failed or returned something unusable |
+| `scan_timed_out` | 504 | The AI provider did not finish in time; scan fewer dishes at once |
 
 Failed scans don't count towards the user's limit.
 
@@ -99,6 +102,7 @@ Defined in `packages/contracts/src/api.ts`. The app's translations live in `apps
 | `not_found` | Unknown or expired share, or a disabled route |
 | `service_unavailable` | Not configured (for example, no AI provider) |
 | `scan_failed` | The AI provider failed |
+| `scan_timed_out` | The AI provider did not finish in time, usually a very long menu |
 | `server_error` | Anything unexpected; details are in the logs |
 
 ## Rate limits

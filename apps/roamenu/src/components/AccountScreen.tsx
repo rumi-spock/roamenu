@@ -1,3 +1,4 @@
+import type { PreferenceCategory } from '@roamenu/contracts';
 import { languageOptions, type SharedLanguage } from '@roamenu/shared-utils/translations';
 import { filterLanguageOptions } from '../locale';
 import { useState } from 'react';
@@ -6,6 +7,7 @@ import type { UserProfile } from '../menu-api';
 import { styles } from '../styles';
 import type { AppText } from '@roamenu/shared-utils/app-text';
 import { LanguageFlag, PencilIcon } from './common';
+import { PreferenceChoices } from './PreferenceChoices';
 
 type Props = {
   visible: boolean;
@@ -14,6 +16,8 @@ type Props = {
   profile: UserProfile | null;
   language: SharedLanguage;
   busy: boolean;
+  preferenceCategories: PreferenceCategory[];
+  onTogglePreferenceCategory: (category: PreferenceCategory) => void;
   preferenceInput: string;
   preferencePlaceholder: string;
   onPreferenceInputChange: (value: string) => void;
@@ -86,6 +90,11 @@ export function AccountScreen(props: Props) {
           <View style={styles.accountSection}>
             <Text style={styles.cardTitle}>{text.preferences}</Text>
             <Text style={styles.cardHint}>{text.preferenceHint}</Text>
+            <PreferenceChoices
+              language={language}
+              selected={props.preferenceCategories}
+              onToggle={props.onTogglePreferenceCategory}
+            />
             <TextInput
               value={props.preferenceInput}
               onChangeText={props.onPreferenceInputChange}

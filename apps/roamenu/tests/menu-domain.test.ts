@@ -1,12 +1,19 @@
 import { describe, expect, it } from 'vitest';
 import {
   applyPreferenceMatches,
+  buildPreferences,
+  categoryPreference,
   formatMenuPrice,
+  formatPreferenceInput,
+  localiseAllergens,
+  preferenceCategoryOf,
+  selectedCategories,
   mergeScanPage,
   translateMenuSection,
   type MenuItem,
 } from '../src/menu-domain';
-import { dishImageSearchUrl } from '@roamenu/contracts';
+import { dishImageSearchUrl, preferenceCategories, type PreferenceCategory } from '@roamenu/contracts';
+import { dietaryLabels } from '@roamenu/shared-utils/dietary-labels';
 import { extractSharedMenuId } from '../src/shared-menu-link';
 
 const item: MenuItem = {
@@ -28,18 +35,79 @@ describe('menu domain', () => {
     expect(translateMenuSection("Chef's choice", 'es')).toBe("Chef's choice");
   });
 
-  it('matches preferences against names, descriptions, and allergens', () => {
+  it('matches typed preferences against names, descriptions, and allergens', () => {
     const [matched] = applyPreferenceMatches(
       [item],
       [
-        { id: 'milk', label: 'dairy' },
+        { id: 'garlic', label: 'garlic' },
         { id: 'mushroom', label: 'mushroom' },
       ],
     );
     expect(matched.matchedPreferences).toEqual(['mushroom']);
+  });
 
-    const [allergenMatch] = applyPreferenceMatches([item], [{ id: 'milk', label: 'milk' }]);
-    expect(allergenMatch.matchedPreferences).toEqual(['milk']);
+  it('matches a category against the tags of every dish it covers', () => {
+    const dishes = [
+      {
+        ...item,
+        id: 'bass',
+        translatedName: 'Grilled sea bass',
+        description: '',
+        allergens: [],
+        tags: ['fish' as const],
+      },
+      {
+        ...item,
+        id: 'mussels',
+        translatedName: 'Mussels',
+        description: '',
+        allergens: [],
+        tags: ['molluscs' as const],
+      },
+      { ...item, id: 'salad', translatedName: 'Seafood-free salad', description: '', allergens: [], tags: [] },
+    ];
+    const matches = applyPreferenceMatches(dishes, [categoryPreference('seafood')], 'es');
+    expect(matches.map((dish) => dish.matchedPreferences)).toEqual([['Pescado y marisco'], ['Pescado y marisco'], []]);
+  });
+
+  it('treats typed text that names a category as that category, in any language', () => {
+    const bass = { ...item, translatedName: 'Lubina', description: '', allergens: [], tags: ['fish' as const] };
+    expect(applyPreferenceMatches([bass], [{ id: 'p-0', label: 'Seafood' }])[0].matchedPreferences).toEqual([
+      'Seafood',
+    ]);
+    expect(applyPreferenceMatches([bass], [{ id: 'p-0', label: 'marisco' }])[0].matchedPreferences).toEqual([]);
+    expect(preferenceCategoryOf({ id: 'p-0', label: 'Meeresfrüchte' })).toBeNull();
+    expect(preferenceCategoryOf({ id: 'p-0', label: 'Fisch und Meeresfrüchte' })).toBe('seafood');
+    expect(preferenceCategoryOf({ id: 'p-0', label: 'milk' })).toBe('dairy');
+  });
+
+  it('falls back to words for dishes scanned before tags', () => {
+    const [matched] = applyPreferenceMatches([item], [categoryPreference('dairy')]);
+    expect(matched.matchedPreferences).toEqual(['Dairy']);
+  });
+
+  it('shows tagged allergens in the app language', () => {
+    const [ham] = localiseAllergens([{ ...item, allergens: ['Jamón'], tags: ['meat', 'pork'] }], 'fr');
+    expect(ham.allergens).toEqual(['Porc']);
+    expect(localiseAllergens([item], 'fr')[0].allergens).toEqual(['milk']);
+  });
+
+  it('builds preferences from chosen categories and typed text', () => {
+    const preferences = buildPreferences(['dairy'], 'seafood, garlic, Garlic, dairy');
+    expect(preferences.map((preference) => preference.label)).toEqual(['seafood', 'dairy', 'garlic']);
+    expect(selectedCategories(preferences)).toEqual(['seafood', 'dairy']);
+    expect(formatPreferenceInput(preferences)).toBe('garlic');
+  });
+
+  it('gives no category name to two different categories', () => {
+    const owner = new Map<string, PreferenceCategory>();
+    for (const labels of Object.values(dietaryLabels)) {
+      for (const category of Object.keys(preferenceCategories) as PreferenceCategory[]) {
+        const name = labels[category].toLocaleLowerCase();
+        expect(owner.get(name) ?? category, name).toBe(category);
+        owner.set(name, category);
+      }
+    }
   });
 
   it("formats minor-unit prices using the currency's fraction digits", () => {

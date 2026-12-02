@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { orderAiScanProviders, resetAiScanProviderSelection, type AiScanProviderConfig } from "../src/services/ai-scan-provider";
-import { AllProvidersFailedError, minimumFallbackMilliseconds, scanWithFallback } from "../src/services/menu-scan-fallback";
+import { AllProvidersFailedError, isScanTimeout, minimumFallbackMilliseconds, scanWithFallback } from "../src/services/menu-scan-fallback";
 import { MenuScannerOutputLimitError, MenuScannerProviderError, type MenuScanResult, type MenuScanner } from "../src/services/menu-scanner";
 
 const gemini: AiScanProviderConfig = { provider: "gemini", model: "g", apiKey: "k" };
@@ -125,5 +125,19 @@ describe("provider fallback setting", () => {
     expect(getMenuScanConfig().providerFallbackEnabled).toBe(false);
     process.env.MENU_SCAN_PROVIDER_FALLBACK_ENABLED = "1";
     expect(getMenuScanConfig().providerFallbackEnabled).toBe(true);
+  });
+});
+
+describe("isScanTimeout", () => {
+  it("recognises a request stopped by AbortSignal.timeout", async () => {
+    const error = await new Promise((_, reject) => AbortSignal.timeout(1).addEventListener("abort", function (this: AbortSignal) { reject(this.reason); }))
+      .catch((reason: unknown) => reason);
+    expect(isScanTimeout(error)).toBe(true);
+  });
+
+  it("does not treat other failures as timeouts", () => {
+    expect(isScanTimeout(new MenuScannerProviderError(503))).toBe(false);
+    expect(isScanTimeout(new DOMException("aborted", "AbortError"))).toBe(false);
+    expect(isScanTimeout("TimeoutError")).toBe(false);
   });
 });

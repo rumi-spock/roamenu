@@ -143,6 +143,9 @@ export class MenuApi {
           currency: data.currencyEvidence?.trim() ? data.currency : null,
         };
       }
+      // A gateway timeout from the hosting platform has no JSON body; it means the same as the server's own.
+      if (response.status === 504 && !data?.code)
+        return { ...empty, code: 'scan_timed_out', error: 'Menu scan timed out.' };
       return { ...empty, ...failure(data, 'Failed to scan menu.') };
     } catch (error) {
       return { ...empty, ...networkFailure(error) };

@@ -21,6 +21,7 @@ export const apiErrorCodes = [
   'not_found',
   'service_unavailable',
   'scan_failed',
+  'scan_timed_out',
   'server_error',
 ] as const;
 

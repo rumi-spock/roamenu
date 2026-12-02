@@ -8,7 +8,8 @@
   "exports": {
     ".": "./src/index.ts",
     "./translations": "./src/translations.ts",
-    "./app-text": "./src/app-text.ts"
+    "./app-text": "./src/app-text.ts",
+    "./dietary-labels": "./src/dietary-labels.ts"
   },
   "dependencies": {
     "@roamenu/contracts": "*"

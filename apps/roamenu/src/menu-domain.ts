@@ -1,10 +1,15 @@
-import type {
-  FoodPreference,
-  MenuItem as ApiMenuItem,
-  MenuItemBounds,
-  MenuScanResult as ApiMenuScanResult,
-  SharedMenu,
+import {
+  displayDietaryTags,
+  isPreferenceCategory,
+  preferenceCategories,
+  type FoodPreference,
+  type MenuItem as ApiMenuItem,
+  type MenuItemBounds,
+  type MenuScanResult as ApiMenuScanResult,
+  type PreferenceCategory,
+  type SharedMenu,
 } from '@roamenu/contracts';
+import { dietaryLabel, dietaryLabels } from '@roamenu/shared-utils/dietary-labels';
 
 export type { MenuItemBounds, SharedMenu };
 export type MenuPreference = FoodPreference;
@@ -88,14 +93,87 @@ function comparableText(value: string): string {
     .trim();
 }
 
-export function applyPreferenceMatches(items: MenuItem[], preferences: MenuPreference[]): MenuItem[] {
+/** Shows tagged dishes' allergens in the app's language; dishes scanned before tags keep the AI's wording. */
+export function localiseAllergens(items: MenuItem[], language: string): MenuItem[] {
+  return items.map((item) =>
+    item.tags ? { ...item, allergens: displayDietaryTags(item.tags).map((tag) => dietaryLabel(tag, language)) } : item,
+  );
+}
+
+// Other English words people type for a category, so they count as choosing it.
+const categoryAliases: Record<string, PreferenceCategory> = {
+  egg: 'eggs',
+  nut: 'nuts',
+  'tree nuts': 'nuts',
+  peanut: 'peanuts',
+  milk: 'dairy',
+  lactose: 'dairy',
+  cheese: 'dairy',
+  soya: 'soy',
+  sulfites: 'sulphites',
+  crustaceans: 'shellfish',
+  molluscs: 'shellfish',
+  mollusks: 'shellfish',
+  prawns: 'shellfish',
+  shrimp: 'shellfish',
+};
+
+// Every name of every category, in every language, so a typed "seafood" or "marisco" is that category.
+const categoryByName = new Map<string, PreferenceCategory>([
+  ...Object.entries(categoryAliases),
+  ...Object.values(dietaryLabels).flatMap((labels) =>
+    (Object.keys(preferenceCategories) as PreferenceCategory[]).map(
+      (category) => [comparableText(labels[category]), category] as const,
+    ),
+  ),
+  ...(Object.keys(preferenceCategories) as PreferenceCategory[]).map((category) => [category, category] as const),
+]);
+
+const categoryIdPrefix = 'category:';
+
+/** A preference for one of the fixed categories. Its label is the code, so it reads the same in every language. */
+export function categoryPreference(category: PreferenceCategory): MenuPreference {
+  return { id: `${categoryIdPrefix}${category}`, label: category };
+}
+
+/** The category a preference stands for: one chosen as a category, or typed text that names one. */
+export function preferenceCategoryOf(preference: MenuPreference): PreferenceCategory | null {
+  const fromId = preference.id.startsWith(categoryIdPrefix) ? preference.id.slice(categoryIdPrefix.length) : null;
+  if (isPreferenceCategory(fromId)) return fromId;
+  return categoryByName.get(comparableText(preference.label)) ?? null;
+}
+
+/** How a preference is shown, such as in "Matches:": a category by its name in `language`. */
+export function preferenceDisplayName(preference: MenuPreference, language: string): string {
+  const category = preferenceCategoryOf(preference);
+  return category ? dietaryLabel(category, language) : preference.label;
+}
+
+// Words that stand for a category in a dish's text, for dishes scanned before tags existed.
+function categoryWords(category: PreferenceCategory, language: string): string[] {
+  const keys = [category, ...preferenceCategories[category]];
+  const names = keys.flatMap((key) => [dietaryLabel(key, language), dietaryLabel(key, 'en')]);
+  const aliases = Object.entries(categoryAliases).flatMap(([alias, target]) => (target === category ? [alias] : []));
+  return [...new Set([...names, ...aliases].map(comparableText))];
+}
+
+/**
+ * Marks the dishes each preference matches. A category matches a dish's tags; typed text, and
+ * categories on dishes scanned before tags, match the dish's names, description and allergens.
+ */
+export function applyPreferenceMatches(items: MenuItem[], preferences: MenuPreference[], language = 'en'): MenuItem[] {
   return items.map((item) => {
     const searchableText = comparableText(
       [item.originalName, item.translatedName, item.description, ...item.allergens].join(' '),
     );
     const matchedPreferences = preferences
-      .filter((preference) => searchableText.includes(comparableText(preference.label)))
-      .map((preference) => preference.label);
+      .filter((preference) => {
+        const category = preferenceCategoryOf(preference);
+        if (!category) return searchableText.includes(comparableText(preference.label));
+        if (item.tags) return preferenceCategories[category].some((tag) => item.tags?.includes(tag));
+        return categoryWords(category, language).some((word) => searchableText.includes(word));
+      })
+      .map((preference) => preferenceDisplayName(preference, language));
     return { ...item, matchedPreferences };
   });
 }
@@ -152,14 +230,41 @@ export { formatMenuPrice } from '@roamenu/contracts';
 /** Turns the comma-separated preference field into preferences, ignoring empty entries. */
 export function parsePreferenceInput(input: string, idPrefix = `preference-${Date.now()}`): MenuPreference[] {
   return input
-    .split(',')
+    .split(/[,，、،]/)
     .map(normalisePreferenceLabel)
     .filter(Boolean)
     .map((label, index) => ({ id: `${idPrefix}-${index}`, label }));
 }
 
+/** The typed preferences for the text field; categories are shown as choices instead. */
 export function formatPreferenceInput(preferences: MenuPreference[]): string {
-  return preferences.map((preference) => preference.label).join(', ');
+  return preferences
+    .filter((preference) => !preferenceCategoryOf(preference))
+    .map((preference) => preference.label)
+    .join(', ');
+}
+
+/** The categories among `preferences`, including typed text that names one. */
+export function selectedCategories(preferences: MenuPreference[]): PreferenceCategory[] {
+  return [...new Set(preferences.flatMap((preference) => preferenceCategoryOf(preference) ?? []))];
+}
+
+/**
+ * Preferences from the chosen categories and the text field. Typed text that names a category
+ * becomes that category, so "seafood" also highlights fish.
+ */
+export function buildPreferences(categories: PreferenceCategory[], input: string): MenuPreference[] {
+  const typed = parsePreferenceInput(input);
+  const chosen = new Set([...categories, ...selectedCategories(typed)]);
+  const order = Object.keys(preferenceCategories) as PreferenceCategory[];
+  const seen = new Set<string>();
+  const free = typed.filter((preference) => {
+    const key = comparableText(preference.label);
+    if (preferenceCategoryOf(preference) || seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
+  return [...order.filter((category) => chosen.has(category)).map(categoryPreference), ...free];
 }
 
 // Widens each item's label box on the menu image so translated names fit,

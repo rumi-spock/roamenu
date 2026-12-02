@@ -23,10 +23,14 @@ import { useShareLink } from './hooks/useShareLink';
 import { useSpeech } from './hooks/useSpeech';
 import { useUiText } from './hooks/useUiText';
 import type { UserProfile } from './menu-api';
+import type { PreferenceCategory } from '@roamenu/contracts';
+import { toggleCategory } from './components/PreferenceChoices';
 import {
   applyPreferenceMatches,
+  buildPreferences,
   formatPreferenceInput,
-  parsePreferenceInput,
+  localiseAllergens,
+  selectedCategories,
   type MenuPreference,
 } from './menu-domain';
 import { styles } from './styles';
@@ -39,10 +43,13 @@ function MenuScannerScreen() {
   const { language, ready: languageReady, changeLanguage } = useLanguage();
   const { text, scanMessages } = useUiText(language);
   const [preferences, setPreferences] = useState<MenuPreference[]>([]);
+  // What the account screen is editing: the chosen categories and the text field for anything else.
   const [preferenceInput, setPreferenceInput] = useState('');
+  const [categoryDraft, setCategoryDraft] = useState<PreferenceCategory[]>([]);
   const showProfilePreferences = useCallback((profile: UserProfile) => {
     setPreferences(profile.foodPreferences);
     setPreferenceInput(formatPreferenceInput(profile.foodPreferences));
+    setCategoryDraft(selectedCategories(profile.foodPreferences));
   }, []);
   const auth = useAuthSession(language, text, showProfilePreferences);
   const scan = useScanSession(language, text);
@@ -53,13 +60,17 @@ function MenuScannerScreen() {
   // The photo waiting for the first-scan preference prompt, and a key so each prompt starts empty.
   const [pendingAsset, setPendingAsset] = useState<ImagePickerAsset | null>(null);
   const [promptKey, setPromptKey] = useState(0);
-  const matchedItems = useMemo(() => applyPreferenceMatches(scan.items, preferences), [scan.items, preferences]);
+  const matchedItems = useMemo(
+    () => applyPreferenceMatches(localiseAllergens(scan.items, language), preferences, language),
+    [scan.items, preferences, language],
+  );
   const { profile } = auth;
 
   /** Applies new preferences, and saves them to the account when asked. */
   const updatePreferences = async (next: MenuPreference[], saveToAccount: boolean) => {
     setPreferences(next);
     setPreferenceInput(formatPreferenceInput(next));
+    setCategoryDraft(selectedCategories(next));
     if (!saveToAccount || !profile) return;
     const result = await api.saveProfile(profile.displayName, next);
     if (result.profile) auth.setProfile(result.profile);
@@ -76,8 +87,8 @@ function MenuScannerScreen() {
     setPendingAsset(asset);
   };
 
-  const confirmPrompt = async (input: string, saveForNextTime: boolean) => {
-    const next = parsePreferenceInput(input);
+  const confirmPrompt = async (categories: PreferenceCategory[], input: string, saveForNextTime: boolean) => {
+    const next = buildPreferences(categories, input);
     const asset = pendingAsset;
     setPendingAsset(null);
     await updatePreferences(next, saveForNextTime && next.length > 0);
@@ -249,12 +260,14 @@ function MenuScannerScreen() {
         title={text.analysing}
         messages={scanMessages}
         previewUri={scan.previewUri}
+        note={scan.largeMenu ? text.largeMenuNote : null}
       />
       <PreferencePrompt
         key={`prompt-${promptKey}`}
         visible={pendingAsset !== null}
         text={text}
-        onConfirm={(input, saveForNextTime) => void confirmPrompt(input, saveForNextTime)}
+        language={language}
+        onConfirm={(categories, input, saveForNextTime) => void confirmPrompt(categories, input, saveForNextTime)}
         onCancel={() => setPendingAsset(null)}
       />
       <QrCodeModal url={share.menuUrl} visible={share.qrVisible} text={text} onClose={share.hideQr} />
@@ -265,11 +278,13 @@ function MenuScannerScreen() {
         profile={profile}
         language={language}
         busy={accountBusy}
+        preferenceCategories={categoryDraft}
+        onTogglePreferenceCategory={(category) => setCategoryDraft((current) => toggleCategory(current, category))}
         preferenceInput={preferenceInput}
         preferencePlaceholder={formatPreferenceInput(preferences)}
         onPreferenceInputChange={setPreferenceInput}
         onSavePreferences={(saveToAccount) =>
-          void updatePreferences(parsePreferenceInput(preferenceInput), saveToAccount)
+          void updatePreferences(buildPreferences(categoryDraft, preferenceInput), saveToAccount)
         }
         onSaveDisplayName={saveDisplayName}
         onChooseLanguage={chooseLanguage}

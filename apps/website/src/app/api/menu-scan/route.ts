@@ -9,7 +9,7 @@ import { authenticateMobileRequest } from "@/services/mobile-auth-token";
 import { createGeminiMenuScanner, MenuScannerConfigurationError, MenuScannerOutputLimitError, menuPromptVersion } from "@/services/menu-scanner";
 import { createOpenAiMenuScanner } from "@/services/openai-menu-scanner";
 import { AiScanConfigurationError, orderAiScanProviders, type AiScanProviderConfig } from "@/services/ai-scan-provider";
-import { AllProvidersFailedError, providerTimeoutMilliseconds, scanWithFallback } from "@/services/menu-scan-fallback";
+import { AllProvidersFailedError, isScanTimeout, providerTimeoutMilliseconds, scanWithFallback } from "@/services/menu-scan-fallback";
 import { getMenuScanConfig } from "@/services/menu-scan-config";
 
 export const runtime = "nodejs";
@@ -109,6 +109,8 @@ export async function POST(request: Request): Promise<NextResponse> {
     const cause = error instanceof AllProvidersFailedError ? error.lastError : error;
     if (cause instanceof AiScanConfigurationError || cause instanceof MenuScannerConfigurationError) return apiError(request, 503, "service_unavailable", "AI menu scanning is not configured.");
     if (cause instanceof MenuScannerOutputLimitError) return apiError(request, 422, "menu_too_large", "This menu has too many items to scan all at once. Try scanning one section at a time.");
+    // Usually a menu with so many dishes that the AI could not list them all in time.
+    if (isScanTimeout(cause)) return apiError(request, 504, "scan_timed_out", "This menu took too long to scan. Try scanning one section at a time.");
     return apiError(request, 502, "scan_failed", "AI menu scan failed. Please try again.");
   }
 }

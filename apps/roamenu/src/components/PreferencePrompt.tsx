@@ -1,29 +1,49 @@
+import type { PreferenceCategory } from '@roamenu/contracts';
 import { useState } from 'react';
-import { KeyboardAvoidingView, Modal, Platform, Switch, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import {
+  KeyboardAvoidingView,
+  Modal,
+  Platform,
+  ScrollView,
+  Switch,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  View,
+} from 'react-native';
 import { styles } from '../styles';
 import type { AppText } from '@roamenu/shared-utils/app-text';
+import { PreferenceChoices, toggleCategory } from './PreferenceChoices';
 
 type Props = {
   visible: boolean;
   text: AppText;
-  onConfirm: (input: string, saveForNextTime: boolean) => void;
+  language: string;
+  onConfirm: (categories: PreferenceCategory[], input: string, saveForNextTime: boolean) => void;
   onCancel: () => void;
 };
 
 /** Asks for food preferences before the first scan. Mount it fresh for each prompt so the fields start empty. */
-export function PreferencePrompt({ visible, text, onConfirm, onCancel }: Props) {
+export function PreferencePrompt({ visible, text, language, onConfirm, onCancel }: Props) {
+  const [categories, setCategories] = useState<PreferenceCategory[]>([]);
   const [input, setInput] = useState('');
   const [saveForNextTime, setSaveForNextTime] = useState(true);
 
   return (
     <Modal visible={visible} transparent animationType="slide" onRequestClose={onCancel}>
       <KeyboardAvoidingView style={styles.modalOverlay} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
-        <View style={styles.preferenceModal}>
+        <ScrollView style={styles.preferenceModal} contentContainerStyle={styles.preferenceModalContent}>
           <Text style={styles.modalTitle}>{text.beforeScan}</Text>
           <Text style={styles.modalText}>{text.promptHint}</Text>
           <View style={styles.allergyNotice}>
             <Text style={styles.allergyNoticeText}>{text.allergyDisclaimer}</Text>
           </View>
+          <Text style={styles.cardHint}>{text.preferenceHint}</Text>
+          <PreferenceChoices
+            language={language}
+            selected={categories}
+            onToggle={(category) => setCategories((current) => toggleCategory(current, category))}
+          />
           <TextInput
             value={input}
             onChangeText={setInput}
@@ -35,13 +55,13 @@ export function PreferencePrompt({ visible, text, onConfirm, onCancel }: Props) 
             <Text style={styles.cardHint}>{text.saveNextTime}</Text>
             <Switch value={saveForNextTime} onValueChange={setSaveForNextTime} />
           </View>
-          <TouchableOpacity style={styles.confirmButton} onPress={() => onConfirm(input, saveForNextTime)}>
+          <TouchableOpacity style={styles.confirmButton} onPress={() => onConfirm(categories, input, saveForNextTime)}>
             <Text style={styles.confirmButtonText}>{text.scanMenu}</Text>
           </TouchableOpacity>
           <TouchableOpacity onPress={onCancel}>
             <Text style={styles.cancelText}>{text.cancel}</Text>
           </TouchableOpacity>
-        </View>
+        </ScrollView>
       </KeyboardAvoidingView>
     </Modal>
   );

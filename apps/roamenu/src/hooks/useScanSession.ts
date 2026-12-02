@@ -58,26 +58,14 @@ async function prepareImage(asset: ImagePickerAsset) {
   return rendered.saveAsync({ compress: 0.82, format: ImageManipulator.SaveFormat.JPEG });
 }
 
-function confirmLargeMenu(text: AppText): Promise<boolean> {
-  return new Promise((resolve) => {
-    Alert.alert(
-      text.largeMenuTitle,
-      text.largeMenuMessage,
-      [
-        { text: text.cancel, style: 'cancel', onPress: () => resolve(false) },
-        { text: text.scanAnyway, onPress: () => resolve(true) },
-      ],
-      { cancelable: false },
-    );
-  });
-}
-
 /** The menu being viewed, how it was scanned, and the saved copy of the most recent scan. */
 export function useScanSession(language: SharedLanguage, text: AppText) {
   const [scan, setScan] = useState<ScanState>({ ...emptyScan, resultKey: 0 });
   const [recentScan, setRecentScan] = useState<SavedScan | null>(null);
   const [loading, setLoading] = useState(false);
   const [previewUri, setPreviewUri] = useState<string | null>(null);
+  // Set while scanning a photo with a lot of text, so the progress screen can say it may take longer.
+  const [largeMenu, setLargeMenu] = useState(false);
 
   const showResults = (next: Omit<ScanState, 'resultKey'>) =>
     setScan((current) => ({ ...next, resultKey: current.resultKey + 1 }));
@@ -198,7 +186,7 @@ export function useScanSession(language: SharedLanguage, text: AppText) {
     try {
       const image = await prepareImage(asset);
       const ocr = await inspectMenuImage(image.uri, image.width, image.height);
-      if (ocr?.dense && !(await confirmLargeMenu(text))) return;
+      setLargeMenu(ocr?.dense ?? false);
       const result = await api.scanMenu(image.uri, getScanLanguage(language));
       if (!result.error && ocr) {
         result.items = result.items.map((item) =>
@@ -211,6 +199,7 @@ export function useScanSession(language: SharedLanguage, text: AppText) {
     } finally {
       setLoading(false);
       setPreviewUri(null);
+      setLargeMenu(false);
     }
   };
 
@@ -247,6 +236,7 @@ export function useScanSession(language: SharedLanguage, text: AppText) {
     recentScan,
     loading,
     previewUri,
+    largeMenu,
     scanImage,
     restoreRecentScan,
     closeResults,

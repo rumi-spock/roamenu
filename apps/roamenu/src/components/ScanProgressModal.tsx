@@ -3,10 +3,17 @@ import { ActivityIndicator, Animated, Image, Modal, Text, View } from 'react-nat
 import { scanStatusMessage } from '../menu-domain';
 import { styles } from '../styles';
 
-type Props = { visible: boolean; title: string; messages: readonly string[]; previewUri: string | null };
+type Props = {
+  visible: boolean;
+  title: string;
+  messages: readonly string[];
+  previewUri: string | null;
+  /** A line that stays under the progress messages, for example that a large menu may take longer. */
+  note?: string | null;
+};
 
 /** Shows the photo being scanned with a moving laser line and progress messages that change every few seconds. */
-export function ScanProgressModal({ visible, title, messages, previewUri }: Props) {
+export function ScanProgressModal({ visible, title, messages, previewUri, note }: Props) {
   const [messageIndex, setMessageIndex] = useState(0);
   const [laserProgress] = useState(() => new Animated.Value(0));
   const laserOffset = useMemo(
@@ -47,6 +54,7 @@ export function ScanProgressModal({ visible, title, messages, previewUri }: Prop
             <Animated.View style={[styles.scanLaserLine, { transform: [{ translateY: laserOffset }] }]} />
           </View>
           <Text style={styles.scanModalText}>{scanStatusMessage(messages, messageIndex)}</Text>
+          {note ? <Text style={styles.scanModalNote}>{note}</Text> : null}
         </View>
       </View>
     </Modal>

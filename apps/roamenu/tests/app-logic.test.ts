@@ -134,7 +134,10 @@ describe('preferences', () => {
       { id: 'p-2', label: 'dairy' },
     ]);
     expect(parsePreferenceInput(' , ')).toEqual([]);
-    expect(formatPreferenceInput(parsePreferenceInput('nuts, dairy', 'p'))).toBe('nuts, dairy');
+    expect(formatPreferenceInput(parsePreferenceInput('garlic, coriander', 'p'))).toBe('garlic, coriander');
+    // Categories are shown as choices, not in the text field.
+    expect(formatPreferenceInput(parsePreferenceInput('nuts, garlic', 'p'))).toBe('garlic');
+    expect(parsePreferenceInput('大蒜、香菜', 'p').map((preference) => preference.label)).toEqual(['大蒜', '香菜']);
   });
 });
 

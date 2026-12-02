@@ -1,3 +1,5 @@
+import { readDietaryTags, type DietaryTag } from './dietary';
+
 /** Where a dish appears on the menu photo, as fractions (0–1) of the image size. */
 export type MenuItemBounds = { x: number; y: number; width: number; height: number };
 
@@ -13,7 +15,13 @@ export type MenuItem = {
   translatedName: string;
   pronunciation: string | null;
   description: string;
+  /**
+   * Allergen names in the scan's language, for display. Since tags were added, the server writes
+   * them from `tags`; apps that know `tags` show those instead, in their own language.
+   */
   allergens: string[];
+  /** What the dish contains, from a fixed list. Absent in data from before December 2026. */
+  tags?: DietaryTag[];
   section: number | null;
   bounds: MenuItemBounds | null;
   /**
@@ -167,6 +175,7 @@ export function normaliseSharedMenu(value: unknown): SharedMenu {
         .filter((allergen): allergen is string => typeof allergen === 'string')
         .slice(0, limits.allergens)
         .map((allergen) => truncate(allergen, limits.allergen)),
+      ...(Array.isArray(source.tags) ? { tags: readDietaryTags(source.tags) } : {}),
       section:
         typeof source.section === 'number' && Number.isInteger(source.section) && source.section >= 0
           ? source.section

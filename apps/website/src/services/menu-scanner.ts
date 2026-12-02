@@ -1,5 +1,6 @@
 import { menuScanLanguageNames, type MenuScanLanguage } from "@/lib/language";
-import { readPriceMinor, type MenuItem, type MenuItemBounds, type MenuScanResult } from "@roamenu/contracts";
+import { dietaryTagDefinitions, dietaryTags, displayDietaryTags, readDietaryTags, readPriceMinor, type DietaryTag, type MenuItem, type MenuItemBounds, type MenuScanResult } from "@roamenu/contracts";
+import { dietaryLabel } from "@roamenu/shared-utils/dietary-labels";
 import { logDebug } from "@/lib/observability";
 import { getMenuScanConfig } from "./menu-scan-config";
 
@@ -10,7 +11,7 @@ export type MenuScanInput = { mimeType: string; dataBase64: string; language: Me
  * Identifies the prompt and response schema in logs, so scan quality can be compared across
  * changes. Change it whenever menuPrompt() or the response schemas change.
  */
-export const menuPromptVersion = "2026-12-02.1";
+export const menuPromptVersion = "2026-12-02.2";
 export type { MenuItemBounds, MenuScanResult };
 export type MenuScanItem = MenuItem;
 export type MenuScanUsage = { inputTokens?: number; outputTokens?: number; totalTokens?: number };
@@ -61,18 +62,21 @@ export function createGeminiMenuScanner(apiKey: string | undefined, model = "gem
       const text = body.candidates?.[0]?.content?.parts?.map((part) => part.text ?? "").join("").trim();
       if (!text) throw new Error("Gemini returned no menu data");
       logDebug("gemini_menu_provider_response", { model, responseText: text, usage: scanner.usage });
-      return normaliseMenuPayload(JSON.parse(text) as unknown);
+      return normaliseMenuPayload(JSON.parse(text) as unknown, input.language);
     },
   };
   return scanner;
 }
 
+/** The tags field of the response schemas: codes from the fixed list, never free text. */
+export const dietaryTagsJsonSchema = { type: "array", items: { type: "string", enum: [...dietaryTags] } } as const;
+
 export function menuResponseJsonSchema(includeBounds = true) {
-  const required = ["number", "priceMinor", "originalName", "translatedName", "pronunciation", "description", "allergens", "section", "isSetMenu", "hasPhoto", ...(includeBounds ? ["bounds"] : [])];
+  const required = ["number", "priceMinor", "originalName", "translatedName", "pronunciation", "description", "tags", "section", "isSetMenu", "hasPhoto", ...(includeBounds ? ["bounds"] : [])];
   const properties = {
     isSetMenu: { type: "boolean" },
     hasPhoto: { type: "boolean" },
-    number: { type: ["string", "null"] }, priceMinor: { type: ["integer", "null"] }, originalName: { type: "string" }, translatedName: { type: "string" }, pronunciation: { type: ["string", "null"] }, description: { type: "string" }, allergens: { type: "array", items: { type: "string" } }, section: { type: ["integer", "null"] },
+    number: { type: ["string", "null"] }, priceMinor: { type: ["integer", "null"] }, originalName: { type: "string" }, translatedName: { type: "string" }, pronunciation: { type: ["string", "null"] }, description: { type: "string" }, tags: dietaryTagsJsonSchema, section: { type: ["integer", "null"] },
     ...(includeBounds ? { bounds: { type: "object", additionalProperties: false, required: ["x", "y", "width", "height"], properties: { x: { type: "number" }, y: { type: "number" }, width: { type: "number" }, height: { type: "number" } } } } : {}),
   };
   return {
@@ -88,14 +92,25 @@ function baseMenuPrompt(language: MenuScanLanguage, includeBounds = true): strin
   const boundsInstruction = includeBounds
     ? " Include bounds for every visible dish as an object with normalized x, y, width, and height values between 0 and 1."
     : " Do not include bounds or any image-coordinate data.";
-  return `Analyse this restaurant menu from top to bottom and return JSON only. CURRENCY RULE - follow this before all other instructions: determine currency only from marks or ISO codes visibly printed on the menu. If the menu shows a price such as "12.50" or "12,50" with no currency mark or code, return currency: null and currencyEvidence: null. Never default to USD, US$, EUR, GBP, or any other currency. For "£12.50", return currency: "GBP" and currencyEvidence: "£". For "12.50 EUR", return currency: "EUR" and currencyEvidence: "EUR". A bare "$" is ambiguous and must not be converted to USD unless the menu explicitly prints "USD" or "US$". First inspect the entire image and count every distinct visible dish, then output one item for each dish. Do not stop after the first section, sample items, summarize, merge dishes, or omit items because the menu is long. The number of output items MUST match the number of distinct visible dishes. The target language is ${menuScanLanguageNames[language]}. The translatedName, description, allergens, and every section translatedName MUST be written in ${menuScanLanguageNames[language]}, even when the source menu uses another language. Do not leave translated fields in English or copy the original name into translatedName unless the dish name is genuinely the same in ${menuScanLanguageNames[language]}. Preserve original dish names exactly where legible in originalName. Set currency to an ISO 4217 code only when a visible currency symbol or code clearly identifies it. Set currencyEvidence to the exact visible symbol or code that proves the currency, or null when no currency symbol or code is visible. A numeric amount by itself is not currency evidence. If currencyEvidence is null, currency MUST be null. Never infer currency from the user's location, language, restaurant location, or a guess. When currency is null, still return visible numeric prices in priceMinor using 100 units per whole unit so the app can show the value without a currency symbol. Group dishes under visible menu headings such as Starters, Main courses, Desserts, or Drinks. Use the zero-based section index in section, or null when no heading is visible. Each item must include number, priceMinor, originalName, translatedName, pronunciation, description, allergens, and section.${boundsInstruction} Use null when a number, price, or pronunciation is not visible. If an allergen or description is inferred from common dish knowledge rather than visible text, still include it but be conservative.`;
+  return `Analyse this restaurant menu from top to bottom and return JSON only. CURRENCY RULE - follow this before all other instructions: determine currency only from marks or ISO codes visibly printed on the menu. If the menu shows a price such as "12.50" or "12,50" with no currency mark or code, return currency: null and currencyEvidence: null. Never default to USD, US$, EUR, GBP, or any other currency. For "£12.50", return currency: "GBP" and currencyEvidence: "£". For "12.50 EUR", return currency: "EUR" and currencyEvidence: "EUR". A bare "$" is ambiguous and must not be converted to USD unless the menu explicitly prints "USD" or "US$". First inspect the entire image and count every distinct visible dish, then output one item for each dish. Do not stop after the first section, sample items, summarize, merge dishes, or omit items because the menu is long. The number of output items MUST match the number of distinct visible dishes. The target language is ${menuScanLanguageNames[language]}. The translatedName, description, and every section translatedName MUST be written in ${menuScanLanguageNames[language]}, even when the source menu uses another language. Do not leave translated fields in English or copy the original name into translatedName unless the dish name is genuinely the same in ${menuScanLanguageNames[language]}. Preserve original dish names exactly where legible in originalName. Set currency to an ISO 4217 code only when a visible currency symbol or code clearly identifies it. Set currencyEvidence to the exact visible symbol or code that proves the currency, or null when no currency symbol or code is visible. A numeric amount by itself is not currency evidence. If currencyEvidence is null, currency MUST be null. Never infer currency from the user's location, language, restaurant location, or a guess. When currency is null, still return visible numeric prices in priceMinor using 100 units per whole unit so the app can show the value without a currency symbol. Group dishes under visible menu headings such as Starters, Main courses, Desserts, or Drinks. Use the zero-based section index in section, or null when no heading is visible. Each item must include number, priceMinor, originalName, translatedName, pronunciation, description, tags, and section.${boundsInstruction} Use null when a number, price, or pronunciation is not visible. If a description is inferred from common dish knowledge rather than visible text, still include it but be conservative.`;
 }
+
+// Travellers rely on these tags to avoid foods, so a missed tag is worse than an extra one.
+const tagRule = `TAGS RULE: tags lists what the dish contains, using only these codes: ${dietaryTags.map((tag) => `${tag} (${dietaryTagDefinitions[tag]})`).join("; ")}. Include a tag when the dish visibly or very likely contains it, judging from the name, the description and how the dish is usually made, even when the menu does not list it. Add meat as well as pork, beef or poultry. Use an empty list for drinks or dishes with none of these. Never write allergens or ingredients as free text in tags.`;
 
 export function menuPrompt(language: MenuScanLanguage, includeBounds = true): string {
-  return `${baseMenuPrompt(language, includeBounds)} NUMBERING RULE: Preserve every visible menu item number exactly in number, including punctuation, letters, leading zeroes, and ranges. Do not invent, translate, renumber, or drop an item number. PRICE UNIT RULE: Return priceMinor in the smallest displayed currency unit only for currencies with decimal subdivisions. For currencies with zero decimal places, such as KRW and JPY, return the displayed whole amount unchanged: ₩8,000 must be 8000, not 800000; ¥1,200 must be 1200. For GBP, EUR, and USD, convert 12.50 to 1250. When currency is null, use 100 units per whole unit. SECTION RULE: Return one sections entry for each visible menu heading, in the order used by the zero-based item section index. Set originalName to the heading exactly as printed and translatedName to that heading written in ${menuScanLanguageNames[language]}. Never copy a heading in another language into translatedName. SET MENU RULE: Some prices cover several dishes together: set menus, prix fixe, menu du jour, lunch or tasting menus, "2 courses for 25 / 3 courses for 30", or "choose one starter, one main and one dessert". Never copy such a price onto the individual dishes. Instead, output the set menu itself as one item carrying the price, with isSetMenu: true, with the set's printed name as originalName (or a short description such as "3-course menu" when it has no name), and a description that says what the price includes, such as the number of courses. When the set has several prices (for example 2 or 3 courses), output one item per price. Then output each dish of the set as its own item with priceMinor: null, unless the menu prints a separate price or supplement for that dish. Put the set item first, and give the set and its dishes the set's section; when the set has no printed heading, add a sections entry named after the set. Set isSetMenu: false on every item that is not a set menu. PHOTO RULE: set hasPhoto: true only when the menu itself shows a photo or picture of that specific dish; otherwise hasPhoto: false. PRONUNCIATION RULE: pronunciation is a simple guide to saying originalName aloud, written for a ${menuScanLanguageNames[language]} reader: use the writing system that reader reads naturally (for example Latin letters for English or Spanish, Cyrillic for Russian, Greek letters for Greek, Arabic script for Arabic, katakana for Japanese, Hangul for Korean, Chinese characters for Chinese) and spell the sounds the way that reader would say them. Use null when originalName is already written in ${menuScanLanguageNames[language]}.`;
+  return `${baseMenuPrompt(language, includeBounds)} NUMBERING RULE: Preserve every visible menu item number exactly in number, including punctuation, letters, leading zeroes, and ranges. Do not invent, translate, renumber, or drop an item number. PRICE UNIT RULE: Return priceMinor in the smallest displayed currency unit only for currencies with decimal subdivisions. For currencies with zero decimal places, such as KRW and JPY, return the displayed whole amount unchanged: ₩8,000 must be 8000, not 800000; ¥1,200 must be 1200. For GBP, EUR, and USD, convert 12.50 to 1250. When currency is null, use 100 units per whole unit. SECTION RULE: Return one sections entry for each visible menu heading, in the order used by the zero-based item section index. Set originalName to the heading exactly as printed and translatedName to that heading written in ${menuScanLanguageNames[language]}. Never copy a heading in another language into translatedName. SET MENU RULE: Some prices cover several dishes together: set menus, prix fixe, menu du jour, lunch or tasting menus, "2 courses for 25 / 3 courses for 30", or "choose one starter, one main and one dessert". Never copy such a price onto the individual dishes. Instead, output the set menu itself as one item carrying the price, with isSetMenu: true, with the set's printed name as originalName (or a short description such as "3-course menu" when it has no name), and a description that says what the price includes, such as the number of courses. When the set has several prices (for example 2 or 3 courses), output one item per price. Then output each dish of the set as its own item with priceMinor: null, unless the menu prints a separate price or supplement for that dish. Put the set item first, and give the set and its dishes the set's section; when the set has no printed heading, add a sections entry named after the set. Set isSetMenu: false on every item that is not a set menu. PHOTO RULE: set hasPhoto: true only when the menu itself shows a photo or picture of that specific dish; otherwise hasPhoto: false. PRONUNCIATION RULE: pronunciation is a simple guide to saying originalName aloud, written for a ${menuScanLanguageNames[language]} reader: use the writing system that reader reads naturally (for example Latin letters for English or Spanish, Cyrillic for Russian, Greek letters for Greek, Arabic script for Arabic, katakana for Japanese, Hangul for Korean, Chinese characters for Chinese) and spell the sounds the way that reader would say them. Use null when originalName is already written in ${menuScanLanguageNames[language]}. ${tagRule}`;
 }
 
-export function normaliseMenuPayload(value: unknown): MenuScanResult {
+/**
+ * Allergen names for display, in the scan language. Taken from tags so the AI need not write them;
+ * older app builds and the shared-menu page show these.
+ */
+function allergenNames(tags: DietaryTag[], language: string): string[] {
+  return displayDietaryTags(tags).map((tag) => dietaryLabel(tag, language));
+}
+
+export function normaliseMenuPayload(value: unknown, language = "en"): MenuScanResult {
   const record = isRecord(value) ? value : {};
   const rawItems = Array.isArray(record.items) ? record.items : [];
   return {
@@ -108,6 +123,7 @@ export function normaliseMenuPayload(value: unknown): MenuScanResult {
     items: rawItems.map((item, index) => {
       if (Array.isArray(item)) return normaliseMenuTuple(item, index);
       const entry = isRecord(item) ? item : {};
+      const tags = readDietaryTags(entry.tags) ?? [];
       return {
         id: `menu-item-${index}`,
         number: typeof entry.number === "string" ? entry.number : null,
@@ -116,7 +132,8 @@ export function normaliseMenuPayload(value: unknown): MenuScanResult {
         translatedName: text(entry.translatedName),
         pronunciation: typeof entry.pronunciation === "string" ? entry.pronunciation : null,
         description: text(entry.description),
-        allergens: Array.isArray(entry.allergens) ? entry.allergens.filter((allergen): allergen is string => typeof allergen === "string").slice(0, 12) : [],
+        allergens: allergenNames(tags, language),
+        tags,
         section: normaliseSection(entry.section),
         bounds: normaliseBounds(entry.bounds),
         ...(entry.isSetMenu === true ? { isSetMenu: true } : {}),

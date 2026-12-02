@@ -1,4 +1,4 @@
-import { menuPrompt, normaliseMenuPayload, type MenuScanInput, type MenuScanResult, type MenuScanner, type MenuScanUsage, MenuScannerConfigurationError, MenuScannerOutputLimitError, MenuScannerProviderError } from "./menu-scanner";
+import { dietaryTagsJsonSchema, menuPrompt, normaliseMenuPayload, type MenuScanInput, type MenuScanResult, type MenuScanner, type MenuScanUsage, MenuScannerConfigurationError, MenuScannerOutputLimitError, MenuScannerProviderError } from "./menu-scanner";
 import { logDebug } from "@/lib/observability";
 import { getMenuScanConfig } from "./menu-scan-config";
 
@@ -7,13 +7,13 @@ const defaultRequestTimeoutMilliseconds = 180_000;
 const defaultImageDetail = "low";
 
 function openAiMenuResponseJsonSchema(includeBounds: boolean) {
-  const required = ["number", "priceMinor", "originalName", "translatedName", "pronunciation", "description", "allergens", "section", "isSetMenu", "hasPhoto", ...(includeBounds ? ["bounds"] : [])];
+  const required = ["number", "priceMinor", "originalName", "translatedName", "pronunciation", "description", "tags", "section", "isSetMenu", "hasPhoto", ...(includeBounds ? ["bounds"] : [])];
   const properties = {
     isSetMenu: { type: "boolean" },
     hasPhoto: { type: "boolean" },
     number: { anyOf: [{ type: "string" }, { type: "null" }] },
     priceMinor: { anyOf: [{ type: "integer" }, { type: "null" }] },
-    originalName: { type: "string" }, translatedName: { type: "string" }, pronunciation: { anyOf: [{ type: "string" }, { type: "null" }] }, description: { type: "string" }, allergens: { type: "array", items: { type: "string" } }, section: { anyOf: [{ type: "integer" }, { type: "null" }] },
+    originalName: { type: "string" }, translatedName: { type: "string" }, pronunciation: { anyOf: [{ type: "string" }, { type: "null" }] }, description: { type: "string" }, tags: dietaryTagsJsonSchema, section: { anyOf: [{ type: "integer" }, { type: "null" }] },
     ...(includeBounds ? { bounds: { type: "object", additionalProperties: false, required: ["x", "y", "width", "height"], properties: { x: { type: "number" }, y: { type: "number" }, width: { type: "number" }, height: { type: "number" } } } } : {}),
   };
   return {
@@ -59,7 +59,7 @@ export function createOpenAiMenuScanner(apiKey: string | undefined, model = defa
       const text = body.choices?.[0]?.message?.content?.trim();
       if (!text) throw new Error("OpenAI returned no menu data");
       logDebug("openai_menu_provider_response", { model, responseText: text, usage: scanner.usage });
-      return normaliseMenuPayload(JSON.parse(text) as unknown);
+      return normaliseMenuPayload(JSON.parse(text) as unknown, input.language);
     },
   };
   return scanner;

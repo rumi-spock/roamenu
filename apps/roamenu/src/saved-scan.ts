@@ -1,4 +1,4 @@
-import { readPriceMinor } from '@roamenu/contracts';
+import { readDietaryTags, readPriceMinor } from '@roamenu/contracts';
 import type { MenuItem, MenuItemBounds } from './menu-domain';
 
 // The most recent scan is kept on the device so it can be reopened later.
@@ -45,6 +45,8 @@ function parseItem(value: unknown, index: number): SavedMenuItem | null {
     pronunciation: stringOr(value.pronunciation, null),
     description: stringOr(value.description, ''),
     allergens: strings(value.allergens),
+    // Absent on scans saved before tags.
+    ...(Array.isArray(value.tags) ? { tags: readDietaryTags(value.tags) } : {}),
     section: numberOr(value.section, null),
     bounds: parseBounds(value.bounds),
     ...(value.isSetMenu === true ? { isSetMenu: true } : {}),

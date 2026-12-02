@@ -134,6 +134,27 @@ describe("menu scan bounds", () => {
     expect(shared.items[1]).not.toHaveProperty("isSetMenu");
   });
 
+  it("asks for tags from the fixed list and writes allergen names from them", () => {
+    expect(menuResponseJsonSchema().properties.items.items.required).toContain("tags");
+    expect(menuResponseJsonSchema().properties.items.items.required).not.toContain("allergens");
+    expect(menuPrompt("en")).toContain("crustaceans (prawns, shrimp");
+    const result = normaliseMenuPayload({
+      items: [
+        { originalName: "Lubina", translatedName: "Lubina a la sal", tags: ["fish", "fish", "garlic"], allergens: ["ajo"] },
+        { originalName: "Jamón", translatedName: "Jamón", tags: ["meat", "pork"] },
+        { originalName: "Agua", translatedName: "Agua" },
+      ],
+    }, "es");
+    expect(result.items.map((item) => item.tags)).toEqual([["fish"], ["meat", "pork"], []]);
+    expect(result.items.map((item) => item.allergens)).toEqual([["Pescado"], ["Cerdo"], []]);
+  });
+
+  it("keeps known tags on shared menus, and accepts menus shared before tags", () => {
+    const shared = normaliseMenu({ ...menu, items: [{ ...menu.items[0], tags: ["dairy", "nonsense"] }, { ...menu.items[0], id: "2" }] });
+    expect(shared.items[0].tags).toEqual(["dairy"]);
+    expect(shared.items[1]).not.toHaveProperty("tags");
+  });
+
   it("accepts the old price field name from the AI provider", () => {
     const result = normaliseMenuPayload({ items: [{ originalName: "Sopa", translatedName: "Soup", priceInPence: 450 }] });
     expect(result.items[0]?.priceMinor).toBe(450);

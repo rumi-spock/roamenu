@@ -239,7 +239,7 @@ function SpeakButton({ name, text, speak }: { name: string; text: AppText; speak
       accessibilityLabel={formatAppText(text.speak, { name })}
       hitSlop={8}
     >
-      <Icon name="speaker" size={16} color={colors.teal} />
+      <Icon name="speaker" size={20} color={colors.teal} />
     </TouchableOpacity>
   );
 }
@@ -316,12 +316,11 @@ const MenuItemRow = memo(function MenuItemRow({
   return (
     <View style={[styles.dishRow, warning && styles.dishRowWarning]}>
       <View style={styles.dishBody}>
-        <Text style={styles.dishName}>
-          {item.number ? <Text style={styles.dishNumber}>{item.number} </Text> : null}
-          {item.translatedName}
-        </Text>
-        <View style={styles.originalRow}>
-          <SpeakButton name={item.originalName} text={text} speak={speak} />
+        <View style={styles.dishNameRow}>
+          <Text style={[styles.dishName, styles.dishNameShrink]}>
+            {item.number ? <Text style={styles.dishNumber}>{item.number} </Text> : null}
+            {item.translatedName}
+          </Text>
           {/* Dishes the menu already pictures need no photo search. */}
           {item.hasPhoto ? null : (
             <TouchableOpacity
@@ -331,9 +330,12 @@ const MenuItemRow = memo(function MenuItemRow({
               accessibilityLabel={`${text.photos}: ${item.originalName}`}
               hitSlop={8}
             >
-              <Icon name="image" size={16} color={colors.teal} />
+              <Icon name="dishSearch" size={20} color={colors.teal} />
             </TouchableOpacity>
           )}
+        </View>
+        <View style={styles.originalRow}>
+          <SpeakButton name={item.originalName} text={text} speak={speak} />
           <Text style={styles.originalName}>
             {item.originalName}
             {item.pronunciation ? <Text style={styles.pronunciation}> · {item.pronunciation}</Text> : null}

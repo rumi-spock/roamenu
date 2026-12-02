@@ -156,10 +156,10 @@ Moved to [development.md](development.md#phone-builds-without-using-expos-build-
    - An "Open in Roamenu" button, plus store links once `NEXT_PUBLIC_IOS_APP_STORE_URL` and `NEXT_PUBLIC_ANDROID_PLAY_STORE_URL` are set.
    - Never indexed (`noindex, nofollow`). Expired and unknown links get a friendly page with status 404.
    - The page text is English. See [Later](#later) for showing it in the reader's language.
-2. **Structured allergens.**
-   - The AI returns the 14 EU allergen codes.
-   - Preferences come from a picker (the 14 allergens, common diets, plus free text).
-   - Match on codes first, with text matching as a fallback. Keep the text matching broad: whole-word matching would miss "walnuts" and compound words.
+2. **Structured allergens.** Done (prompt version `2026-12-02.2`).
+   - The AI returns the 14 EU allergen codes plus meat, pork, beef, poultry and alcohol, as `tags`.
+   - Preferences come from a picker (`preferenceCategories`, such as seafood = fish, crustaceans and molluscs), plus free text. Typed text that names a category in any app language counts as that category, so preferences saved before the picker still work.
+   - Match on codes first, with text matching as a fallback for typed preferences and scans from before tags. Keep the text matching broad: whole-word matching would miss "walnuts" and compound words.
 3. **AI reliability.**
    - **Built, switched off:** a failed scan can fall back to the other configured provider with the time that is left (`src/services/menu-scan-fallback.ts`; a menu too large for the output budget is not retried; a scan that falls back is paid for twice). It stays off (`MENU_SCAN_PROVIDER_FALLBACK_ENABLED`, default `0`) until it becomes its own feature: choose the backup provider, and give it a prompt tuned for it rather than the Gemini prompt. Then switch the setting on, or rework the module.
    - **Done:** logs include `promptVersion` (`menuPromptVersion` in `menu-scanner.ts`) and whether a fallback happened (`fallback: true` on `menu_scan_completed`; each failed attempt logs `menu_scan_provider_failed`).
@@ -191,6 +191,13 @@ Moved to [development.md](development.md#phone-builds-without-using-expos-build-
 - **Account linking.** One person using Google, Apple and email currently gets three accounts and three quotas. Add `users` and `user_identities` tables, and link accounts by verified email before public launch.
 - **Stronger abuse protection than IP addresses:** email verification for password accounts, and Apple App Attest / Google Play Integrity.
 - **Generated native folders.** Try `npx expo prebuild --clean` on a branch, and stop committing `ios/` and `android/` if the result shows no hand-made edits.
+- **Build and release without EAS.** For now the app is built and submitted with EAS. Later, build locally (Xcode archive for iOS, `./gradlew bundleRelease` for Android) and upload to App Store Connect and Play Console directly. Keep the Expo libraries; only EAS goes. What EAS does today that must move:
+  - **Build settings:** the `EXPO_PUBLIC_*` values live only in `apps/roamenu/eas.json`. Move them to `apps/roamenu/.env.production`, or a local release build opens on the missing-API-URL screen.
+  - **Android signing:** `android/app/build.gradle` signs release builds with the debug keystore. Create an upload keystore, keep it outside the repository, and read its path and passwords from `~/.gradle/gradle.properties`. Use Play App Signing.
+  - **Build numbers:** EAS increments them (`appVersionSource: remote`, `autoIncrement`). Add a script that bumps Android `versionCode` and the iOS build number before each upload.
+  - **iOS certificates:** use Xcode automatic signing with the Apple Developer account instead of EAS-managed credentials.
+  - **Google sign-in on Android:** the Android OAuth client is tied to the signing certificate's SHA-1. Add the Play App Signing SHA-1 (and the upload key's) in Google Cloud, or sign-in fails in store builds.
+  - Write the steps in `docs/release.md`.
 - **Error reporting.** Add Sentry (or similar) to both apps and the website before launch.
 - **Database provider.** Roamenu's needs are small (well under 100 MB at 1,000 users and 100 scans a day). A serverless Postgres such as Neon, with its connection pooler and preview branches, would suit it. Update the privacy policy, which names Aiven, if the provider changes.
 - **Migration table name.** Rename `schema_migrations` to `roamenu_schema_migrations`, so a database used by another tool can't confuse the runner. A stale table from an earlier, uncommitted attempt blocked the first migration of `roamenu_local`.

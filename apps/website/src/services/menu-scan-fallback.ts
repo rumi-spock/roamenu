@@ -42,6 +42,11 @@ type Options = {
   now?: () => number;
 };
 
+/** True when a provider request was stopped by its timeout (fetch rejects with a `TimeoutError`). */
+export function isScanTimeout(error: unknown): boolean {
+  return error instanceof Error && error.name === "TimeoutError";
+}
+
 export function providerTimeoutMilliseconds(provider: AiScanProviderConfig): number {
   return provider.provider === "openai" ? openAiMenuTimeoutMilliseconds() : geminiMenuTimeoutMilliseconds();
 }
