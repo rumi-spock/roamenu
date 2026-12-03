@@ -17,7 +17,8 @@ Status: planned, not started. Last updated 2026-12-02. The owner app (`apps/rest
 | Menus | Several menus per restaurant (for example Lunch, Dinner, Drinks). |
 | Accounts | Same database, same accounts and login tokens, same API as the consumer app. |
 | Account deletion | Blocked while the user owns restaurants: the app asks them to delete their restaurants (and all their data) first. |
-| Business model | Paid subscription with a one-month free trial. |
+| Business model | Monthly subscription per account, from $5, with a one-month free trial (see [Plans](#plans)). |
+| After a subscription ends | Guest pages stay online for 30 days, then go offline. |
 
 ## Data flow
 
@@ -50,14 +51,16 @@ New numbered migrations in `apps/website/src/db/migrations.ts`, with memory stor
 
 ```
 restaurants             id (short, permanent, used in the QR), slug, name, source_language, currency,
-                        created_at, deleted_at
+                        languages (the guest languages the owner chose), created_at, deleted_at
 restaurant_members      restaurant_id, user_id, role ('owner' now, 'staff' later)
 menus                   id, restaurant_id, name, position, created_at
 menu_drafts             menu_id, draft_json (source language, stable entry IDs), updated_at
 menu_translations       menu_id, entry_id, language, fields_json, source_hash, origin ('ai' | 'owner'),
                         status ('ok' | 'failed'), updated_at
 menu_versions           id, menu_id, published_at, published_json (source and all languages, ready to serve)
-restaurant_entitlements restaurant_id or user_id, plan, trial_ends_at, active_until, store, store_reference
+account_subscriptions   user_id, plan ('languages_10' | 'languages_20' | 'languages_all'), trial_ends_at,
+                        active_until, store, store_reference, updated_at
+usage_periods           user_id, period_start, period_end, scans_used, edits_used
 ```
 
 - The draft JSON follows the menu types in `packages/contracts`. Only one row per entry and language is translated, which keeps per-dish syncing and overrides simple.
@@ -80,21 +83,61 @@ All routes require the bearer token and restaurant membership, except the public
 
 - New error codes go in `packages/contracts/src/api.ts`, with translated messages in each app.
 - `DELETE /api/profile` returns a new code, such as `owns_restaurants`, while the user owns any restaurant.
-- Scan, sync and publish require an active trial or subscription.
+- Scan, sync and publish require an active trial or subscription, and check the plan's allowance (`scan_allowance_used`, `edit_allowance_used`, `language_limit_reached`).
+- `PUT /api/restaurants/:id/languages` sets the guest languages, up to the plan's limit.
 
 ## Guest page
 
 - **URL:** `roamenu.com/r/<id>`, where `<id>` is short and permanent because it is printed on tables. An optional readable form, `/r/<id>/<slug>`, redirects if the name changes. `/r/<id>?menu=<menuId>` opens one menu directly.
-- **Language:** the `?lang=` setting, then a cookie, then the browser's `Accept-Language`, then the source language. The switcher updates the URL and cookie. Arabic uses `textDirection`. Each dish shows the translated name with the original underneath.
+- **Language:** the `?lang=` setting, then a cookie, then the browser's `Accept-Language`, then English if the owner chose it, then the source language. Only the owner's chosen languages are offered. The switcher updates the URL and cookie. Arabic uses `textDirection`. Each dish shows the translated name with the original underneath.
 - **Several menus** appear as tabs, in the owner's order.
 - **Caching:** rendered on the server and cached per restaurant and language, then refreshed on publish. Read the caching guide in `apps/website/node_modules/next/dist/docs/` when building it.
 - **Indexable**, unlike share links. It carries a small Roamenu app banner with store links. Later, a universal link opens it in the Roamenu app.
 
-## Subscriptions
+## Plans
 
-- **Stores:** subscriptions unlock app features, so on iOS and Android they must be sold through Apple In-App Purchase and Google Play Billing. Use RevenueCat, as planned for the consumer scan packs ([roadmap](roadmap.md), Phase 6 item 4), and keep the entitlement on the server through RevenueCat webhooks.
-- **Trial:** one month. Start it on the server when the first restaurant is created, with no payment details, and allow one trial per account. A store introductory offer asks for payment details up front; a server-side trial converts fewer owners into payers, but more owners try the app.
+| Plan | Price per month | Guest languages | Menu uploads | Edits |
+|---|---|---|---|---|
+| 10 languages | $5 | 10, chosen by the owner | 1 per month | 10 per month |
+| 20 languages | $6 | 20, chosen by the owner | 1 per month | 10 per month |
+| All languages | $7 | All 31 besides the source (32 in total) | 1 per month | 10 per month |
+
+The subscription belongs to the account. **To confirm:** how many restaurants one subscription covers (assumed: one).
+
+Proposed definitions (**to confirm**):
+
+- **Guest languages exclude the source language**, which is always shown. On the 10-language plan, a Spanish restaurant shows Spanish plus 10 others.
+- **One menu upload is one AI scan of one menu.** All its pages count as one upload, capped at 10 pages. Creating a menu by typing it in uses no upload. Several menus are allowed, but scanning a second menu in the same month uses next month's upload. **Open question:** allow extra uploads in the first month, when a restaurant sets up all its menus?
+- **One edit is one dish (or heading) re-translated by Sync.** Prices, allergens, reordering, deleting and owner-written translations cost nothing, because they need no AI. Ten edits cover small menu changes. A whole-menu change is a new upload.
+- **Adding a guest language** translates the published menu into it and uses no edits. Allow 2 language changes per month, so the limit can't be dodged by rotating languages.
+- **Allowances reset** on the billing date and don't carry over.
+- **Changing plan:**
+  - Upgrading takes effect at once.
+  - When downgrading, the owner picks which languages stay. The others are hidden but kept, so upgrading again needs no new translation.
+- **Trial:** one month on the All-languages plan with the same uploads and edits. When it ends, the owner picks a plan and keeps up to that many languages.
+
+**Costs:**
+
+- Translating a 100-dish menu into 31 languages with a text model costs cents, and a scan costs less than a cent, so the allowances protect margins against misuse rather than everyday use.
+- The stores take 15% in the small-business programmes (30% above $1M a year), so $5 brings in about $4.25.
+- The store price points are $4.99, $5.99 and $6.99.
+
+### Stores and trial
+
+- **Stores:** subscriptions unlock app features, so on iOS and Android they must be sold through Apple In-App Purchase and Google Play Billing. Use RevenueCat, as planned for the consumer scan packs ([roadmap](roadmap.md), Phase 6 item 4), and keep the plan on the server through RevenueCat webhooks.
+  - Create three auto-renewing monthly products in one subscription group, so Apple handles upgrades and downgrades.
+- **Trial:** started on the server when the first restaurant is created, with no payment details; one per account.
 - **Deleting a restaurant does not cancel a store subscription.** The app must say so and link to the store's subscription settings. The server cannot cancel it.
+
+### When a subscription ends
+
+- **Days 1–30 after the trial or subscription ends:**
+  - The guest pages stay online as they were.
+  - The owner can't scan, edit, sync or publish.
+  - The owner app shows a countdown.
+- **After 30 days:**
+  - The guest page shows "This menu is not available right now" with the Roamenu app banner, and status 404 so search engines drop it.
+  - The data is kept, so renewing restores the menus at once. **To confirm:** how long to keep it before deleting (suggested: 12 months, with an email warning), and say so in the privacy policy.
 
 ## Account deletion
 
@@ -134,12 +177,13 @@ Before building it, move what both apps need out of `apps/roamenu` into a shared
 | B. Guest page | `/r/[id]` with menus, language choice, switcher, RTL and caching, first with test data. |
 | C. Owner app MVP | Shared mobile package; sign-in; restaurants and menus; scan; editor; publish; QR code. |
 | D. Translations | Sync route; per-entry hashes; overrides and needs-review; per-language status and retries. |
-| E. Subscriptions | RevenueCat, store products, webhooks, trial expiry screens. |
+| E. Subscriptions | RevenueCat, the three store products, webhooks, allowance counters, language picker limits, the 30-day expiry rule and its screens. |
 | F. Account deletion | `owns_restaurants` flow in both apps; privacy policy update. |
 | Later | Dish photos; sold-out toggle; menu schedules (lunch hours); views per language for owners; staff accounts; web editor for owners. |
 
 ## Open questions
 
-1. **Subscription unit:** is it per account, or per restaurant? It is simplest per account, with a restaurant limit per plan.
-2. **After a trial or subscription ends:** does the guest page stay online (read-only, with no edits), or go offline after a grace period? Printed QR codes favour keeping it online for at least a short grace period.
-3. **Price and plans:** these decide the store products.
+1. **Restaurants per subscription:** one, or several? If several, does each extra restaurant cost the same again?
+2. **First-month uploads:** extra uploads while a restaurant sets up several menus?
+3. **Data after a page goes offline:** how long before it is deleted?
+4. **The proposed definitions** under [Plans](#plans): what counts as an upload, an edit, and a language change.
