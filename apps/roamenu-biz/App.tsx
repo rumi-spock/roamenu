@@ -162,7 +162,7 @@ function SignedIn({ session, appLanguage }: { session: Session; appLanguage: App
       <Screen title={text.appName}>
         <Message kind="error">{errorMessage(failure)}</Message>
         <Button label={text.retry} onPress={() => (restaurantId ? loadDetails() : loadRestaurants())} />
-        <Button kind="link" label={text.account} onPress={() => push({ name: 'account' })} />
+        <Button kind="link" icon="user" label={text.account} onPress={() => push({ name: 'account' })} />
       </Screen>
     );
   }

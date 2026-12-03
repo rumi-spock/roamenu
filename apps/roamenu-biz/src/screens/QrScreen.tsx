@@ -68,9 +68,14 @@ export function QrScreen({ restaurant, onBack }: { restaurant: Restaurant; onBac
       </Card>
       <Text style={styles.muted}>{text.qrHint}</Text>
       <View style={styles.buttons}>
-        <Button label={text.printQr} onPress={() => void print()} />
-        <Button kind="secondary" label={text.shareLink} onPress={() => void Share.share({ message: url, url })} />
-        <Button kind="secondary" label={text.openGuestPage} onPress={() => void Linking.openURL(url)} />
+        <Button icon="print" label={text.printQr} onPress={() => void print()} />
+        <Button
+          kind="secondary"
+          icon="share"
+          label={text.shareLink}
+          onPress={() => void Share.share({ message: url, url })}
+        />
+        <Button kind="secondary" icon="globe" label={text.openGuestPage} onPress={() => void Linking.openURL(url)} />
       </View>
       <Message kind="error">{error}</Message>
     </Screen>

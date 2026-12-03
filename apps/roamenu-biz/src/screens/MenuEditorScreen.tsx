@@ -1,4 +1,5 @@
 import {
+  displayDietaryTags,
   formatMenuPrice,
   type MenuDraft,
   type MenuDraftItem,
@@ -7,7 +8,9 @@ import {
   type RestaurantMenu,
 } from '@roamenu/contracts';
 import { useCallback, useEffect, useState } from 'react';
-import { Alert, Pressable, Text, View } from 'react-native';
+import { dietaryLabel } from '@roamenu/shared-utils/dietary-labels';
+import { Alert, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { colors, Icon } from '../brand';
 import type { ApiFailure, RestaurantDetails } from '../api';
 import { api } from '../config';
 import {
@@ -23,8 +26,21 @@ import {
   updateItem,
 } from '../draft-editing';
 import { pickMenuPhoto } from '../photos';
-import { errorMessage, format, text } from '../text';
-import { Button, Card, Field, Loading, Message, Screen, styles } from '../ui';
+import { errorMessage, format, text, textLanguage } from '../text';
+import {
+  Button,
+  Card,
+  Dock,
+  DockAction,
+  Field,
+  IconButton,
+  Loading,
+  Message,
+  Screen,
+  SectionLabel,
+  serif,
+  styles,
+} from '../ui';
 import { DishEditor } from './DishEditor';
 
 type Props = { details: RestaurantDetails; menuId: string; onChanged: () => void; onBack: () => void };
@@ -233,8 +249,38 @@ export function MenuEditorScreen({ details, menuId, onChanged, onBack }: Props) 
     );
   }
 
+  const statusLine = status
+    ? status.toTranslate > 0
+      ? format(text.toTranslate, { count: status.toTranslate })
+      : text.allTranslated
+    : undefined;
+  const working = busy !== null;
+
   return (
-    <Screen title={menu.name} onBack={onBack} action={<Button kind="link" label="⋯" onPress={menuOptions} />}>
+    <Screen
+      title={menu.name}
+      eyebrow={restaurant.name}
+      meta={statusLine}
+      onBack={onBack}
+      action={<IconButton icon="more" label={text.menuOptions} onPress={menuOptions} />}
+      dock={
+        <Dock>
+          <DockAction icon="camera" label={text.scan} onPress={startScan} disabled={working} />
+          <DockAction
+            icon="sync"
+            label={text.sync}
+            onPress={() => void sync()}
+            disabled={!status || status.toTranslate === 0 || working}
+          />
+          <DockAction
+            icon="send"
+            label={text.publish}
+            onPress={publish}
+            disabled={draft.items.length === 0 || working}
+          />
+        </Dock>
+      }
+    >
       {menuName !== null ? (
         <Card>
           <Field label={text.renameMenu} value={menuName} onChangeText={setMenuName} autoFocus />
@@ -243,41 +289,25 @@ export function MenuEditorScreen({ details, menuId, onChanged, onBack }: Props) 
         </Card>
       ) : null}
 
-      <Card>
-        <Text style={styles.subtitle}>{text.translationsTitle}</Text>
-        {status ? (
-          <>
-            <Text style={styles.body}>
-              {status.toTranslate > 0 ? format(text.toTranslate, { count: status.toTranslate }) : text.allTranslated}
-            </Text>
-            {status.editsNeeded > 0 ? (
-              <Text style={styles.muted}>{format(text.editsNeeded, { count: status.editsNeeded })}</Text>
-            ) : null}
-            {status.needsReview > 0 ? (
-              <Message kind="warning">{format(text.needsReview, { count: status.needsReview })}</Message>
-            ) : null}
-          </>
-        ) : null}
-        <View style={styles.buttons}>
-          <Button
-            kind="secondary"
-            label={text.sync}
-            onPress={() => void sync()}
-            disabled={!status || status.toTranslate === 0 || busy !== null}
-          />
-          <Button label={text.publish} onPress={publish} disabled={draft.items.length === 0 || busy !== null} />
-        </View>
-      </Card>
-
+      {status && status.editsNeeded > 0 ? (
+        <Text style={styles.muted}>{format(text.editsNeeded, { count: status.editsNeeded })}</Text>
+      ) : null}
+      {status && status.needsReview > 0 ? (
+        <Message kind="warning">{format(text.needsReview, { count: status.needsReview })}</Message>
+      ) : null}
       {busy ? <Loading label={busy} /> : null}
       <Message kind="error">{error}</Message>
-      <Message>{notice}</Message>
+      {notice ? <Message kind="warning">{notice}</Message> : null}
 
-      <Button kind="secondary" label={text.scan} onPress={startScan} disabled={busy !== null} />
-      {draft.items.length === 0 ? <Text style={styles.muted}>{text.emptyMenu}</Text> : null}
+      {draft.items.length === 0 ? (
+        <View style={local.empty}>
+          <Text style={styles.body}>{text.emptyMenu}</Text>
+          <Button icon="camera" label={text.scan} onPress={startScan} disabled={working} />
+        </View>
+      ) : null}
 
       {groupDraft(draft).map((group) => (
-        <View key={group.section?.id ?? 'none'} style={{ gap: 4 }}>
+        <View key={group.section?.id ?? 'none'}>
           {group.section ? (
             renamingSection?.id === group.section.id ? (
               <Card>
@@ -297,33 +327,47 @@ export function MenuEditorScreen({ details, menuId, onChanged, onBack }: Props) 
                 />
               </Card>
             ) : (
-              <Pressable onPress={() => group.section && sectionOptions(group.section)} accessibilityRole="button">
-                <Text style={styles.sectionHeading}>{group.section.name} ⋯</Text>
+              <Pressable
+                style={local.sectionRow}
+                onPress={() => group.section && sectionOptions(group.section)}
+                accessibilityRole="button"
+              >
+                <SectionLabel>{group.section.name}</SectionLabel>
+                <Icon name="more" color={colors.muted} />
               </Pressable>
             )
           ) : draft.sections.length > 0 ? (
-            <Text style={styles.sectionHeading}>{text.withoutHeading}</Text>
+            <SectionLabel>{text.withoutHeading}</SectionLabel>
           ) : null}
           {group.items.map((item) => (
             <Pressable
               key={item.id}
-              style={styles.row}
+              style={({ pressed }) => [local.dish, item.isSetMenu && local.setMenu, pressed && styles.rowPressed]}
               onPress={() => setEditing({ item, isNew: false })}
               accessibilityRole="button"
             >
-              <View style={styles.rowMain}>
-                <Text style={styles.rowTitle}>
-                  {item.number ? `${item.number}  ` : ''}
+              <View style={local.dishBody}>
+                <Text style={[local.dishName, item.isSetMenu && local.setMenuName]}>
+                  {item.number ? <Text style={local.dishNumber}>{item.number} </Text> : null}
                   {item.name}
                 </Text>
                 {item.description ? (
-                  <Text style={styles.muted} numberOfLines={2}>
+                  <Text style={local.dishDescription} numberOfLines={3}>
                     {item.description}
                   </Text>
                 ) : null}
+                {item.tags.length > 0 ? (
+                  <View style={local.tags}>
+                    {displayDietaryTags(item.tags).map((tag) => (
+                      <Text key={tag} style={local.tag}>
+                        {dietaryLabel(tag, textLanguage())}
+                      </Text>
+                    ))}
+                  </View>
+                ) : null}
               </View>
               {item.priceMinor !== null ? (
-                <Text style={styles.rowEnd}>
+                <Text style={local.price}>
                   {formatMenuPrice(item.priceMinor, restaurant.currency, restaurant.sourceLanguage)}
                 </Text>
               ) : null}
@@ -331,21 +375,25 @@ export function MenuEditorScreen({ details, menuId, onChanged, onBack }: Props) 
           ))}
           <Button
             kind="link"
-            label={`+ ${text.addDish}`}
+            icon="plus"
+            label={text.addDish}
             onPress={() => setEditing({ item: emptyItem(group.section?.id ?? null), isNew: true })}
           />
         </View>
       ))}
 
-      <Card>
-        <Field
-          label={text.addHeading}
+      <View style={local.addRow}>
+        <TextInput
+          style={[styles.input, local.addInput]}
           value={headingName}
           onChangeText={setHeadingName}
           placeholder={text.headingName}
+          placeholderTextColor="#94A3B8"
+          accessibilityLabel={text.addHeading}
         />
         <Button
           kind="secondary"
+          icon="plus"
           label={text.add}
           disabled={!headingName.trim()}
           onPress={() => {
@@ -353,7 +401,7 @@ export function MenuEditorScreen({ details, menuId, onChanged, onBack }: Props) 
             setHeadingName('');
           }}
         />
-      </Card>
+      </View>
 
       {editing ? (
         <DishEditor
@@ -377,3 +425,35 @@ export function MenuEditorScreen({ details, menuId, onChanged, onBack }: Props) 
     </Screen>
   );
 }
+
+const local = StyleSheet.create({
+  empty: { gap: 14, paddingVertical: 8 },
+  sectionRow: { alignItems: 'center', flexDirection: 'row', justifyContent: 'space-between', paddingTop: 8 },
+  dish: {
+    borderBottomColor: colors.line,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    flexDirection: 'row',
+    gap: 14,
+    paddingVertical: 16,
+  },
+  // A set menu heads the dishes it covers, as in Roamenu: a tinted band with an accent edge.
+  setMenu: { backgroundColor: '#EEF6F6', borderStartColor: colors.teal, borderStartWidth: 4, paddingHorizontal: 12 },
+  setMenuName: { color: colors.tealDark, fontFamily: serif, fontSize: 19, fontWeight: '400' },
+  dishBody: { flex: 1, gap: 4 },
+  dishName: { color: colors.ink, fontSize: 17, fontWeight: '600', lineHeight: 23 },
+  dishNumber: { color: colors.muted, fontWeight: '500' },
+  dishDescription: { color: colors.inkSoft, fontSize: 14.5, lineHeight: 21 },
+  tags: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 4 },
+  tag: {
+    backgroundColor: '#F4F1E8',
+    borderRadius: 10,
+    color: '#5B4A1D',
+    fontSize: 12,
+    overflow: 'hidden',
+    paddingHorizontal: 9,
+    paddingVertical: 3,
+  },
+  price: { color: colors.ink, fontSize: 15, fontVariant: ['tabular-nums'], fontWeight: '600' },
+  addRow: { alignItems: 'center', flexDirection: 'row', gap: 10, marginTop: 8 },
+  addInput: { flex: 1 },
+});

@@ -15,6 +15,7 @@ import { api } from '../config';
 import { parsePriceInput, priceInputText } from '../prices';
 import { errorMessage, text, textLanguage } from '../text';
 import { Button, Card, Chip, Field, Message, Screen, styles } from '../ui';
+import { colors, Icon } from '../brand';
 
 type Props = {
   restaurant: Restaurant;
@@ -169,7 +170,7 @@ export function DishEditor(props: Props) {
                       </Text>
                     ) : null}
                   </View>
-                  <Text style={styles.rowEnd}>›</Text>
+                  <Icon name="chevron" color={colors.muted} />
                 </Pressable>
               );
             })}

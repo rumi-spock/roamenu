@@ -1,11 +1,11 @@
 import { languageOptions } from '@roamenu/shared-utils/translations';
 import { useState } from 'react';
-import { Alert, Pressable, Text, View } from 'react-native';
+import { Alert, Linking, Pressable, Text, View } from 'react-native';
 import type { AppLanguage } from '../../App';
 import { LanguageFlag } from '../../LanguageFlag';
 import { LanguagePicker } from '../LanguagePicker';
 import type { Restaurant } from '@roamenu/contracts';
-import { api } from '../config';
+import { api, publicSiteUrl } from '../config';
 import { manageSubscription, storeAvailable } from '../purchases';
 import type { Session } from '../session';
 import { errorMessage, format, text } from '../text';
@@ -74,8 +74,7 @@ export function AccountScreen({
   };
 
   return (
-    <Screen title={text.account} onBack={onBack}>
-      <Text style={styles.body}>{format(text.signedInAs, { name: session.profile?.displayName ?? '' })}</Text>
+    <Screen title={session.profile?.displayName ?? text.account} eyebrow={text.account} onBack={onBack}>
       <Pressable style={styles.row} onPress={() => setChoosingLanguage(true)} accessibilityRole="button">
         <View style={styles.rowMain}>
           <Text style={styles.muted}>{text.appLanguage}</Text>
@@ -83,8 +82,12 @@ export function AccountScreen({
         </View>
         {current ? <LanguageFlag code={current.code} emoji={current.flag} /> : null}
       </Pressable>
-      <Button kind="secondary" label={text.signOut} onPress={() => void session.signOut()} />
-      <Button kind="danger" label={text.deleteAccount} busy={busy} onPress={confirmDelete} />
+      <View style={{ flexDirection: 'row', gap: 20 }}>
+        <Button kind="link" label={text.terms} onPress={() => void Linking.openURL(`${publicSiteUrl}/terms`)} />
+        <Button kind="link" label={text.privacy} onPress={() => void Linking.openURL(`${publicSiteUrl}/privacy`)} />
+      </View>
+      <Button kind="danger" label={text.signOut} onPress={() => void session.signOut()} />
+      <Button kind="quietDanger" label={text.deleteAccount} busy={busy} onPress={confirmDelete} />
       <Message kind="error">{error}</Message>
       {choosingLanguage ? (
         <LanguagePicker

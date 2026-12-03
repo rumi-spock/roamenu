@@ -6,6 +6,7 @@ import { LanguageFlag } from '../../LanguageFlag';
 import { api } from '../config';
 import { errorMessage, text } from '../text';
 import { Button, Field, Message, Screen, styles } from '../ui';
+import { colors, Icon } from '../brand';
 
 export function CreateRestaurantScreen({
   onCreated,
@@ -45,7 +46,7 @@ export function CreateRestaurantScreen({
   };
 
   return (
-    <Screen title={text.createRestaurantTitle} action={<Button kind="link" label={text.account} onPress={onAccount} />}>
+    <Screen title={text.createRestaurantTitle} eyebrow={text.appName} meta={text.trialNote} onAccount={onAccount}>
       <Field label={text.restaurantName} value={name} onChangeText={setName} placeholder="Casa Verde" />
       <View style={{ gap: 6 }}>
         <Text style={styles.label}>{text.menuLanguage}</Text>
@@ -67,7 +68,7 @@ export function CreateRestaurantScreen({
             >
               <LanguageFlag code={code} emoji={option.flag} />
               <Text style={[styles.rowTitle, styles.rowMain]}>{option.label}</Text>
-              {selected ? <Text style={styles.rowEnd}>✓</Text> : null}
+              {selected ? <Icon name="check" color={colors.teal} /> : null}
             </Pressable>
           );
         })}

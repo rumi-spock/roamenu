@@ -1,12 +1,13 @@
 import type { MenuScanLanguage } from '@roamenu/contracts';
 import { languageOptions } from '@roamenu/shared-utils/translations';
 import { useState } from 'react';
-import { Pressable, Text } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 import { LanguageFlag } from '../../LanguageFlag';
 import type { RestaurantDetails } from '../api';
 import { api } from '../config';
 import { errorMessage, format, text } from '../text';
 import { Button, Message, Screen, styles } from '../ui';
+import { colors, Icon } from '../brand';
 
 export function LanguagesScreen({
   details,
@@ -58,25 +59,27 @@ export function LanguagesScreen({
           })}
         </Text>
       ) : null}
-      {languageOptions
-        .filter((option) => option.code !== restaurant.sourceLanguage)
-        .map((option) => {
-          const code = option.code as MenuScanLanguage;
-          const selected = chosen.includes(code);
-          return (
-            <Pressable
-              key={code}
-              style={styles.row}
-              onPress={() => toggle(code)}
-              accessibilityRole="checkbox"
-              accessibilityState={{ checked: selected }}
-            >
-              <LanguageFlag code={code} emoji={option.flag} />
-              <Text style={[styles.rowTitle, styles.rowMain]}>{option.label}</Text>
-              <Text style={styles.rowEnd}>{selected ? '✓' : ''}</Text>
-            </Pressable>
-          );
-        })}
+      <View>
+        {languageOptions
+          .filter((option) => option.code !== restaurant.sourceLanguage)
+          .map((option) => {
+            const code = option.code as MenuScanLanguage;
+            const selected = chosen.includes(code);
+            return (
+              <Pressable
+                key={code}
+                style={styles.row}
+                onPress={() => toggle(code)}
+                accessibilityRole="checkbox"
+                accessibilityState={{ checked: selected }}
+              >
+                <LanguageFlag code={code} emoji={option.flag} />
+                <Text style={[styles.rowTitle, styles.rowMain]}>{option.label}</Text>
+                {selected ? <Icon name="check" color={colors.teal} /> : null}
+              </Pressable>
+            );
+          })}
+      </View>
       <Message kind="error">{error}</Message>
       <Button label={text.save} busy={busy} onPress={() => void save()} />
     </Screen>

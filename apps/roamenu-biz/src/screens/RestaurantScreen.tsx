@@ -1,10 +1,10 @@
 import { languageOptions } from '@roamenu/shared-utils/translations';
 import { useState } from 'react';
-import { Alert, Pressable, Text, View } from 'react-native';
+import { Alert, StyleSheet, Text, TextInput, View } from 'react-native';
 import type { RestaurantDetails } from '../api';
 import { api } from '../config';
 import { errorMessage, format, formatDate, text } from '../text';
-import { Button, Card, Field, Message, Screen, styles } from '../ui';
+import { Button, ListRow, Message, Screen, SectionLabel, styles } from '../ui';
 
 type Props = {
   details: RestaurantDetails;
@@ -89,58 +89,62 @@ export function RestaurantScreen({
       },
     ]);
 
-  return (
-    <Screen title={restaurant.name} action={<Button kind="link" label={text.account} onPress={openAccount} />}>
-      <Card>
-        <Text style={styles.body}>{planLine(details)}</Text>
-        {usage.periodEndsAt ? (
-          <Text style={styles.muted}>
-            {format(text.usage, {
-              uploadsUsed: usage.uploadsUsed,
-              uploadsLimit: usage.uploadsLimit,
-              editsUsed: usage.editsUsed,
-              editsLimit: usage.editsLimit,
-              languageChangesUsed: usage.languageChangesUsed,
-              languageChangesLimit: usage.languageChangesLimit,
-              date: formatDate(usage.periodEndsAt),
-            })}
-          </Text>
-        ) : null}
-        <Button kind="secondary" label={text.subscription} onPress={openSubscription} />
-      </Card>
+  const usageLine = usage.periodEndsAt
+    ? format(text.usage, {
+        uploadsUsed: usage.uploadsUsed,
+        uploadsLimit: usage.uploadsLimit,
+        editsUsed: usage.editsUsed,
+        editsLimit: usage.editsLimit,
+        languageChangesUsed: usage.languageChangesUsed,
+        languageChangesLimit: usage.languageChangesLimit,
+        date: formatDate(usage.periodEndsAt),
+      })
+    : null;
 
-      <Text style={styles.sectionHeading}>{text.menus}</Text>
-      {menus.length === 0 ? <Text style={styles.muted}>{text.noMenus}</Text> : null}
+  return (
+    <Screen title={restaurant.name} meta={planLine(details)} onAccount={openAccount}>
+      {usageLine ? <Message kind="warning">{usageLine}</Message> : null}
+
+      <SectionLabel>{text.menus}</SectionLabel>
       <View>
+        {menus.length === 0 ? <Text style={styles.muted}>{text.noMenus}</Text> : null}
         {menus.map((menu, index) => (
-          <View key={menu.id} style={styles.row}>
-            <Pressable style={styles.rowMain} onPress={() => openMenu(menu.id)} accessibilityRole="button">
-              <Text style={styles.rowTitle}>{menu.name}</Text>
-            </Pressable>
-            {menus.length > 1 && canChange ? (
-              <>
-                <Button kind="link" label="↑" onPress={() => void move(index, -1)} disabled={index === 0} />
-                <Button
-                  kind="link"
-                  label="↓"
-                  onPress={() => void move(index, 1)}
-                  disabled={index === menus.length - 1}
-                />
-              </>
-            ) : null}
-          </View>
+          <ListRow
+            key={menu.id}
+            icon="list"
+            title={menu.name}
+            onPress={() => openMenu(menu.id)}
+            end={
+              menus.length > 1 && canChange ? (
+                <View style={local.reorder}>
+                  <Button kind="link" label="↑" onPress={() => void move(index, -1)} disabled={index === 0} />
+                  <Button
+                    kind="link"
+                    label="↓"
+                    onPress={() => void move(index, 1)}
+                    disabled={index === menus.length - 1}
+                  />
+                </View>
+              ) : undefined
+            }
+          />
         ))}
       </View>
       {canChange ? (
-        <View style={{ gap: 8 }}>
-          <Field
-            label={text.addMenu}
+        <View style={local.addRow}>
+          <TextInput
+            style={[styles.input, local.addInput]}
             value={menuName}
             onChangeText={setMenuName}
             placeholder={text.menuNamePlaceholder}
+            placeholderTextColor="#94A3B8"
+            accessibilityLabel={text.addMenu}
+            returnKeyType="done"
+            onSubmitEditing={() => void addMenu()}
           />
           <Button
             kind="secondary"
+            icon="plus"
             label={text.add}
             busy={busy}
             onPress={() => void addMenu()}
@@ -150,24 +154,28 @@ export function RestaurantScreen({
       ) : null}
       <Message kind="error">{error}</Message>
 
-      <Pressable style={styles.row} onPress={openLanguages} accessibilityRole="button">
-        <View style={styles.rowMain}>
-          <Text style={styles.rowTitle}>{text.guestLanguages}</Text>
-          <Text style={styles.muted}>
-            {format(text.guestLanguagesSummary, {
-              count: restaurant.guestLanguages.length,
-              source: source?.label ?? restaurant.sourceLanguage,
-            })}
-          </Text>
-        </View>
-        <Text style={styles.rowEnd}>›</Text>
-      </Pressable>
-      <Pressable style={styles.row} onPress={openQr} accessibilityRole="button">
-        <Text style={[styles.rowTitle, styles.rowMain]}>{text.qrCode}</Text>
-        <Text style={styles.rowEnd}>›</Text>
-      </Pressable>
+      <View style={local.settings}>
+        <ListRow
+          icon="globe"
+          title={text.guestLanguages}
+          hint={format(text.guestLanguagesSummary, {
+            count: restaurant.guestLanguages.length,
+            source: source?.label ?? restaurant.sourceLanguage,
+          })}
+          onPress={openLanguages}
+        />
+        <ListRow icon="qr" title={text.qrCode} onPress={openQr} />
+        <ListRow icon="card" title={text.subscription} onPress={openSubscription} />
+      </View>
 
-      <Button kind="danger" label={text.deleteRestaurant} onPress={confirmDelete} />
+      <Button kind="quietDanger" label={text.deleteRestaurant} onPress={confirmDelete} />
     </Screen>
   );
 }
+
+const local = StyleSheet.create({
+  reorder: { flexDirection: 'row', gap: 10 },
+  addRow: { alignItems: 'center', flexDirection: 'row', gap: 10 },
+  addInput: { flex: 1 },
+  settings: { marginTop: 12 },
+});
