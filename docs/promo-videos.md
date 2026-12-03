@@ -9,6 +9,7 @@ Short videos for Instagram, TikTok, YouTube Shorts and similar, one a day. This 
   - photos the owner took or supplies (ask first);
   - the internet, only when the licence allows reuse in adverts (for example Wikimedia Commons public domain or CC BY, with the credit noted below), never a restaurant's own photos or review-site pictures;
   - menus we create: a made-up restaurant with a made-up name, printed or rendered to look like a real photographed menu. Never copy a real restaurant's name, logo or menu.
+- **Save finished videos in `~/Desktop/Promo Videos`**, named `DayN-en.mp4` and `DayN-es.mp4` (continue from the last day in "Videos made"). Keep each video's menu image in `~/Desktop/Promo Videos/menus`.
 - **Portrait 1080×1920, 30 fps, no audio** (the owner adds music). Keep text out of the top ~250 px and bottom ~350 px, where the platforms put their own buttons.
 - **Claims must be true.** The app isn't in the stores yet, so no store badges or "Download now". Say "100+ languages read" and "30+ languages" rather than exact counts. Leave out QR codes that point to a local or development address.
 - **Look:** the app's colours (teal `#007C83` / `#004F54`, gold `#F2B84B`, cream `#FFF4D6`), Georgia for headlines with one gold italic word, Avenir Next for subtitles, screens in a phone frame.
@@ -17,15 +18,19 @@ Short videos for Instagram, TikTok, YouTube Shorts and similar, one a day. This 
 
 ## Videos made
 
-| Date | Video | Idea | Menu | Files |
+| Date | Video | Idea | Menu | Files (in `~/Desktop/Promo Videos`) |
 |---|---|---|---|---|
-| 2026-12-03 | App tour (32 s): "Can't read the menu?" → snap, translation, allergens, on-image view, dish photos, point and order, "100+ in, 30+ out", end card | General tour | Ma Poule | `~/Desktop/roamenu-promo-en.mp4`, `~/Desktop/roamenu-promo-es.mp4` |
+| 2026-12-03 | App tour (32 s): "Can't read the menu?" → snap, translation, allergens, on-image view, dish photos, point and order, "100+ in, 30+ out", end card | General tour | Ma Poule | `roamenu-promo-en.mp4`, `roamenu-promo-es.mp4` |
+| 2026-12-03 | Day 1, guess the dish (19.5 s): "Would you order this?" + 3-2-1 on 번데기 → "Silkworm pupae." → 산낙지 → "Live octopus. Really." → translations on the menu → end card | #1 | Dalbit Pocha | `Day1-en.mp4`, `Day1-es.mp4` |
+| 2026-12-03 | Day 2, allergic to shellfish? (20 s): Αστακομακαρονάδα circled → set Shellfish once → snap → flagged dishes turn red → "That's lobster." + "Always double-check with the staff" → "Eat safe, anywhere." | #5 | Ta Tria Kymata | `Day2-en.mp4`, `Day2-es.mp4` |
 
 ## Menus already used
 
 | Menu | Language | Source |
 |---|---|---|
 | "Menu d'aujourd'hui", Restaurant Ma Poule (set menu: escargot flan, asparagus charlotte, pork fillet, Date chicken, dessert, madeleine) | Japanese and French | `apps/roamenu/assets/menu-before.jpeg` |
+| 달빛포차 (Dalbit Pocha), made-up Korean bar: 번데기, 산낙지, 닭발, 순대볶음, 골뱅이무침, 해물파전, 계란말이, 홍어삼합, drinks | Korean | Created; `menus/korean-pocha.jpg` |
+| Ταβέρνα Τα Τρία Κύματα, made-up Greek taverna: taramosalata, tzatziki, saganaki, grilled octopus, kakavia, shrimp saganaki, lobster pasta, moussaka, souvlaki, gemista | Greek | Created; `menus/greek-taverna.jpg` |
 
 ## Ideas
 
@@ -33,11 +38,11 @@ Each is 10–20 seconds and shows one feature. Grouped into series so daily post
 
 | # | Series | Idea | Hook / what it shows | Menu needed | Status |
 |---|---|---|---|---|---|
-| 1 | Can you read this? | Guess the dish | Close-up of one foreign menu line: "What would you order? 3… 2… 1…", then the Roamenu result | Any foreign-language menu | To do |
+| 1 | Can you read this? | Guess the dish | Close-up of one foreign menu line: "What would you order? 3… 2… 1…", then the Roamenu result | Any foreign-language menu | Done: Day 1 |
 | 2 | Can you read this? | Scripts nobody can read | "This is Georgian. Roamenu reads it." Thai, Greek, Georgian, Korean, one per video | Menu in a non-Latin script | To do |
 | 3 | Can you read this? | No pictures on the menu | "No photos. No English. No problem." Ends on the dish-photos button | Text-only menu | To do |
 | 4 | Can you read this? | Handwritten chalkboard | Street-food board or daily specials: "Even this." | Handwritten board | To do |
-| 5 | Eat safe | "I'm allergic to shellfish" | Set the preference, scan, the dish lights up red: "That 'fish soup' had prawns." | Seafood menu | To do |
+| 5 | Eat safe | "I'm allergic to shellfish" | Set the preference, scan, the dish lights up red: "That 'fish soup' had prawns." | Seafood menu | Done: Day 2 |
 | 6 | Eat safe | Vegetarian abroad | "Is there meat in it? The menu won't tell you. Roamenu will." | Menu with hidden meat (stocks, lardons) | To do |
 | 7 | Eat safe | No pork, no alcohol | Halal travellers: "Matches: Pork / Alcohol" on wine sauces and pork you wouldn't spot | Menu with wine sauces and pork | To do |
 | 8 | Say it like a local | Pronunciation challenge | "Try ordering this out loud", then the speaker button says it properly. Needs a recording with sound | Menu with hard-to-say dishes | To do |
