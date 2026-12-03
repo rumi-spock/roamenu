@@ -12,21 +12,34 @@
     "type-check": "tsc --noEmit",
     "lint": "eslint .",
     "format": "prettier --ignore-path ../../.prettierignore --write . ../../packages",
-    "format:check": "prettier --ignore-path ../../.prettierignore --check . ../../packages"
+    "format:check": "prettier --ignore-path ../../.prettierignore --check . ../../packages",
+    "test": "vitest run"
   },
   "dependencies": {
+    "@roamenu/contracts": "*",
     "@roamenu/shared-utils": "*",
     "expo": "^58.0.21",
+    "expo-file-system": "~58.0.16",
+    "expo-image-manipulator": "~58.0.16",
+    "expo-image-picker": "~58.0.10",
+    "expo-print": "~58.0.9",
+    "expo-secure-store": "~58.0.3",
+    "expo-sharing": "~58.0.24",
     "expo-status-bar": "~58.0.4",
+    "qrcode": "^1.5.4",
     "react": "19.3.0",
-    "react-native": "^0.88.0"
+    "react-native": "^0.88.0",
+    "react-native-svg": "15.16.0"
   },
   "devDependencies": {
+    "@types/node": "^20.19.43",
+    "@types/qrcode": "^1.5.6",
     "@types/react": "~19.3.0",
     "eslint": "^9.39.5",
     "eslint-config-expo": "~58.0.4",
     "eslint-config-prettier": "^10.1.9",
     "prettier": "^3.10.1",
-    "typescript": "^5.0.0"
+    "typescript": "^5.0.0",
+    "vitest": "^3.2.7"
   }
 }

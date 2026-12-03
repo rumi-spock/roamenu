@@ -18,6 +18,17 @@
     "userInterfaceStyle": "light",
     "web": {
       "bundler": "metro"
-    }
+    },
+    "plugins": [
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Allow Roamenu Biz to choose photos of your menu.",
+          "cameraPermission": "Allow Roamenu Biz to take photos of your menu.",
+          "microphonePermission": false
+        }
+      ],
+      "expo-secure-store"
+    ]
   }
 }

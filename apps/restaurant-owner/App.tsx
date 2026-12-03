@@ -1,107 +1,177 @@
-import { useState } from 'react';
-import { Pressable, SafeAreaView, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
-import { languageOptions } from '@roamenu/shared-utils/translations';
 import { StatusBar } from 'expo-status-bar';
-import { LanguageFlag } from './LanguageFlag';
+import { useCallback, useEffect, useEffectEvent, useState } from 'react';
+import { BackHandler, SafeAreaView, Text } from 'react-native';
+import type { ApiFailure, RestaurantDetails } from './src/api';
+import { api, apiUrl } from './src/config';
+import { AccountScreen } from './src/screens/AccountScreen';
+import { CreateRestaurantScreen } from './src/screens/CreateRestaurantScreen';
+import { LanguagesScreen } from './src/screens/LanguagesScreen';
+import { MenuEditorScreen } from './src/screens/MenuEditorScreen';
+import { QrScreen } from './src/screens/QrScreen';
+import { RestaurantScreen } from './src/screens/RestaurantScreen';
+import { SignInScreen } from './src/screens/SignInScreen';
+import { useSession, type Session } from './src/session';
+import { errorMessage, text } from './src/text';
+import { Button, Loading, Message, Screen, styles } from './src/ui';
+
+// Roamenu Biz: restaurant owners scan and correct their menus, which guests read on the Roamenu website
+// in their own language. See docs/restaurants.md.
+
+type Route = { name: 'menu'; menuId: string } | { name: 'languages' } | { name: 'qr' } | { name: 'account' };
 
 export default function App() {
-  const [restaurantName, setRestaurantName] = useState('');
-  const [sourceLanguage, setSourceLanguage] = useState(languageOptions[0].code);
-
+  const session = useSession();
   return (
-    <SafeAreaView style={styles.safeArea}>
+    <>
       <StatusBar style="dark" />
-      <ScrollView contentContainerStyle={styles.content}>
-        <Text style={styles.eyebrow}>ROAMENU FOR RESTAURANTS</Text>
-        <Text style={styles.title}>Create a menu guests can understand.</Text>
-        <Text style={styles.description}>
-          Start with your restaurant&apos;s original menu. You will review the source details before anything is
-          published.
-        </Text>
-
-        <View style={styles.panel}>
-          <Text style={styles.label}>Restaurant name</Text>
-          <TextInput
-            value={restaurantName}
-            onChangeText={setRestaurantName}
-            placeholder="e.g. Casa Verde"
-            placeholderTextColor="#8C877D"
-            style={styles.input}
-          />
-
-          <Text style={styles.label}>Menu language</Text>
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.languageRow}>
-            {languageOptions.slice(0, 5).map((language) => {
-              const selected = language.code === sourceLanguage;
-              return (
-                <Pressable
-                  key={language.code}
-                  onPress={() => setSourceLanguage(language.code)}
-                  style={[styles.languageOption, selected && styles.languageOptionSelected]}
-                >
-                  <LanguageFlag code={language.code} emoji={language.flag} style={styles.languageFlag} />
-                  <Text style={[styles.languageLabel, selected && styles.languageLabelSelected]}>{language.label}</Text>
-                </Pressable>
-              );
-            })}
-          </ScrollView>
-        </View>
-
-        <Pressable style={styles.primaryButton} onPress={() => undefined}>
-          <Text style={styles.primaryButtonText}>Continue</Text>
-        </Pressable>
-        <Text style={styles.status}>Owner sign-in and menu drafts are the next step.</Text>
-      </ScrollView>
-    </SafeAreaView>
+      {!apiUrl ? (
+        <SafeAreaView style={styles.safeArea}>
+          <Text style={[styles.body, { padding: 24 }]}>{text.setupMissing}</Text>
+        </SafeAreaView>
+      ) : !session.ready ? (
+        <SafeAreaView style={styles.safeArea}>
+          <Loading />
+        </SafeAreaView>
+      ) : session.profile ? (
+        <SignedIn session={session} />
+      ) : (
+        <SignInScreen session={session} />
+      )}
+    </>
   );
 }
 
-const styles = StyleSheet.create({
-  safeArea: { flex: 1, backgroundColor: '#F6F1E8' },
-  content: { flexGrow: 1, padding: 24, paddingTop: 56 },
-  eyebrow: { color: '#A64B2A', fontSize: 12, fontWeight: '700', letterSpacing: 1.4 },
-  title: { color: '#1C2925', fontSize: 38, fontWeight: '800', lineHeight: 44, marginTop: 16, maxWidth: 360 },
-  description: { color: '#5E655E', fontSize: 16, lineHeight: 24, marginTop: 16, maxWidth: 390 },
-  panel: {
-    backgroundColor: '#FFFDF8',
-    borderColor: '#E4DDD0',
-    borderRadius: 16,
-    borderWidth: 1,
-    marginTop: 32,
-    padding: 20,
-  },
-  label: { color: '#35433C', fontSize: 13, fontWeight: '700', marginBottom: 8, marginTop: 4 },
-  input: {
-    borderColor: '#D8D0C2',
-    borderRadius: 10,
-    borderWidth: 1,
-    color: '#1C2925',
-    fontSize: 16,
-    paddingHorizontal: 14,
-    paddingVertical: 13,
-  },
-  languageRow: { gap: 8, paddingTop: 4 },
-  languageOption: {
-    alignItems: 'center',
-    backgroundColor: '#F2ECE1',
-    borderColor: '#F2ECE1',
-    borderRadius: 10,
-    borderWidth: 1,
-    minWidth: 76,
-    paddingHorizontal: 8,
-    paddingVertical: 10,
-  },
-  languageOptionSelected: { backgroundColor: '#E8F0E7', borderColor: '#54735E' },
-  languageFlag: { fontSize: 20 },
-  languageLabel: { color: '#62675F', fontSize: 11, marginTop: 5 },
-  languageLabelSelected: { color: '#34523E', fontWeight: '700' },
-  primaryButton: {
-    alignItems: 'center',
-    backgroundColor: '#1C2925',
-    borderRadius: 10,
-    marginTop: 20,
-    paddingVertical: 15,
-  },
-  primaryButtonText: { color: '#FFFDF8', fontSize: 16, fontWeight: '700' },
-  status: { color: '#7A786F', fontSize: 13, marginTop: 14, textAlign: 'center' },
-});
+function SignedIn({ session }: { session: Session }) {
+  const [restaurantId, setRestaurantId] = useState<string | null | undefined>(undefined);
+  const [details, setDetails] = useState<RestaurantDetails | null>(null);
+  const [failure, setFailure] = useState<ApiFailure | null>(null);
+  const [routes, setRoutes] = useState<Route[]>([]);
+  const route = routes.at(-1);
+  const push = (next: Route) => setRoutes((current) => [...current, next]);
+  const back = useCallback(() => setRoutes((current) => current.slice(0, -1)), []);
+
+  // Bumping these reloads the restaurant list or the open restaurant.
+  const [restaurantsVersion, setRestaurantsVersion] = useState(0);
+  const [detailsVersion, setDetailsVersion] = useState(0);
+  const loadRestaurants = () => setRestaurantsVersion((version) => version + 1);
+  const loadDetails = () => setDetailsVersion((version) => version + 1);
+  const signOut = useEffectEvent(() => void session.signOut());
+
+  useEffect(() => {
+    let active = true;
+    void (async () => {
+      const result = await api.listRestaurants();
+      if (!active) return;
+      if (!result.ok) {
+        if (result.code === 'authentication_required') signOut();
+        else setFailure(result);
+        return;
+      }
+      setFailure(null);
+      // One restaurant per subscription for now (docs/restaurants.md).
+      setRestaurantId(result.restaurants[0]?.id ?? null);
+    })();
+    return () => {
+      active = false;
+    };
+  }, [restaurantsVersion]);
+
+  useEffect(() => {
+    if (!restaurantId) return;
+    let active = true;
+    void (async () => {
+      const result = await api.getRestaurant(restaurantId);
+      if (!active) return;
+      if (result.ok) {
+        setFailure(null);
+        setDetails(result);
+      } else setFailure(result);
+    })();
+    return () => {
+      active = false;
+    };
+  }, [restaurantId, detailsVersion]);
+
+  useEffect(() => {
+    const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
+      if (routes.length === 0) return false;
+      back();
+      return true;
+    });
+    return () => subscription.remove();
+  }, [routes.length, back]);
+
+  if (route?.name === 'account') return <AccountScreen session={session} onBack={back} />;
+
+  if (failure) {
+    return (
+      <Screen title={text.appName}>
+        <Message kind="error">{errorMessage(failure)}</Message>
+        <Button label={text.retry} onPress={() => (restaurantId ? loadDetails() : loadRestaurants())} />
+        <Button kind="link" label={text.account} onPress={() => push({ name: 'account' })} />
+      </Screen>
+    );
+  }
+  if (restaurantId === undefined) {
+    return (
+      <SafeAreaView style={styles.safeArea}>
+        <Loading />
+      </SafeAreaView>
+    );
+  }
+  if (restaurantId === null) {
+    return (
+      <CreateRestaurantScreen
+        onCreated={(restaurant) => setRestaurantId(restaurant.id)}
+        onAccount={() => push({ name: 'account' })}
+      />
+    );
+  }
+  // Details of a restaurant just deleted or replaced count as not loaded yet.
+  if (!details || details.restaurant.id !== restaurantId) {
+    return (
+      <SafeAreaView style={styles.safeArea}>
+        <Loading />
+      </SafeAreaView>
+    );
+  }
+
+  const refresh = loadDetails;
+  switch (route?.name) {
+    case 'menu':
+      return (
+        <MenuEditorScreen
+          key={route.menuId}
+          details={details}
+          menuId={route.menuId}
+          onChanged={refresh}
+          onBack={back}
+        />
+      );
+    case 'languages':
+      return (
+        <LanguagesScreen
+          details={details}
+          onBack={back}
+          onSaved={() => {
+            refresh();
+            back();
+          }}
+        />
+      );
+    case 'qr':
+      return <QrScreen restaurant={details.restaurant} onBack={back} />;
+    default:
+      return (
+        <RestaurantScreen
+          details={details}
+          onChanged={refresh}
+          onDeleted={() => setRestaurantId(null)}
+          openMenu={(menuId) => push({ name: 'menu', menuId })}
+          openLanguages={() => push({ name: 'languages' })}
+          openQr={() => push({ name: 'qr' })}
+          openAccount={() => push({ name: 'account' })}
+        />
+      );
+  }
+}

@@ -2,7 +2,7 @@
 
 Restaurant owners scan their menu once in their own language, correct it, and publish it. Guests scan a QR code on the table and read the menu on the Roamenu website in their phone's language, with a switcher for the other 31. Guests never trigger an AI call: every translation is stored.
 
-Status: phases A (foundation) and B (guest page) built on 2026-12-03, not deployed; migrations `0005` and `0006` applied to `roamenu_local` only. Last updated 2026-12-03. The owner app (`apps/restaurant-owner`) is still a placeholder screen with configuration only. The routes are listed in [api.md](api.md#restaurants-roamenu-biz-).
+Status: phases A to D built on 2026-12-03, not deployed; migrations `0005` to `0007` applied to `roamenu_local` only. Last updated 2026-12-03. The Roamenu Biz app (`apps/restaurant-owner`) works end to end but hasn't been run on a phone yet. The routes are listed in [api.md](api.md#restaurants-roamenu-biz-).
 
 ## Decisions
 
@@ -46,6 +46,14 @@ Rules:
 - The Sync button shows what it will do ("Translate 3 dishes into 31 languages") and is disabled when nothing is out of date.
 - Changing a price or allergen does not change the hash, so it causes no translation.
 
+What Sync costs (built in phase D, `planSync` in `apps/website/src/services/restaurant-translations.ts`):
+
+- **One edit per entry** (dish, heading or menu name) that changed or is new, and has no current AI translation in any language.
+- **Free:** entries a scan added (the upload paid for them, until their first sync succeeds everywhere), adding a guest language, and retrying languages that failed. Each of these already has a current AI translation somewhere, or belongs to the upload.
+- **A change bigger than the edits left uses one upload instead**: retyping a whole menu by hand is a new upload.
+- Edits and uploads are reserved before the AI calls and given back if every language fails.
+- An owner's own translation doesn't make other languages free. Otherwise writing one translation by hand would make a big change free everywhere else.
+
 ## Data model
 
 New numbered migrations in `apps/website/src/db/migrations.ts`, with memory stores for local work and tests. Built in phase A (migration `0005`):
@@ -78,18 +86,14 @@ usage_periods           user_id, period_start, period_end, scans_used, edits_use
 
 ## API (website)
 
-All routes require the bearer token and restaurant membership, except the public page. The routes built so far (restaurants, menus, drafts, publishing) are documented in [api.md](api.md#restaurants-roamenu-biz-). Still to come:
+All routes require the bearer token and restaurant membership, except the public page. They are documented in [api.md](api.md#restaurants-roamenu-biz-).
 
-| Route | Purpose |
-|---|---|
-| `POST /api/restaurants/:id/menus/:menuId/scan` | Owner scan (extract only), with its own rate limit, separate from consumer scans. |
-| `GET /api/restaurants/:id/menus/:menuId/draft` | Gains per-entry translation status in phase D. |
-| `PUT /api/restaurants/:id/menus/:menuId/translations/:entryId/:lang` | Owner override, or reset to AI. |
-| `POST /api/restaurants/:id/menus/:menuId/sync` | Translate out-of-date entries. Returns progress; the app polls until done. |
-
-- Publishing (built in phase B) copies the draft as it is; from phase D it also copies the translations and offers to sync first.
-- Scan, sync and publish will also check the plan's allowance (`scan_allowance_used`, `edit_allowance_used`). Guest languages are set with `PATCH /api/restaurants/:id`; the limit of 2 language changes a month comes with the usage counters in phase E.
-- Source languages are the 32 app languages for now. A restaurant whose menu is in another language (Thai, for example) needs a new source language in the scan and translation prompts.
+- **Scan** reuses the consumer app's menu scanner, with the restaurant's own language as the target, so it reads the menu as written and translates nothing. The scanner may add short descriptions from general knowledge of a dish; the owner sees and can change them before anything is published.
+- **Sync** makes one text-only AI call per language (in chunks of 50 entries for long menus), six at a time, through the same Gemini or OpenAI settings as scans (`menu-translator.ts`, `translationPromptVersion`). It runs in the request (up to 300 seconds) rather than as a background job; a long menu in 31 languages takes about a minute.
+- **Publishing** copies the draft and the current translations. Anything out of date shows guests the original until the next sync.
+- **Guest languages** are set with `PATCH /api/restaurants/:id`. The limit of 2 language changes a month comes with the store subscriptions in phase E.
+- **Source languages** are the 32 app languages for now. A restaurant whose menu is in another language (Thai, for example) needs a new source language in the scan and translation prompts.
+- **Paid months** are counted back 30 days from the end of the subscription until phase E brings store billing dates.
 
 ## Guest page
 
@@ -161,19 +165,27 @@ Definitions (confirmed 2026-12-03):
 
 ## Owner app
 
-Screens:
+Built in phase C: `apps/restaurant-owner`, with its pure logic tested in `apps/restaurant-owner/tests`.
 
-1. Sign in (email, Google, Apple).
-2. Restaurants.
-3. Restaurant (menus, QR code, subscription).
-4. Menu editor (sections, dishes, prices, allergens, status per dish).
-5. Dish detail (source fields plus translations per language, with an override or reset for each).
-6. Scan.
-7. Sync and Publish.
-8. QR code: save as PNG or PDF for printing, plus share link.
-9. Subscription and trial.
+- **Sign-in:** email and password, plus mock sign-in in development builds (`EXPO_PUBLIC_MOCK_AUTH=1`, with the website started with `ROAMENU_MOCK_AUTH=1`; the server refuses it in production).
+- **First run:** create the restaurant (name, the menu's language, currency); this starts the trial.
+- **Restaurant:** plan and usage, menus (add, open, reorder), guest languages, QR code, delete restaurant.
+- **Menu editor:**
+  - **Scan:** camera or library, replace or add to the menu, then more pages in the same upload.
+  - **Editing:** dishes under their headings; headings can be added, renamed, moved and deleted. Each change is saved at once.
+  - **Translations:** a summary of what Sync would do and cost, the Sync button, and Publish, which offers to sync first.
+- **Dish:** name, number, price (typed as the owner writes it), description, allergens and contents, set menu, heading, order. Below are its translations in each guest language: the owner can write their own, confirm one that needs review, or go back to AI.
+- **QR code:** on screen, as a printable PDF (via the share sheet), or as a link.
+- **Account:** sign out, delete account (refused until the restaurant is deleted).
 
-Before building it, move what both apps need out of `apps/roamenu` into a shared package (for example `packages/mobile-core`): photo shrinking, OCR, the API client's sign-in calls and the sign-in hook. Don't copy them.
+Not done yet:
+
+- **Google and Apple sign-in.** They need Google OAuth client IDs for `com.roamenu.restaurantowner` and the bundle ID accepted on the server.
+  - When adding them, move the consumer app's sign-in hook into a shared package rather than copying it.
+  - So far only the sign-in form checks moved (`packages/shared-utils/src/auth-form.ts`). The owner app has its own small API client and photo helper.
+- **Interface languages.** The app is in English only. All its text is in `apps/restaurant-owner/src/text.ts`, ready to translate before launch.
+- **Editing translations of headings and menu names.** The API allows it; the app only offers it for dishes.
+- **Subscription screens** come in phase E.
 
 **Native setup:**
 
@@ -188,9 +200,9 @@ Before building it, move what both apps need out of `apps/roamenu` into a shared
 |---|---|
 | A. Foundation (done 2026-12-03) | Contract types; migration `0005` and memory stores; restaurant, menu and draft routes; trial and access checks; account deletion refused while the account owns a restaurant (`owns_restaurants`, with its message in the consumer app). |
 | B. Guest page (done 2026-12-03) | `/r/[id]` with menus, language choice, switcher, RTL and caching; publishing the draft as it is (translations come in phase D). |
-| C. Owner app MVP | Rename the start screen to Roamenu Biz; shared mobile package; sign-in; restaurants and menus; scan; editor; publish; QR code. |
-| D. Translations | Sync route; per-entry hashes; overrides and needs-review; per-language status and retries. |
-| E. Subscriptions | RevenueCat, the three store products, webhooks, allowance counters, language picker limits, the 30-day expiry rule and its screens. |
+| C. Owner app MVP (done 2026-12-03) | Email and mock sign-in; restaurant, menus, guest languages; scan with several pages per upload; menu editor; translations per dish; sync and publish; printable QR code. See [Owner app](#owner-app) for what's still missing. |
+| D. Translations (done 2026-12-03) | Owner scans (migration `0007`); upload and edit counters; translations per entry and language with source hashes; Sync with per-language failures and free retries; owner overrides and needs-review; publishing with translations. |
+| E. Subscriptions | RevenueCat, the three store products, webhooks, billing dates for the usage periods, the 2 language changes a month, the 30-day expiry and deletion, and their screens. |
 | F. Account deletion | `owns_restaurants` flow in both apps; privacy policy update. |
 | Later | Dish photos; sold-out toggle; menu schedules (lunch hours); views per language for owners; staff accounts; web editor for owners. |
 
