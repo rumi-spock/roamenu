@@ -185,5 +185,15 @@ export const ca: Translation = {
   error_language_change_limit_reached:
     'Has fet servir els {limit} canvis d’idioma d’aquest mes. Encara pots treure idiomes.',
   error_not_found: 'No s’ha trobat. Potser s’ha eliminat.',
+  choosePdf: 'Tria un PDF',
+  readingPdf: 'S’està llegint el teu PDF… pot trigar uns minuts.',
+  pdfScanned: 'S’han afegit {count} plats del PDF. Revisa’ls i després sincronitza les traduccions.',
+  pdfPagesSkipped: 'No s’han pogut llegir aquestes pàgines: {pages}. Fes-los una foto o afegeix-ne els plats a mà.',
+  importPdf: 'Importa una carta en PDF',
+  importPdfHint: 'El menjar, les begudes i els suggeriments es converteixen en cartes separades. Fa servir una pujada.',
+  importPdfDone: 'S’han afegit {count} plats a: {names}. Revisa cada carta i després sincronitza les traduccions.',
+  error_invalid_pdf: 'No s’ha pogut obrir aquest PDF. Pot estar malmès o protegit amb contrasenya.',
+  error_pdf_too_long: 'Fes servir un PDF de com a màxim {limit} pàgines, o divideix-lo en fitxers més petits.',
+  error_pdf_too_large: 'El PDF és massa gran. Fes-ne servir un de com a màxim {limit} MB.',
   error_default: 'Alguna cosa ha anat malament. Torna-ho a provar.',
 };

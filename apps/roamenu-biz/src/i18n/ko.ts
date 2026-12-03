@@ -179,5 +179,15 @@ export const ko: Translation = {
   error_language_change_limit_reached:
     '이번 달 언어 변경 {limit}회를 모두 사용했습니다. 언어 삭제는 계속 할 수 있습니다.',
   error_not_found: '찾을 수 없습니다. 삭제되었을 수 있습니다.',
+  choosePdf: 'PDF 선택',
+  readingPdf: 'PDF를 읽는 중… 몇 분 정도 걸릴 수 있습니다.',
+  pdfScanned: 'PDF에서 요리 {count}개를 추가했습니다. 확인한 다음 번역을 업데이트하세요.',
+  pdfPagesSkipped: '다음 페이지를 읽지 못했습니다: {pages}. 사진을 찍거나 요리를 직접 추가하세요.',
+  importPdf: 'PDF 메뉴 가져오기',
+  importPdfHint: '음식, 음료, 스페셜 메뉴가 각각 별도의 메뉴가 됩니다. 업로드 1회를 사용합니다.',
+  importPdfDone: '요리 {count}개를 추가했습니다: {names}. 각 메뉴를 확인한 다음 번역을 업데이트하세요.',
+  error_invalid_pdf: '이 PDF를 열 수 없습니다. 손상되었거나 비밀번호로 보호되어 있을 수 있습니다.',
+  error_pdf_too_long: '{limit}페이지 이하의 PDF를 사용하거나 더 작은 파일로 나누세요.',
+  error_pdf_too_large: 'PDF가 너무 큽니다. {limit}MB 이하의 파일을 사용하세요.',
   error_default: '문제가 발생했습니다. 다시 시도하세요.',
 };

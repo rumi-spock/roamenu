@@ -180,5 +180,15 @@ export const cs: Translation = {
   error_language_change_limit_reached:
     'Využili jste všechny {limit} změny jazyků v tomto měsíci. Jazyky můžete dál odebírat.',
   error_not_found: 'Nenalezeno. Možná to bylo smazáno.',
+  choosePdf: 'Vybrat PDF',
+  readingPdf: 'Čteme vaše PDF… může to trvat několik minut.',
+  pdfScanned: 'Z PDF jsme přidali jídla: {count}. Zkontrolujte je a pak aktualizujte překlady.',
+  pdfPagesSkipped: 'Tyto stránky se nepodařilo přečíst: {pages}. Vyfoťte je, nebo přidejte jídla ručně.',
+  importPdf: 'Importovat menu z PDF',
+  importPdfHint: 'Jídla, nápoje a speciality budou samostatná menu. Využije jedno nahrání.',
+  importPdfDone: 'Přidaná jídla: {count} do: {names}. Zkontrolujte každé menu a pak aktualizujte překlady.',
+  error_invalid_pdf: 'Toto PDF se nepodařilo otevřít. Může být poškozené nebo chráněné heslem.',
+  error_pdf_too_long: 'Použijte PDF s nejvýše {limit} stranami, nebo ho rozdělte na menší soubory.',
+  error_pdf_too_large: 'PDF je příliš velké. Použijte soubor o velikosti nejvýše {limit} MB.',
   error_default: 'Něco se pokazilo. Zkuste to znovu.',
 };

@@ -182,5 +182,15 @@ export const sl: Translation = {
   error_language_change_limit_reached:
     'Porabili ste {limit} menjavi jezikov za ta mesec. Jezike lahko še vedno odstranjujete.',
   error_not_found: 'Ni najdeno. Morda je bilo izbrisano.',
+  choosePdf: 'Izberi PDF',
+  readingPdf: 'Beremo vaš PDF… to lahko traja nekaj minut.',
+  pdfScanned: 'Iz PDF-ja smo dodali jedi: {count}. Preverite jih in nato posodobite prevode.',
+  pdfPagesSkipped: 'Teh strani ni bilo mogoče prebrati: {pages}. Fotografirajte jih ali ročno dodajte jedi.',
+  importPdf: 'Uvozi jedilni list iz PDF-ja',
+  importPdfHint: 'Hrana, pijača in posebne ponudbe postanejo ločeni jedilni listi. Porabi en prenos.',
+  importPdfDone: 'Dodane jedi: {count} v: {names}. Preverite vsak jedilni list in nato posodobite prevode.',
+  error_invalid_pdf: 'Tega PDF-ja ni bilo mogoče odpreti. Morda je poškodovan ali zaščiten z geslom.',
+  error_pdf_too_long: 'Uporabite PDF z največ {limit} stranmi ali ga razdelite na manjše datoteke.',
+  error_pdf_too_large: 'PDF je prevelik. Uporabite datoteko z največ {limit} MB.',
   error_default: 'Prišlo je do napake. Poskusite znova.',
 };

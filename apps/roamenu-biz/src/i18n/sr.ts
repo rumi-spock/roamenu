@@ -182,5 +182,15 @@ export const sr: Translation = {
   error_language_change_limit_reached:
     'Iskoristili ste {limit} promene jezika za ovaj mesec. Jezike i dalje možete da uklanjate.',
   error_not_found: 'Nije pronađeno. Možda je obrisano.',
+  choosePdf: 'Izaberi PDF',
+  readingPdf: 'Čitamo vaš PDF… to može potrajati nekoliko minuta.',
+  pdfScanned: 'Dodata jela iz PDF-a: {count}. Proverite ih, a zatim ažurirajte prevode.',
+  pdfPagesSkipped: 'Ove stranice nije bilo moguće pročitati: {pages}. Fotografišite ih ili ručno dodajte jela.',
+  importPdf: 'Uvezi jelovnik iz PDF-a',
+  importPdfHint: 'Hrana, pića i posebne ponude postaju zasebni jelovnici. Koristi jedno otpremanje.',
+  importPdfDone: 'Dodata jela: {count} u: {names}. Proverite svaki jelovnik, a zatim ažurirajte prevode.',
+  error_invalid_pdf: 'Ovaj PDF nije moguće otvoriti. Možda je oštećen ili zaštićen lozinkom.',
+  error_pdf_too_long: 'Koristite PDF od najviše {limit} stranica ili ga podelite na manje datoteke.',
+  error_pdf_too_large: 'PDF je prevelik. Koristite datoteku od najviše {limit} MB.',
   error_default: 'Nešto nije u redu. Pokušajte ponovo.',
 };

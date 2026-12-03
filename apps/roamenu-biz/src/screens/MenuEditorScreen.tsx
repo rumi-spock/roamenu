@@ -25,6 +25,8 @@ import {
   renameSection,
   updateItem,
 } from '../draft-editing';
+import { pickMenuPdf } from '../documents';
+import { isPdfTooLarge, maxPdfMegabytes } from '../pdf';
 import { pickMenuPhoto } from '../photos';
 import { errorMessage, format, text, textLanguage } from '../text';
 import {
@@ -124,12 +126,39 @@ export function MenuEditorScreen({ details, menuId, onChanged, onBack }: Props) 
     }
   };
 
+  /** A whole PDF in one go: every page is read at once, so there is no "another page?" step. */
+  const scanPdf = async (mode: 'replace' | 'append'): Promise<void> => {
+    const picked = await pickMenuPdf();
+    if (!picked) return;
+    setError('');
+    setNotice('');
+    if (isPdfTooLarge(picked.size)) {
+      setError(errorMessage({ code: 'pdf_too_large', limit: maxPdfMegabytes }));
+      return;
+    }
+    setBusy(text.readingPdf);
+    const result = await api.scanPdf(restaurant.id, menuId, picked.uri, mode);
+    setBusy(null);
+    if (!result.ok) {
+      fail(result);
+      return;
+    }
+    setDraft(result.draft);
+    onChanged();
+    void loadStatus();
+    const notes = [format(text.pdfScanned, { count: result.addedItems })];
+    if (result.failedPages.length > 0)
+      notes.push(format(text.pdfPagesSkipped, { pages: result.failedPages.join(', ') }));
+    setNotice(notes.join(' '));
+  };
+
   const startScan = () => {
     const chooseSource = (mode: 'replace' | 'append') =>
       Alert.alert(text.scan, undefined, [
         { text: text.cancel, style: 'cancel' },
         { text: text.takePhoto, onPress: () => void scanPages('camera', mode, null) },
         { text: text.chooseFromLibrary, onPress: () => void scanPages('library', mode, null) },
+        { text: text.choosePdf, onPress: () => void scanPdf(mode) },
       ]);
     if (!draft || draft.items.length === 0) {
       chooseSource('replace');

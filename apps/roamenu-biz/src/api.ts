@@ -44,6 +44,14 @@ export type ScanOutcome = {
   addedItems: number;
   usage: AccountUsage;
 };
+/** `failedPages`: PDF pages that couldn't be read, numbered from 1. */
+export type PdfScanOutcome = ScanOutcome & { failedPages: number[] };
+export type PdfImportOutcome = {
+  menus: RestaurantMenu[];
+  addedItems: number;
+  failedPages: number[];
+  usage: AccountUsage;
+};
 export type SignIn = { token: string; profile: UserProfile | null };
 
 async function readJson(response: Response): Promise<Record<string, unknown> | null> {
@@ -240,19 +248,40 @@ export class BizApi {
     imageUri: string,
     options: { uploadId: string | null; mode: 'replace' | 'append' },
   ): Promise<ApiResult<ScanOutcome>> {
+    const fields: Record<string, string> = { mode: options.mode };
+    if (options.uploadId) fields.uploadId = options.uploadId;
+    return this.upload<ScanOutcome>(`/api/restaurants/${restaurantId}/menus/${menuId}/scan`, imageUri, fields);
+  }
+
+  /** Scans a whole PDF (up to 10 pages) into one menu: one upload. */
+  async scanPdf(
+    restaurantId: string,
+    menuId: string,
+    pdfUri: string,
+    mode: 'replace' | 'append',
+  ): Promise<ApiResult<PdfScanOutcome>> {
+    return this.upload<PdfScanOutcome>(`/api/restaurants/${restaurantId}/menus/${menuId}/scan`, pdfUri, { mode });
+  }
+
+  /** Makes new menus from a PDF, one per menu it holds (food, drinks…): one upload. */
+  async importPdf(restaurantId: string, pdfUri: string, name: string): Promise<ApiResult<PdfImportOutcome>> {
+    return this.upload<PdfImportOutcome>(`/api/restaurants/${restaurantId}/import`, pdfUri, { name });
+  }
+
+  /** Multipart upload of one file as `menu`, plus text fields. */
+  private async upload<T>(path: string, fileUri: string, fields: Record<string, string>): Promise<ApiResult<T>> {
     try {
       const form = new FormData();
-      form.append('menu', new ExpoFile(imageUri));
-      if (options.uploadId) form.append('uploadId', options.uploadId);
-      form.append('mode', options.mode);
-      const response = await expoFetch(`${this.baseUrl}/api/restaurants/${restaurantId}/menus/${menuId}/scan`, {
+      form.append('menu', new ExpoFile(fileUri));
+      for (const [key, value] of Object.entries(fields)) form.append(key, value);
+      const response = await expoFetch(`${this.baseUrl}${path}`, {
         method: 'POST',
         headers: this.headers(false),
         body: form,
       });
       const data = (await readJson(response as unknown as Response)) as Record<string, unknown> | null;
       if (!response.ok || !data) return failureFrom(response.status, data);
-      return { ok: true, ...(data as ScanOutcome) };
+      return { ok: true, ...(data as T) };
     } catch {
       return { ok: false, code: networkErrorCode, status: 0 };
     }

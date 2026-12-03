@@ -183,6 +183,16 @@ export const en = {
   error_language_change_limit_reached:
     'You’ve used this month’s {limit} language changes. Removing a language is still possible.',
   error_not_found: 'Not found. It may have been deleted.',
+  choosePdf: 'Choose a PDF',
+  readingPdf: 'Reading your PDF… this can take a few minutes.',
+  pdfScanned: 'Added {count} dishes from the PDF. Check them, then sync translations.',
+  pdfPagesSkipped: 'Couldn’t read these pages: {pages}. Photograph them, or add their dishes by hand.',
+  importPdf: 'Import a PDF menu',
+  importPdfHint: 'Food, drinks and specials become separate menus. Uses one upload.',
+  importPdfDone: 'Added {count} dishes to: {names}. Check each menu, then sync translations.',
+  error_invalid_pdf: 'Couldn’t open this PDF. It may be damaged or password-protected.',
+  error_pdf_too_long: 'Use a PDF of up to {limit} pages, or split it into smaller files.',
+  error_pdf_too_large: 'The PDF is too large. Use one of up to {limit} MB.',
   error_default: 'Something went wrong. Please try again.',
 };
 

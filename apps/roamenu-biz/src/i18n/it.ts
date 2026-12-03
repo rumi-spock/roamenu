@@ -182,5 +182,15 @@ export const it: Translation = {
   error_language_change_limit_reached:
     'Hai usato i {limit} cambi di lingua di questo mese. Puoi comunque rimuovere lingue.',
   error_not_found: 'Non trovato. Potrebbe essere stato eliminato.',
+  choosePdf: 'Scegli un PDF',
+  readingPdf: 'Lettura del PDF in corso… può volerci qualche minuto.',
+  pdfScanned: 'Aggiunti {count} piatti dal PDF. Controllali, poi aggiorna le traduzioni.',
+  pdfPagesSkipped: 'Non è stato possibile leggere queste pagine: {pages}. Fotografale o aggiungi i piatti a mano.',
+  importPdf: 'Importa un menu in PDF',
+  importPdfHint: 'Cibo, bevande e proposte speciali diventano menu separati. Usa un caricamento.',
+  importPdfDone: 'Aggiunti {count} piatti a: {names}. Controlla ogni menu, poi aggiorna le traduzioni.',
+  error_invalid_pdf: 'Impossibile aprire questo PDF. Potrebbe essere danneggiato o protetto da password.',
+  error_pdf_too_long: 'Usa un PDF di al massimo {limit} pagine, oppure dividilo in file più piccoli.',
+  error_pdf_too_large: 'Il PDF è troppo grande. Usane uno di al massimo {limit} MB.',
   error_default: 'Qualcosa è andato storto. Riprova.',
 };

@@ -182,5 +182,15 @@ export const sk: Translation = {
   error_language_change_limit_reached:
     'Využili ste všetky {limit} zmeny jazykov na tento mesiac. Jazyky však stále môžete odstraňovať.',
   error_not_found: 'Nenašlo sa. Možno to bolo odstránené.',
+  choosePdf: 'Vybrať PDF',
+  readingPdf: 'Čítame vaše PDF… môže to trvať niekoľko minút.',
+  pdfScanned: 'Z PDF sme pridali jedlá: {count}. Skontrolujte ich a potom aktualizujte preklady.',
+  pdfPagesSkipped: 'Tieto strany sa nepodarilo prečítať: {pages}. Odfoťte ich alebo pridajte jedlá ručne.',
+  importPdf: 'Importovať menu z PDF',
+  importPdfHint: 'Jedlá, nápoje a špeciality budú samostatné menu. Použije jedno nahranie.',
+  importPdfDone: 'Pridané jedlá: {count} do: {names}. Skontrolujte každé menu a potom aktualizujte preklady.',
+  error_invalid_pdf: 'Toto PDF sa nepodarilo otvoriť. Môže byť poškodené alebo chránené heslom.',
+  error_pdf_too_long: 'Použite PDF s najviac {limit} stranami alebo ho rozdeľte na menšie súbory.',
+  error_pdf_too_large: 'PDF je príliš veľké. Použite súbor s veľkosťou najviac {limit} MB.',
   error_default: 'Niečo sa pokazilo. Skúste to znova.',
 };

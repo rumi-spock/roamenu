@@ -35,6 +35,9 @@ export const apiErrorCodes = [
   'upload_expired',
   'translation_failed',
   'language_change_limit_reached',
+  'invalid_pdf',
+  'pdf_too_long',
+  'pdf_too_large',
 ] as const;
 
 export type ApiErrorCode = (typeof apiErrorCodes)[number];

@@ -1,8 +1,7 @@
 import type { EntryTranslation, MenuEntryKind, MenuScanLanguage } from "@roamenu/contracts";
 import { menuScanLanguageNames } from "@/lib/language";
-import { logDebug } from "@/lib/observability";
 import type { AiScanProviderConfig } from "@/services/ai-scan-provider";
-import { MenuScannerOutputLimitError, MenuScannerProviderError } from "@/services/menu-scanner";
+import { callAiForJson } from "@/services/ai-json-call";
 
 // Roamenu Biz translations: text only, from the owner's corrected menu into one guest language at a time.
 
@@ -77,49 +76,16 @@ export function normaliseTranslationPayload(value: unknown, ids: readonly string
   return result;
 }
 
-type GeminiResponse = { candidates?: Array<{ finishReason?: string; content?: { parts?: Array<{ text?: string }> } }> };
-type OpenAiResponse = { choices?: Array<{ finish_reason?: string; message?: { content?: string | null } }> };
-
 /** A translator using one provider, the same Gemini and OpenAI settings as menu scans. */
 export function createMenuTranslator(provider: AiScanProviderConfig): MenuTranslator {
   return async (request) => {
-    const prompt = translationPrompt(request);
-    const signal = AbortSignal.timeout(request.timeoutMs ?? defaultTimeoutMilliseconds);
-    let text: string | undefined;
-    if (provider.provider === "gemini") {
-      const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(provider.model)}:generateContent`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json", "x-goog-api-key": provider.apiKey },
-        signal,
-        body: JSON.stringify({
-          contents: [{ role: "user", parts: [{ text: prompt }] }],
-          generationConfig: { responseMimeType: "application/json", responseJsonSchema: translationSchema, maxOutputTokens, temperature: 0.2 },
-        }),
-      });
-      if (!response.ok) throw new MenuScannerProviderError(response.status);
-      const body = await response.json() as GeminiResponse;
-      if (body.candidates?.[0]?.finishReason === "MAX_TOKENS") throw new MenuScannerOutputLimitError();
-      text = body.candidates?.[0]?.content?.parts?.map((part) => part.text ?? "").join("").trim();
-    } else {
-      const gpt5 = provider.model.toLowerCase().startsWith("gpt-5");
-      const response = await fetch("https://api.openai.com/v1/chat/completions", {
-        method: "POST",
-        headers: { Authorization: `Bearer ${provider.apiKey}`, "Content-Type": "application/json" },
-        signal,
-        body: JSON.stringify({
-          model: provider.model,
-          messages: [{ role: "user", content: prompt }],
-          response_format: { type: "json_schema", json_schema: { name: "menu_translation", strict: true, schema: translationSchema } },
-          ...(gpt5 ? { max_completion_tokens: maxOutputTokens } : { max_tokens: maxOutputTokens, temperature: 0.2 }),
-        }),
-      });
-      if (!response.ok) throw new MenuScannerProviderError(response.status);
-      const body = await response.json() as OpenAiResponse;
-      if (body.choices?.[0]?.finish_reason === "length") throw new MenuScannerOutputLimitError();
-      text = body.choices?.[0]?.message?.content?.trim();
-    }
-    if (!text) throw new Error(`${provider.provider} returned no translation`);
-    logDebug("menu_translation_provider_response", { provider: provider.provider, model: provider.model, responseText: text });
-    return normaliseTranslationPayload(JSON.parse(text) as unknown, request.entries.map((entry) => entry.id));
+    const answer = await callAiForJson(provider, {
+      name: "menu_translation",
+      prompt: translationPrompt(request),
+      schema: translationSchema,
+      maxOutputTokens,
+      timeoutMs: request.timeoutMs ?? defaultTimeoutMilliseconds,
+    });
+    return normaliseTranslationPayload(answer, request.entries.map((entry) => entry.id));
   };
 }

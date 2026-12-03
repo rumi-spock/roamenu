@@ -182,5 +182,15 @@ export const et: Translation = {
   error_language_change_limit_reached:
     'Olete selle kuu {limit} keelevahetust ära kasutanud. Keeli saab endiselt eemaldada.',
   error_not_found: 'Ei leitud. Võib-olla on see kustutatud.',
+  choosePdf: 'Vali PDF',
+  readingPdf: 'Loeme teie PDF-i… see võib võtta paar minutit.',
+  pdfScanned: 'PDF-ist lisati roogi: {count}. Kontrollige need üle ja uuendage siis tõlkeid.',
+  pdfPagesSkipped: 'Neid lehti ei õnnestunud lugeda: {pages}. Pildistage need või lisage road käsitsi.',
+  importPdf: 'Impordi PDF-menüü',
+  importPdfHint: 'Toidud, joogid ja eripakkumised saavad eraldi menüüdeks. Kasutab ühe üleslaadimise.',
+  importPdfDone: 'Lisati roogi: {count} — siia: {names}. Kontrollige iga menüü üle ja uuendage siis tõlkeid.',
+  error_invalid_pdf: 'Seda PDF-i ei õnnestunud avada. See võib olla vigane või parooliga kaitstud.',
+  error_pdf_too_long: 'Kasutage kuni {limit}-leheküljelist PDF-i või jagage see väiksemateks failideks.',
+  error_pdf_too_large: 'PDF on liiga suur. Kasutage kuni {limit} MB faili.',
   error_default: 'Midagi läks valesti. Proovige uuesti.',
 };
