@@ -1,4 +1,5 @@
 import { corsJson, corsOptions } from "@/lib/cors";
+import { invalidateGuestRestaurant } from "@/services/guest-restaurant-cache";
 import { loadRestaurant, readJsonBody, restaurantErrorResponse } from "@/lib/restaurant-request";
 import { createMenu, listMenus, reorderMenus } from "@/services/restaurant-store";
 
@@ -34,7 +35,9 @@ export async function PUT(request: Request, { params }: MenusRouteProps): Promis
   const parsed = await readJsonBody(request);
   if (parsed instanceof Response) return parsed;
   try {
-    return corsJson(request, { menus: await reorderMenus(loaded.restaurant.id, parsed.body) });
+    const menus = await reorderMenus(loaded.restaurant.id, parsed.body);
+    invalidateGuestRestaurant(loaded.restaurant.id);
+    return corsJson(request, { menus });
   } catch (error: unknown) {
     return restaurantErrorResponse(request, error, "restaurant_menus_reorder_failed");
   }

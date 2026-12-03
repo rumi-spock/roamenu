@@ -137,6 +137,16 @@ export const migrations: Migration[] = [
       );
     `,
   },
+  {
+    version: "0006",
+    description: "Roamenu Biz: the published copy of each menu, which guests see",
+    // The draft can change freely; guests see this copy until the owner publishes again.
+    // { publishedAt, sections, items, translations }; NULL until the first publish.
+    sql: `
+      ALTER TABLE restaurant_menus ADD COLUMN published JSONB;
+      ALTER TABLE restaurant_menus ADD COLUMN published_at TIMESTAMPTZ;
+    `,
+  },
 ];
 
 export const latestMigrationVersion = migrations[migrations.length - 1].version;

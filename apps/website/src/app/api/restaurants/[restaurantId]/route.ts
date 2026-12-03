@@ -1,4 +1,5 @@
 import { corsJson, corsOptions } from "@/lib/cors";
+import { invalidateGuestRestaurant } from "@/services/guest-restaurant-cache";
 import { loadRestaurant, readJsonBody, restaurantErrorResponse } from "@/lib/restaurant-request";
 import { deleteRestaurant, listMenus, updateRestaurant } from "@/services/restaurant-store";
 
@@ -21,7 +22,9 @@ export async function PATCH(request: Request, { params }: RestaurantRouteProps):
   const parsed = await readJsonBody(request);
   if (parsed instanceof Response) return parsed;
   try {
-    return corsJson(request, { restaurant: await updateRestaurant(loaded.restaurant, parsed.body, loaded.access) });
+    const restaurant = await updateRestaurant(loaded.restaurant, parsed.body, loaded.access);
+    invalidateGuestRestaurant(restaurant.id);
+    return corsJson(request, { restaurant });
   } catch (error: unknown) {
     return restaurantErrorResponse(request, error, "restaurant_update_failed");
   }
@@ -33,6 +36,7 @@ export async function DELETE(request: Request, { params }: RestaurantRouteProps)
   if (loaded instanceof Response) return loaded;
   try {
     await deleteRestaurant(loaded.restaurant.id);
+    invalidateGuestRestaurant(loaded.restaurant.id);
     return corsJson(request, { success: true });
   } catch (error: unknown) {
     return restaurantErrorResponse(request, error, "restaurant_delete_failed");

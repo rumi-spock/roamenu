@@ -222,3 +222,60 @@ export function normaliseMenuDraft(value: unknown): MenuDraft {
 
   return { sections, items };
 }
+
+/** A dish, heading or menu name in one guest language. */
+export type EntryTranslation = { name: string; description: string; pronunciation: string | null };
+
+/** The menu name and entries (by ID) in one guest language. */
+export type MenuTranslation = { menuName: string | null; entries: Record<string, EntryTranslation> };
+
+/** What guests see: the draft as it was when the owner published it, with its translations. */
+export type PublishedMenu = {
+  id: string;
+  /** The current menu name: renaming shows at once, without publishing again. */
+  name: string;
+  publishedAt: string;
+  sections: MenuDraftSection[];
+  items: MenuDraftItem[];
+  /** By guest language. Filled in by translation (docs/restaurants.md, phase D); a language without one shows the original. */
+  translations: Partial<Record<MenuScanLanguage, MenuTranslation>>;
+};
+
+/** A restaurant's public page: its published menus, in order. */
+export type GuestRestaurant = {
+  restaurant: Pick<Restaurant, 'id' | 'name' | 'slug' | 'sourceLanguage' | 'currency' | 'guestLanguages'>;
+  menus: PublishedMenu[];
+};
+
+function readEntryTranslation(value: unknown): EntryTranslation | null {
+  if (!value || typeof value !== 'object') return null;
+  const source = value as Record<string, unknown>;
+  if (typeof source.name !== 'string' || source.name.trim().length === 0) return null;
+  return {
+    name: source.name,
+    description: typeof source.description === 'string' ? source.description : '',
+    pronunciation: typeof source.pronunciation === 'string' && source.pronunciation ? source.pronunciation : null,
+  };
+}
+
+/** Reads stored translations, keeping only known languages and well-formed entries. */
+export function readMenuTranslations(value: unknown): Partial<Record<MenuScanLanguage, MenuTranslation>> {
+  const translations: Partial<Record<MenuScanLanguage, MenuTranslation>> = {};
+  if (!value || typeof value !== 'object') return translations;
+  for (const [language, raw] of Object.entries(value as Record<string, unknown>)) {
+    if (!isMenuScanLanguage(language) || !raw || typeof raw !== 'object') continue;
+    const source = raw as Record<string, unknown>;
+    const entries: Record<string, EntryTranslation> = {};
+    if (source.entries && typeof source.entries === 'object') {
+      for (const [id, entry] of Object.entries(source.entries as Record<string, unknown>)) {
+        const translation = readEntryTranslation(entry);
+        if (translation) entries[id] = translation;
+      }
+    }
+    translations[language] = {
+      menuName: typeof source.menuName === 'string' && source.menuName ? source.menuName : null,
+      entries,
+    };
+  }
+  return translations;
+}

@@ -44,13 +44,13 @@ flowchart LR
 - Interface text comes from `packages/shared-utils`; a downloaded pack can override known keys.
 
 **Website and API (`apps/website`).**
-- One Next.js project serves the API under `/api/*`, shared-menu pages (`/menu/:id`, with an "Open in app" button), and the privacy and terms pages.
+- One Next.js project serves the API under `/api/*`, shared-menu pages (`/menu/:id`, with an "Open in app" button), restaurants' public menus (`/r/:id`, Roamenu Biz), and the privacy and terms pages.
 - Services in `src/services/`:
   - `menu-scanner.ts` and `openai-menu-scanner.ts`: build the AI prompt and check the AI's response;
   - `rate-limit.ts`: quotas and rate limits;
   - `mobile-auth-token.ts`: signed sign-in tokens that can be revoked;
   - stores for profiles, password accounts and shared menus;
-  - Roamenu Biz: `restaurant-store.ts` (restaurants, menus and their drafts) and `account-subscription.ts` (trial and access). The routes share their checks in `src/lib/restaurant-request.ts`. See [restaurants.md](restaurants.md).
+  - Roamenu Biz: `restaurant-store.ts` (restaurants, menus, drafts and published copies), `account-subscription.ts` (trial and access) and `guest-restaurant-cache.ts` (the public page's cache). The routes share their checks in `src/lib/restaurant-request.ts`. See [restaurants.md](restaurants.md).
 - Without `DATABASE_URL` (local development only), the stores keep data in memory.
 
 **Shared packages.**

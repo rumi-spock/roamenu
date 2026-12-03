@@ -15,10 +15,12 @@ import {
   createRestaurant,
   deleteMenu,
   deleteRestaurant,
+  getGuestRestaurant,
   getMenuDraft,
   getRestaurantForMember,
   listMenus,
   listRestaurantsForUser,
+  publishMenu,
   reorderMenus,
   RestaurantLimitError,
   saveMenuDraft,
@@ -245,5 +247,23 @@ describe.skipIf(!databaseUrl)("Postgres-backed stores", () => {
     await deleteUserAccount(userId);
     await expect(getAccountAccess(userId)).resolves.toMatchObject({ status: "none" });
     await expect(createRestaurant(userId, { name: "Casa", sourceLanguage: "en" })).rejects.toBeInstanceOf(SubscriptionRequiredError);
+  });
+
+  it("publishes a copy of the draft for guests, in menu order", async () => {
+    const userId = `owner-${randomUUID()}`;
+    const { restaurant } = await createRestaurant(userId, { name: "Casa", sourceLanguage: "es", currency: "EUR" });
+    const drinks = await createMenu(restaurant.id, { name: "Bebidas" });
+    const food = await createMenu(restaurant.id, { name: "Carta" });
+    const draft = { sections: [], items: [{ id: "i1", sectionId: null, name: "Croquetas", priceMinor: 700, tags: ["dairy"] }] };
+    await saveMenuDraft(restaurant.id, food.id, draft);
+    await expect(publishMenu(restaurant.id, food.id)).resolves.toMatchObject({ publishedAt: expect.any(String) });
+    await saveMenuDraft(restaurant.id, drinks.id, { sections: [], items: [{ id: "d1", sectionId: null, name: "Agua", tags: [] }] });
+    await publishMenu(restaurant.id, drinks.id);
+    await saveMenuDraft(restaurant.id, food.id, { ...draft, items: [{ ...draft.items[0], name: "Tortilla" }] });
+
+    const guest = await getGuestRestaurant(restaurant.id);
+    expect(guest?.menus.map((menu) => menu.name)).toEqual(["Bebidas", "Carta"]);
+    expect(guest?.menus[1]).toMatchObject({ items: [{ name: "Croquetas", priceMinor: 700, tags: ["dairy"] }], translations: {} });
+    await expect(getGuestRestaurant(`missing-${randomUUID()}`)).resolves.toBeNull();
   });
 });

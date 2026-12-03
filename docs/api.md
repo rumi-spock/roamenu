@@ -69,6 +69,7 @@ Failed scans don't count towards the user's limit.
 | `POST /api/menu-shares` 🔒 | Body: `{ sourceLanguage, currency, sections, items }` (items without `bounds`). Returns `201 { shareId }`. At most 512 KB (`menu_too_large`). Over 500 items, or otherwise invalid: `invalid_menu`. 50 per user per day (`rate_limited`) |
 | `GET /api/menu-shares/:shareId` | `{ menu }`, or `not_found` once expired (7 days) |
 | `GET /menu/:shareId` | The web page for a shared link: the whole menu, grouped by heading, with prices in the viewer's locale and an "Open in Roamenu" button. Expired or unknown links show a friendly page with status `404`. Never indexed by search engines |
+| `GET /r/:restaurantId` | A restaurant's public menu (Roamenu Biz), opened from its QR code; `/r/:restaurantId/:slug` is the readable form. `?lang=` and `?menu=` pick the language and menu. Unknown restaurants, and those whose subscription ended over 30 days ago, show "Menu not available" with status `404`. Indexed by search engines. See [restaurants.md](restaurants.md#guest-page) |
 
 ## Restaurants (Roamenu Biz) 🔒
 
@@ -90,6 +91,7 @@ Routes marked ✎ change something, so they need a trial or subscription (`402 s
 | `DELETE /api/restaurants/:id/menus/:menuId` ✎ | | `{ success: true }` |
 | `GET /api/restaurants/:id/menus/:menuId/draft` | | `{ menu, draft }` |
 | `PUT /api/restaurants/:id/menus/:menuId/draft` ✎ | `{ sections: [{ id, name }], items: [{ id, sectionId, number, priceMinor, name, description, tags, isSetMenu? }] }` | `{ menu, draft }`. The whole draft, in the restaurant's language and in display order. IDs (letters, digits, `-`, `_`; up to 64) must be unique across sections and items and stay the same across saves, because translations are stored by ID. Invalid: `invalid_menu`. At most 512 KB |
+| `POST /api/restaurants/:id/menus/:menuId/publish` ✎ | | `{ menu, publishedAt }`. Guests see the draft as it is now, until the next publish. A draft without dishes: `invalid_menu` |
 
 `access` is `{ status, plan, guestLanguageLimit, endsAt }`. `status` is `none` (no trial yet), `trial`, `active`, `grace` (ended under 30 days ago: guest pages stay online, nothing can change) or `offline`.
 

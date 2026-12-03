@@ -1,5 +1,6 @@
 import { apiError } from "@/lib/api-error";
 import { corsJson, corsOptions } from "@/lib/cors";
+import { invalidateGuestRestaurant } from "@/services/guest-restaurant-cache";
 import { loadRestaurant, readJsonBody, restaurantErrorResponse } from "@/lib/restaurant-request";
 import { deleteMenu, renameMenu } from "@/services/restaurant-store";
 
@@ -14,6 +15,7 @@ export async function PATCH(request: Request, { params }: MenuRouteProps): Promi
   if (parsed instanceof Response) return parsed;
   try {
     const menu = await renameMenu(loaded.restaurant.id, menuId, parsed.body);
+    if (menu) invalidateGuestRestaurant(loaded.restaurant.id);
     return menu ? corsJson(request, { menu }) : apiError(request, 404, "not_found", "Menu not found.");
   } catch (error: unknown) {
     return restaurantErrorResponse(request, error, "restaurant_menu_rename_failed");
@@ -25,9 +27,9 @@ export async function DELETE(request: Request, { params }: MenuRouteProps): Prom
   const loaded = await loadRestaurant(request, restaurantId, { change: true });
   if (loaded instanceof Response) return loaded;
   try {
-    return (await deleteMenu(loaded.restaurant.id, menuId))
-      ? corsJson(request, { success: true })
-      : apiError(request, 404, "not_found", "Menu not found.");
+    if (!(await deleteMenu(loaded.restaurant.id, menuId))) return apiError(request, 404, "not_found", "Menu not found.");
+    invalidateGuestRestaurant(loaded.restaurant.id);
+    return corsJson(request, { success: true });
   } catch (error: unknown) {
     return restaurantErrorResponse(request, error, "restaurant_menu_delete_failed");
   }

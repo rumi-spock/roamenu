@@ -1,6 +1,7 @@
 import { randomInt } from "node:crypto";
 import {
   canChangeRestaurants,
+  InvalidMenuError,
   InvalidRestaurantError,
   isMenuScanLanguage,
   menuScanLanguages,
@@ -10,11 +11,14 @@ import {
   normaliseMenuName,
   normaliseRestaurantName,
   normaliseSourceLanguage,
+  readMenuTranslations,
   restaurantLimits,
   restaurantSlug,
   type AccountAccess,
+  type GuestRestaurant,
   type MenuDraft,
   type MenuScanLanguage,
+  type PublishedMenu,
   type Restaurant,
   type RestaurantMenu,
 } from "@roamenu/contracts";
@@ -36,7 +40,9 @@ export class LanguageLimitError extends Error {
 }
 
 type StoredRestaurant = Restaurant & { owners: Set<string> };
-type StoredMenu = RestaurantMenu & { draft: MenuDraft };
+/** The published copy of a menu, as stored. */
+type PublishedContent = Omit<PublishedMenu, "id" | "name">;
+type StoredMenu = RestaurantMenu & { draft: MenuDraft; published: PublishedContent | null };
 type MemoryState = { restaurants: Map<string, StoredRestaurant>; menus: Map<string, StoredMenu> };
 
 // On globalThis because Next.js loads API routes and pages as separate module copies.
@@ -286,7 +292,7 @@ export async function createMenu(restaurantId: string, input: unknown): Promise<
   if (!databaseUrl) {
     const existing = memoryMenus(restaurantId);
     if (existing.length >= restaurantLimits.menusPerRestaurant) throw new MenuLimitError("Menu limit reached.");
-    const menu: StoredMenu = { id, restaurantId, name, position: existing.length, updatedAt: new Date().toISOString(), draft: emptyDraft };
+    const menu: StoredMenu = { id, restaurantId, name, position: existing.length, updatedAt: new Date().toISOString(), draft: emptyDraft, published: null };
     memory.menus.set(id, menu);
     return publicMenu(menu);
   }
@@ -416,4 +422,95 @@ export async function saveMenuDraft(restaurantId: string, menuId: string, input:
     RETURNING menu_id, restaurant_id, name, position, updated_at
   ` as MenuRow[];
   return rows[0] ? { menu: menuFromRow(rows[0]), draft } : null;
+}
+
+function readPublishedContent(value: unknown): PublishedContent | null {
+  if (!value || typeof value !== "object") return null;
+  const stored = value as Record<string, unknown>;
+  try {
+    const { sections, items } = normaliseMenuDraft(stored);
+    return {
+      publishedAt: typeof stored.publishedAt === "string" ? stored.publishedAt : new Date(0).toISOString(),
+      sections,
+      items,
+      translations: readMenuTranslations(stored.translations),
+    };
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Publishes the draft as it is now, so guests see it. Returns null when the menu isn't one of the
+ * restaurant's; throws InvalidMenuError when the draft has no dishes. Translations arrive in phase D.
+ */
+export async function publishMenu(restaurantId: string, menuId: string): Promise<{ menu: RestaurantMenu; publishedAt: string } | null> {
+  const found = await getMenuDraft(restaurantId, menuId);
+  if (!found) return null;
+  if (found.draft.items.length === 0) throw new InvalidMenuError("Add at least one dish before publishing.");
+  const publishedAt = new Date().toISOString();
+  const content: PublishedContent = { publishedAt, sections: found.draft.sections, items: found.draft.items, translations: {} };
+
+  const databaseUrl = getDatabaseUrl();
+  if (!databaseUrl) {
+    const menu = memory.menus.get(menuId);
+    if (!menu) return null;
+    memory.menus.set(menuId, { ...menu, published: content });
+    return { menu: found.menu, publishedAt };
+  }
+  const sql = getDatabaseClient(databaseUrl);
+  const rows = await sql`
+    UPDATE restaurant_menus SET published = ${toJsonParameter(sql, content)}, published_at = ${new Date(publishedAt)}
+    WHERE menu_id = ${menuId} AND restaurant_id = ${restaurantId}
+    RETURNING menu_id
+  `;
+  return rows.length > 0 ? { menu: found.menu, publishedAt } : null;
+}
+
+/** When the publishing account's guest pages are online: during the trial or subscription, and for 30 days after. */
+function isOnline(access: AccountAccess): boolean {
+  return access.status === "trial" || access.status === "active" || access.status === "grace";
+}
+
+/**
+ * The public page of a restaurant: its published menus, in order. Null when it doesn't exist or its
+ * owner's trial or subscription ended more than 30 days ago.
+ */
+export async function getGuestRestaurant(restaurantId: string): Promise<GuestRestaurant | null> {
+  const databaseUrl = getDatabaseUrl();
+  let restaurant: Restaurant;
+  let ownerId: string | undefined;
+  let menus: PublishedMenu[];
+
+  if (!databaseUrl) {
+    const stored = memory.restaurants.get(restaurantId);
+    if (!stored) return null;
+    restaurant = publicRestaurant(stored);
+    ownerId = [...stored.owners][0];
+    menus = memoryMenus(restaurantId).flatMap((menu) => menu.published ? [{ id: menu.id, name: menu.name, ...menu.published }] : []);
+  } else {
+    const sql = getDatabaseClient(databaseUrl);
+    const rows = await sql`
+      SELECT r.restaurant_id, r.name, r.slug, r.source_language, r.currency, r.guest_languages, r.created_at,
+        (SELECT user_id FROM restaurant_members m WHERE m.restaurant_id = r.restaurant_id AND m.role = 'owner' ORDER BY m.created_at LIMIT 1) AS owner_id
+      FROM restaurants r WHERE r.restaurant_id = ${restaurantId}
+    ` as Array<RestaurantRow & { owner_id: string | null }>;
+    const row = rows[0];
+    if (!row) return null;
+    restaurant = restaurantFromRow(row);
+    ownerId = row.owner_id ?? undefined;
+    const menuRows = await sql`
+      SELECT menu_id, name, published FROM restaurant_menus
+      WHERE restaurant_id = ${restaurantId} AND published IS NOT NULL
+      ORDER BY position, created_at
+    ` as Array<{ menu_id: string; name: string; published: unknown }>;
+    menus = menuRows.flatMap((menu) => {
+      const content = readPublishedContent(menu.published);
+      return content ? [{ id: menu.menu_id, name: menu.name, ...content }] : [];
+    });
+  }
+
+  if (!ownerId || !isOnline(await getAccountAccess(ownerId))) return null;
+  const { id, name, slug, sourceLanguage, currency, guestLanguages } = restaurant;
+  return { restaurant: { id, name, slug, sourceLanguage, currency, guestLanguages }, menus };
 }
