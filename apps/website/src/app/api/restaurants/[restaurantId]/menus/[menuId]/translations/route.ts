@@ -1,6 +1,6 @@
 import { apiError } from "@/lib/api-error";
 import { corsJson, corsOptions } from "@/lib/cors";
-import { loadRestaurant, restaurantErrorResponse } from "@/lib/restaurant-request";
+import { loadRestaurant, withPlanLanguages, restaurantErrorResponse } from "@/lib/restaurant-request";
 import { getTranslationStatus } from "@/services/restaurant-translations";
 
 type TranslationsRouteProps = { params: Promise<{ restaurantId: string; menuId: string }> };
@@ -11,7 +11,7 @@ export async function GET(request: Request, { params }: TranslationsRouteProps):
   const loaded = await loadRestaurant(request, restaurantId, { change: false });
   if (loaded instanceof Response) return loaded;
   try {
-    const status = await getTranslationStatus(loaded.restaurant, menuId);
+    const status = await getTranslationStatus(withPlanLanguages(loaded.restaurant, loaded.access), menuId);
     return status ? corsJson(request, status) : apiError(request, 404, "not_found", "Menu not found.");
   } catch (error: unknown) {
     return restaurantErrorResponse(request, error, "restaurant_translations_read_failed");

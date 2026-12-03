@@ -81,8 +81,8 @@ Routes marked ✎ change something, so they need a trial or subscription (`402 s
 |---|---|---|
 | `GET /api/restaurants` | | `{ restaurants, access }` |
 | `POST /api/restaurants` ✎ | `{ name, sourceLanguage, currency?, guestLanguages? }` | `201 { restaurant, access }`. The account's first restaurant starts its one-month trial; an account gets one trial, ever. Without `guestLanguages`, every language the plan allows. One restaurant per account (`409 restaurant_limit_reached`) |
-| `GET /api/restaurants/:id` | | `{ restaurant, menus, access, usage }`. `usage`: `{ periodEndsAt, uploadsUsed, uploadsLimit, editsUsed, editsLimit }` for the trial or month |
-| `PATCH /api/restaurants/:id` ✎ | any of `{ name, currency, guestLanguages }` | `{ restaurant }`. `sourceLanguage` can't change. More guest languages than the plan allows: `language_limit_reached` with `limit` |
+| `GET /api/restaurants/:id` | | `{ restaurant, menus, access, usage }`. `usage`: `{ periodEndsAt, uploadsUsed, uploadsLimit, editsUsed, editsLimit, languageChangesUsed, languageChangesLimit }` for the trial or billing month (from the store's last renewal) |
+| `PATCH /api/restaurants/:id` ✎ | any of `{ name, currency, guestLanguages }` | `{ restaurant }`. `sourceLanguage` can't change. More guest languages than the plan allows: `language_limit_reached` with `limit`. Each language added counts as a language change (2 a month; removing is free): `429 language_change_limit_reached` with `limit` and `remaining`. After a downgrade, guests, Sync and publishing use only the first languages the plan allows, until the owner chooses |
 | `DELETE /api/restaurants/:id` | | `{ success: true }`. Deletes its menus and drafts too |
 | `GET /api/restaurants/:id/menus` | | `{ menus }`, in order |
 | `POST /api/restaurants/:id/menus` ✎ | `{ name }` | `201 { menu }`, empty, after the others. At most 20 (`409 menu_limit_reached`) |
@@ -98,7 +98,17 @@ Routes marked ✎ change something, so they need a trial or subscription (`402 s
 | `POST /api/restaurants/:id/menus/:menuId/sync` ✎ | | `{ translatedLanguages, failedLanguages, charged, edits, usage }`. Translates whatever is out of date into the guest languages. Each changed dish, heading or menu name is one edit; a change bigger than the edits left uses one upload instead (`429 edit_allowance_used`, with `needed` and `remaining`, when neither is enough). Dishes a scan added, new guest languages and retries of failed languages are free. All languages failed: `502 translation_failed`, and nothing is used. Takes up to a few minutes for a long menu |
 | `POST /api/restaurants/:id/menus/:menuId/publish` ✎ | | `{ menu, publishedAt }`. Guests see the draft as it is now, until the next publish. A draft without dishes: `invalid_menu` | Includes the current translations; anything out of date shows guests the original
 
-`access` is `{ status, plan, guestLanguageLimit, endsAt }`. `status` is `none` (no trial yet), `trial`, `active`, `grace` (ended under 30 days ago: guest pages stay online, nothing can change) or `offline`.
+`access` is `{ status, plan, guestLanguageLimit, endsAt, periodStartsAt }`. `status` is `none` (no trial yet), `trial`, `active`, `grace` (ended under 30 days ago: guest pages stay online, nothing can change) or `offline` (guest pages offline; the restaurant is deleted 60 days after the end).
+
+## Roamenu Biz subscriptions
+
+Bought in the app through the App Store or Google Play with RevenueCat; our user ID is RevenueCat's app user ID. The server never takes the app's word for a purchase: it reads the subscriber from RevenueCat's API (`GET /v1/subscribers/:id`) and records the product paid furthest ahead (refunds end it at once). Products: `roamenu_biz_10_monthly`, `roamenu_biz_20_monthly`, `roamenu_biz_all_monthly` (`subscriptionProducts` in `packages/contracts`).
+
+| Route | Notes |
+|---|---|
+| `POST /api/webhooks/revenuecat` | Called by RevenueCat with `Authorization: <REVENUECAT_WEBHOOK_AUTH>` (`401` otherwise). Reads back every account the event names (including both sides of a transfer). `503` until `REVENUECAT_SECRET_API_KEY` is set, `500` on failure, so RevenueCat retries |
+| `POST /api/account/subscription/refresh` 🔒 | `{ access, usage }`. The app calls it after a purchase or restore, so the plan works before the webhook arrives. `503 service_unavailable` until the store is set up |
+| `POST /api/account/subscription/mock` 🔒 | Development only (`ROAMENU_MOCK_AUTH=1`, never in production): `{ plan }` gives a month of that plan, `{ plan: null }` ends it. Otherwise `404` |
 
 ## Other routes
 
@@ -106,7 +116,7 @@ Routes marked ✎ change something, so they need a trial or subscription (`402 s
 |---|---|
 | `GET /api/health` | `{ ok, problems }`. `problems` can include `auth_secret`, `database_url`, `database_unreachable` and `migrations_pending`. Returns `503` when any are present |
 | `GET /api/mobile/translations/:language` | Text packs for older app builds (see `apps/website/src/services/mobile-page-translation-packs.ts`) |
-| `GET /api/cron/cleanup` | Called daily by Vercel Cron with `Authorization: Bearer <CRON_SECRET>`; deletes expired shares, old rate-limit records and token revocations |
+| `GET /api/cron/cleanup` | Called daily by Vercel Cron with `Authorization: Bearer <CRON_SECRET>`; deletes expired shares, old rate-limit records, token revocations, and Roamenu Biz restaurants whose trial or subscription ended 60 days ago |
 
 ## Error codes
 
@@ -144,6 +154,7 @@ Defined in `packages/contracts/src/api.ts`. The app's translations live in `apps
 | `edit_allowance_used` | Roamenu Biz: not enough edits or uploads left to translate the changes; includes `needed` and `remaining` |
 | `upload_expired` | Roamenu Biz: adding a page to an upload that ended (over an hour old, 10 pages, or another scan started) |
 | `translation_failed` | Roamenu Biz: every language failed to translate; nothing was used |
+| `language_change_limit_reached` | Roamenu Biz: this month's language changes are used; includes `limit` and `remaining` |
 
 ## Rate limits
 

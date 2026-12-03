@@ -1,6 +1,6 @@
 import { apiError } from "@/lib/api-error";
 import { corsJson, corsOptions } from "@/lib/cors";
-import { loadRestaurant, readJsonBody, restaurantErrorResponse } from "@/lib/restaurant-request";
+import { loadRestaurant, withPlanLanguages, readJsonBody, restaurantErrorResponse } from "@/lib/restaurant-request";
 import { getMenuDraft } from "@/services/restaurant-store";
 import { resetTranslation, setOwnerTranslation } from "@/services/restaurant-translations";
 
@@ -14,7 +14,7 @@ export async function PUT(request: Request, { params }: TranslationRouteProps): 
   const parsed = await readJsonBody(request);
   if (parsed instanceof Response) return parsed;
   try {
-    const translation = await setOwnerTranslation(loaded.restaurant, menuId, entryId, language, parsed.body);
+    const translation = await setOwnerTranslation(withPlanLanguages(loaded.restaurant, loaded.access), menuId, entryId, language, parsed.body);
     return translation ? corsJson(request, { translation }) : apiError(request, 404, "not_found", "Menu entry or language not found.");
   } catch (error: unknown) {
     return restaurantErrorResponse(request, error, "restaurant_translation_save_failed");

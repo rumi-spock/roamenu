@@ -47,6 +47,17 @@ export function LanguagesScreen({
         {format(text.languagesHint, { source: source?.label ?? restaurant.sourceLanguage, limit })}
       </Text>
       <Text style={styles.body}>{format(text.languagesChosen, { count: chosen.length, limit })}</Text>
+      {restaurant.guestLanguages.length > limit ? (
+        <Message kind="warning">{format(text.languagesOverPlan, { limit })}</Message>
+      ) : null}
+      {details.usage.periodEndsAt ? (
+        <Text style={styles.muted}>
+          {format(text.languageChangesLeft, {
+            used: details.usage.languageChangesUsed,
+            limit: details.usage.languageChangesLimit,
+          })}
+        </Text>
+      ) : null}
       {languageOptions
         .filter((option) => option.code !== restaurant.sourceLanguage)
         .map((option) => {

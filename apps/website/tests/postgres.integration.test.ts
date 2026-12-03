@@ -3,7 +3,7 @@ import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } 
 import { GET as health } from "../src/app/api/health/route";
 import { getPendingMigrations, migrations, runMigrations } from "../src/db/migrations";
 import { deleteUserAccount } from "../src/services/account-deletion";
-import { getAccountAccess } from "../src/services/account-subscription";
+import { applyStoreSubscription, getAccountAccess, lapsedOwners } from "../src/services/account-subscription";
 import { getAccountUsage, reserveUsage } from "../src/services/account-usage";
 import { scanMenuPage } from "../src/services/restaurant-scan";
 import { publishedTranslations, syncTranslations } from "../src/services/restaurant-translations";
@@ -14,6 +14,7 @@ import { authenticatePasswordAccount, createPasswordAccount, needsRehash } from 
 import { deleteStaleRateLimits, reserveRequest } from "../src/services/rate-limit";
 import {
   countOwnedRestaurants,
+  deleteRestaurantsOwnedBy,
   createMenu,
   createRestaurant,
   deleteMenu,
@@ -302,5 +303,23 @@ describe.skipIf(!databaseUrl)("Postgres-backed stores", () => {
     const results = await Promise.all(Array.from({ length: 8 }, () => reserveUsage(userId, access, "uploads", 1)));
     expect(results.filter((result) => result.allowed)).toHaveLength(5);
     await expect(getAccountUsage(userId, access)).resolves.toMatchObject({ uploadsUsed: 5 });
+  });
+
+  it("records store subscriptions, counts language changes, and finds lapsed owners", async () => {
+    const userId = `owner-${randomUUID()}`;
+    const { restaurant } = await createRestaurant(userId, { name: "Casa", sourceLanguage: "es" });
+    const now = Date.now();
+    await applyStoreSubscription(userId, { plan: "languages_20", activeUntil: now + 20 * 86_400_000, periodStartedAt: now - 10 * 86_400_000, store: "app_store", storeReference: "t1" });
+    const access = await getAccountAccess(userId);
+    expect(access).toMatchObject({ status: "active", plan: "languages_20", periodStartsAt: new Date(now - 10 * 86_400_000).toISOString() });
+    expect((await reserveUsage(userId, access, "languageChanges", 2)).allowed).toBe(true);
+    expect((await reserveUsage(userId, access, "languageChanges", 1)).allowed).toBe(false);
+    await expect(getAccountUsage(userId, access)).resolves.toMatchObject({ languageChangesUsed: 2, uploadsLimit: 1 });
+
+    // The trial (30 days) outlasts the paid time here, so the account lapses 60 days after the trial ends.
+    expect(await lapsedOwners(60, now + 89 * 86_400_000)).not.toContain(userId);
+    expect(await lapsedOwners(60, now + 91 * 86_400_000)).toContain(userId);
+    await expect(deleteRestaurantsOwnedBy([userId])).resolves.toBe(1);
+    await expect(getRestaurantForMember(userId, restaurant.id)).resolves.toBeNull();
   });
 });

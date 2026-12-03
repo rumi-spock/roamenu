@@ -1,4 +1,4 @@
-import { canChangeRestaurants, InvalidMenuError, type AccountAccess, type Restaurant } from "@roamenu/contracts";
+import { activeGuestLanguages, canChangeRestaurants, InvalidMenuError, type AccountAccess, type Restaurant } from "@roamenu/contracts";
 import { apiError } from "@/lib/api-error";
 import { getRequestId, logError } from "@/lib/observability";
 import { getAccountAccess } from "@/services/account-subscription";
@@ -104,4 +104,9 @@ export function restaurantErrorResponse(request: Request, error: unknown, event:
   }
   logError(event, error, { requestId: getRequestId(request) });
   return apiError(request, 500, "server_error", "Something went wrong. Please try again.");
+}
+
+/** The restaurant with only the guest languages its plan allows now: what sync, translations and publishing work on. */
+export function withPlanLanguages(restaurant: Restaurant, access: AccountAccess): Restaurant {
+  return { ...restaurant, guestLanguages: activeGuestLanguages(restaurant.guestLanguages, access) };
 }

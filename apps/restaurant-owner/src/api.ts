@@ -8,6 +8,7 @@ import type {
   Restaurant,
   RestaurantMenu,
   StoredTranslation,
+  SubscriptionPlanId,
   TranslationSyncResult,
   UserProfile,
 } from '@roamenu/contracts';
@@ -129,6 +130,18 @@ export class BizApi {
 
   deleteAccount() {
     return this.request<{ success: true }>('DELETE', '/api/profile');
+  }
+
+  /** After a purchase or restore: the server reads the subscription from the store. */
+  refreshSubscription() {
+    return this.request<{ access: AccountAccess; usage: AccountUsage }>('POST', '/api/account/subscription/refresh');
+  }
+
+  /** Development only: a month of a plan without a store (null ends it). The server refuses it in production. */
+  mockSubscription(plan: SubscriptionPlanId | null) {
+    return this.request<{ access: AccountAccess; usage: AccountUsage }>('POST', '/api/account/subscription/mock', {
+      plan,
+    });
   }
 
   listRestaurants() {

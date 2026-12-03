@@ -54,7 +54,8 @@ export const text = {
   planActive: 'Subscribed until {date}',
   planGrace: 'Your subscription has ended. Guests can still see your menus until {date}. Renew to make changes.',
   planOffline: 'Your subscription has ended and your menus are offline. Renew to bring them back.',
-  usage: '{uploadsUsed} of {uploadsLimit} uploads · {editsUsed} of {editsLimit} edits used · resets {date}',
+  usage:
+    '{uploadsUsed} of {uploadsLimit} uploads · {editsUsed} of {editsLimit} edits · {languageChangesUsed} of {languageChangesLimit} language changes used · resets {date}',
   deleteRestaurant: 'Delete restaurant',
   deleteRestaurantConfirm:
     'This deletes {name} with its menus and translations, and takes its guest page offline. It can’t be undone. A store subscription continues until you cancel it in your phone’s settings.',
@@ -131,6 +132,35 @@ export const text = {
   printQr: 'Print or save as PDF',
   openGuestPage: 'Open guest page',
 
+  subscription: 'Subscription',
+  planNames: 'Plans',
+  plan_languages_10: '10 guest languages',
+  plan_languages_20: '20 guest languages',
+  plan_languages_all: 'All 31 guest languages',
+  planIncludes: 'Each month: 1 menu upload, 10 edits, 2 language changes.',
+  perMonth: '{price} a month',
+  currentPlan: 'Your plan',
+  choosePlan: 'Choose',
+  restorePurchases: 'Restore purchases',
+  manageSubscription: 'Change or cancel in the store',
+  storeUnavailable: 'Subscriptions aren’t available in this build yet.',
+  noPlansForSale: 'No plans are on sale right now. Try again later.',
+  purchaseDone: 'Thank you! Your plan is active.',
+  purchaseFailed: 'The purchase didn’t go through: {reason}',
+  autoRenewNote:
+    'Subscriptions renew every month until you cancel them in your App Store or Google Play settings, at least 24 hours before the month ends. Payment is taken by the store.',
+  terms: 'Terms',
+  privacy: 'Privacy',
+  mockPlans: 'Test subscriptions (development only)',
+  endMockPlan: 'End test subscription',
+  planOfflineDeletion: 'Your menus will be deleted on {date} unless you renew.',
+  languagesOverPlan:
+    'Your plan allows {limit} languages, so guests see only the first {limit} below. Untick the ones you don’t need to choose which stay.',
+  languageChangesLeft:
+    '{used} of {limit} language changes used this month. Adding a language counts as one; removing is free.',
+  deleteAccountWithRestaurant:
+    'Your restaurant {name}, its menus and translations are deleted first, and its guest page goes offline. A store subscription continues until you cancel it in the store.',
+  deleteRestaurantAndAccount: 'Delete restaurant and account',
   signedInAs: 'Signed in as {name}',
   signOut: 'Sign out',
   deleteAccount: 'Delete account',
@@ -174,6 +204,8 @@ const errorMessages: Record<string, string> = {
   scanning_disabled: 'Scanning is unavailable right now. Try again later.',
   service_unavailable: 'This is unavailable right now. Try again later.',
   owns_restaurants: 'Delete your restaurant first, then your account.',
+  language_change_limit_reached:
+    'You’ve used this month’s {limit} language changes. Removing a language is still possible.',
   not_found: 'Not found. It may have been deleted.',
 };
 

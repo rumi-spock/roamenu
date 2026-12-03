@@ -1,6 +1,6 @@
 import { apiError } from "@/lib/api-error";
 import { corsJson, corsOptions } from "@/lib/cors";
-import { loadRestaurant, restaurantErrorResponse } from "@/lib/restaurant-request";
+import { loadRestaurant, withPlanLanguages, restaurantErrorResponse } from "@/lib/restaurant-request";
 import { syncTranslations } from "@/services/restaurant-translations";
 
 export const runtime = "nodejs";
@@ -15,7 +15,7 @@ export async function POST(request: Request, { params }: SyncRouteProps): Promis
   const loaded = await loadRestaurant(request, restaurantId, { change: true });
   if (loaded instanceof Response) return loaded;
   try {
-    const result = await syncTranslations({ userId: loaded.userId, access: loaded.access, restaurant: loaded.restaurant, menuId });
+    const result = await syncTranslations({ userId: loaded.userId, access: loaded.access, restaurant: withPlanLanguages(loaded.restaurant, loaded.access), menuId });
     return result ? corsJson(request, result) : apiError(request, 404, "not_found", "Menu not found.");
   } catch (error: unknown) {
     return restaurantErrorResponse(request, error, "restaurant_menu_sync_failed");

@@ -34,6 +34,7 @@ export const apiErrorCodes = [
   'edit_allowance_used',
   'upload_expired',
   'translation_failed',
+  'language_change_limit_reached',
 ] as const;
 
 export type ApiErrorCode = (typeof apiErrorCodes)[number];

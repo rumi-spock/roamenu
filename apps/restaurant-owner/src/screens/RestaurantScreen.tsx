@@ -14,6 +14,7 @@ type Props = {
   openLanguages: () => void;
   openQr: () => void;
   openAccount: () => void;
+  openSubscription: () => void;
 };
 
 function planLine(details: RestaurantDetails): string {
@@ -26,7 +27,11 @@ function planLine(details: RestaurantDetails): string {
       date: formatDate(new Date(endsAt.getTime() + 30 * 24 * 60 * 60 * 1000).toISOString()),
     });
   }
-  return text.planOffline;
+  // Restaurants are deleted 60 days after the trial or subscription ends.
+  const deletion = endsAt ? new Date(endsAt.getTime() + 60 * 24 * 60 * 60 * 1000).toISOString() : null;
+  return deletion
+    ? `${text.planOffline} ${format(text.planOfflineDeletion, { date: formatDate(deletion) })}`
+    : text.planOffline;
 }
 
 export function RestaurantScreen({
@@ -37,6 +42,7 @@ export function RestaurantScreen({
   openLanguages,
   openQr,
   openAccount,
+  openSubscription,
 }: Props) {
   const { restaurant, menus, usage, access } = details;
   const [menuName, setMenuName] = useState('');
@@ -94,10 +100,13 @@ export function RestaurantScreen({
               uploadsLimit: usage.uploadsLimit,
               editsUsed: usage.editsUsed,
               editsLimit: usage.editsLimit,
+              languageChangesUsed: usage.languageChangesUsed,
+              languageChangesLimit: usage.languageChangesLimit,
               date: formatDate(usage.periodEndsAt),
             })}
           </Text>
         ) : null}
+        <Button kind="secondary" label={text.subscription} onPress={openSubscription} />
       </Card>
 
       <Text style={styles.sectionHeading}>{text.menus}</Text>

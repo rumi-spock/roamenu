@@ -16,6 +16,24 @@ export const subscriptionPlans: Record<SubscriptionPlanId, { guestLanguages: num
   languages_all: { guestLanguages: allGuestLanguages, priceUsd: 6.99 },
 };
 
+/**
+ * Store products (App Store and Google Play), all auto-renewing monthly subscriptions in one
+ * subscription group, so the stores handle upgrades and downgrades. Set up in RevenueCat under one
+ * entitlement, `revenueCatEntitlement`.
+ */
+export const subscriptionProducts: Record<string, SubscriptionPlanId> = {
+  roamenu_biz_10_monthly: 'languages_10',
+  roamenu_biz_20_monthly: 'languages_20',
+  roamenu_biz_all_monthly: 'languages_all',
+};
+export const revenueCatEntitlement = 'biz';
+
+/** The plan a store product gives. Google Play IDs can carry a base plan (`product:base-plan`). */
+export function planForProduct(productId: string | null | undefined): SubscriptionPlanId | null {
+  const id = (productId ?? '').split(':')[0] ?? '';
+  return subscriptionProducts[id] ?? null;
+}
+
 /** The plan a trial gives. */
 export const trialPlan: SubscriptionPlanId = 'languages_all';
 
@@ -51,7 +69,17 @@ export type AccountAccess = {
   guestLanguageLimit: number;
   /** When the trial or subscription ends (or ended), as an ISO date. */
   endsAt: string | null;
+  /** When the current paid month began (the last renewal), when the store said. */
+  periodStartsAt?: string | null;
 };
+
+/**
+ * The guest languages guests see now. After a downgrade, only as many as the plan allows, in the
+ * owner's order, until the owner picks which to keep; the others stay stored.
+ */
+export function activeGuestLanguages(guestLanguages: MenuScanLanguage[], access: AccountAccess): MenuScanLanguage[] {
+  return guestLanguages.slice(0, access.guestLanguageLimit);
+}
 
 export function canChangeRestaurants(access: AccountAccess): boolean {
   return access.status === 'trial' || access.status === 'active';
@@ -314,6 +342,9 @@ export type AccountUsage = {
   uploadsLimit: number;
   editsUsed: number;
   editsLimit: number;
+  /** Guest languages added this period; each counts as one change. Removing one is free. */
+  languageChangesUsed: number;
+  languageChangesLimit: number;
 };
 
 /** POST /api/restaurants/:id/menus/:menuId/sync */

@@ -10,6 +10,7 @@ import { MenuEditorScreen } from './src/screens/MenuEditorScreen';
 import { QrScreen } from './src/screens/QrScreen';
 import { RestaurantScreen } from './src/screens/RestaurantScreen';
 import { SignInScreen } from './src/screens/SignInScreen';
+import { SubscriptionScreen } from './src/screens/SubscriptionScreen';
 import { useSession, type Session } from './src/session';
 import { errorMessage, text } from './src/text';
 import { Button, Loading, Message, Screen, styles } from './src/ui';
@@ -17,7 +18,12 @@ import { Button, Loading, Message, Screen, styles } from './src/ui';
 // Roamenu Biz: restaurant owners scan and correct their menus, which guests read on the Roamenu website
 // in their own language. See docs/restaurants.md.
 
-type Route = { name: 'menu'; menuId: string } | { name: 'languages' } | { name: 'qr' } | { name: 'account' };
+type Route =
+  | { name: 'menu'; menuId: string }
+  | { name: 'languages' }
+  | { name: 'qr' }
+  | { name: 'account' }
+  | { name: 'subscription' };
 
 export default function App() {
   const session = useSession();
@@ -101,7 +107,15 @@ function SignedIn({ session }: { session: Session }) {
     return () => subscription.remove();
   }, [routes.length, back]);
 
-  if (route?.name === 'account') return <AccountScreen session={session} onBack={back} />;
+  if (route?.name === 'account') {
+    return (
+      <AccountScreen
+        session={session}
+        restaurant={details && details.restaurant.id === restaurantId ? details.restaurant : null}
+        onBack={back}
+      />
+    );
+  }
 
   if (failure) {
     return (
@@ -161,6 +175,15 @@ function SignedIn({ session }: { session: Session }) {
       );
     case 'qr':
       return <QrScreen restaurant={details.restaurant} onBack={back} />;
+    case 'subscription':
+      return (
+        <SubscriptionScreen
+          details={details}
+          userId={session.profile?.userId ?? ''}
+          onChanged={refresh}
+          onBack={back}
+        />
+      );
     default:
       return (
         <RestaurantScreen
@@ -171,6 +194,7 @@ function SignedIn({ session }: { session: Session }) {
           openLanguages={() => push({ name: 'languages' })}
           openQr={() => push({ name: 'qr' })}
           openAccount={() => push({ name: 'account' })}
+          openSubscription={() => push({ name: 'subscription' })}
         />
       );
   }

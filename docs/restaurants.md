@@ -2,7 +2,7 @@
 
 Restaurant owners scan their menu once in their own language, correct it, and publish it. Guests scan a QR code on the table and read the menu on the Roamenu website in their phone's language, with a switcher for the other 31. Guests never trigger an AI call: every translation is stored.
 
-Status: phases A to D built on 2026-12-03, not deployed; migrations `0005` to `0007` applied to `roamenu_local` only. Last updated 2026-12-03. The Roamenu Biz app (`apps/restaurant-owner`) works end to end but hasn't been run on a phone yet. The routes are listed in [api.md](api.md#restaurants-roamenu-biz-).
+Status: phases A to F built on 2026-12-03, not deployed; migrations `0005` to `0008` applied to `roamenu_local` only. Store subscriptions need the setup under [Setting up the stores](#setting-up-the-stores) before they work. Last updated 2026-12-03. The Roamenu Biz app (`apps/restaurant-owner`) works end to end but hasn't been run on a phone yet. The routes are listed in [api.md](api.md#restaurants-roamenu-biz-).
 
 ## Decisions
 
@@ -71,13 +71,9 @@ trial_claims            claim_key (a hash of the account), claimed_at: kept afte
 
 Phase B (migration `0006`) added `published` and `published_at` to `restaurant_menus`: the copy guests see, `{ publishedAt, sections, items, translations }`. It changes only when the owner publishes, so editing the draft never shows half-finished work.
 
-Deleting a restaurant deletes its members and menus (`ON DELETE CASCADE`). Still to come:
+Deleting a restaurant deletes its members, menus and translations (`ON DELETE CASCADE`).
 
-```
-menu_translations       menu_id, entry_id, language, fields_json, source_hash, origin ('ai' | 'owner'),
-                        status ('ok' | 'failed'), updated_at
-usage_periods           user_id, period_start, period_end, scans_used, edits_used
-```
+Phase D (migration `0007`) added `menu_translations` (one row per entry and guest language, with `source_hash` and `origin`), `upload_entries` and `upload_session` on `restaurant_menus`, and `account_usage` (uploads and edits per account and period). Phase E (migration `0008`) added `period_started_at` to `account_subscriptions` (the store's last renewal) and `language_changes_used` to `account_usage`.
 
 - The draft is `MenuDraft` in `packages/contracts/src/restaurant.ts`. Only one row per entry and language is translated, which keeps per-dish syncing and overrides simple.
 - The published copy is ready to serve, so the guest page needs one query for all its menus. If owners need to undo a publish, add a history table then.
@@ -91,9 +87,9 @@ All routes require the bearer token and restaurant membership, except the public
 - **Scan** reuses the consumer app's menu scanner, with the restaurant's own language as the target, so it reads the menu as written and translates nothing. The scanner may add short descriptions from general knowledge of a dish; the owner sees and can change them before anything is published.
 - **Sync** makes one text-only AI call per language (in chunks of 50 entries for long menus), six at a time, through the same Gemini or OpenAI settings as scans (`menu-translator.ts`, `translationPromptVersion`). It runs in the request (up to 300 seconds) rather than as a background job; a long menu in 31 languages takes about a minute.
 - **Publishing** copies the draft and the current translations. Anything out of date shows guests the original until the next sync.
-- **Guest languages** are set with `PATCH /api/restaurants/:id`. The limit of 2 language changes a month comes with the store subscriptions in phase E.
+- **Guest languages** are set with `PATCH /api/restaurants/:id`. Each language added counts as one of the 2 language changes a month; removing is free.
 - **Source languages** are the 32 app languages for now. A restaurant whose menu is in another language (Thai, for example) needs a new source language in the scan and translation prompts.
-- **Paid months** are counted back 30 days from the end of the subscription until phase E brings store billing dates.
+- **Paid months** run from the store's last renewal (`purchase_date` in RevenueCat), so allowances reset on the billing date.
 
 ## Guest page
 
@@ -144,6 +140,23 @@ Definitions (confirmed 2026-12-03):
 - **Trial:** started on the server when the first restaurant is created, with no payment details; one per account.
 - **Deleting a restaurant does not cancel a store subscription.** The app must say so and link to the store's subscription settings. The server cannot cancel it.
 
+### Setting up the stores
+
+Built in phase E; this setup needs you:
+
+1. **App Store Connect:**
+   - One subscription group with three auto-renewing monthly subscriptions: `roamenu_biz_10_monthly` ($4.99), `roamenu_biz_20_monthly` ($5.99), `roamenu_biz_all_monthly` ($6.99).
+   - Rank them so upgrades and downgrades work.
+   - Join the Small Business Program for the 15% rate.
+2. **Google Play Console:** the same three subscriptions, each with a monthly base plan.
+3. **RevenueCat:**
+   - Create a project with both apps. Add the three products to one entitlement, `biz`, and to the current offering.
+   - Add a webhook to `https://<site>/api/webhooks/revenuecat`, with a random authorization header value.
+4. **Website settings:** `REVENUECAT_SECRET_API_KEY`, `REVENUECAT_WEBHOOK_AUTH` (the same value as in RevenueCat), and `REVENUECAT_ALLOW_SANDBOX=1` while a version is in App Review ([environment.md](environment.md)).
+5. **App builds:** `EXPO_PUBLIC_REVENUECAT_IOS_KEY` and `EXPO_PUBLIC_REVENUECAT_ANDROID_KEY` (public SDK keys) in `eas.json`. Purchases need a development or release build; they don't work in Expo Go or on the web.
+
+Until then, development builds can try every plan with the test subscriptions on the subscription screen (mock, like mock sign-in).
+
 ### When a subscription ends
 
 - **Days 1–30 after the trial or subscription ends:**
@@ -185,7 +198,6 @@ Not done yet:
   - So far only the sign-in form checks moved (`packages/shared-utils/src/auth-form.ts`). The owner app has its own small API client and photo helper.
 - **Interface languages.** The app is in English only. All its text is in `apps/restaurant-owner/src/text.ts`, ready to translate before launch.
 - **Editing translations of headings and menu names.** The API allows it; the app only offers it for dishes.
-- **Subscription screens** come in phase E.
 
 **Native setup:**
 
@@ -202,8 +214,8 @@ Not done yet:
 | B. Guest page (done 2026-12-03) | `/r/[id]` with menus, language choice, switcher, RTL and caching; publishing the draft as it is (translations come in phase D). |
 | C. Owner app MVP (done 2026-12-03) | Email and mock sign-in; restaurant, menus, guest languages; scan with several pages per upload; menu editor; translations per dish; sync and publish; printable QR code. See [Owner app](#owner-app) for what's still missing. |
 | D. Translations (done 2026-12-03) | Owner scans (migration `0007`); upload and edit counters; translations per entry and language with source hashes; Sync with per-language failures and free retries; owner overrides and needs-review; publishing with translations. |
-| E. Subscriptions | RevenueCat, the three store products, webhooks, billing dates for the usage periods, the 2 language changes a month, the 30-day expiry and deletion, and their screens. |
-| F. Account deletion | `owns_restaurants` flow in both apps; privacy policy update. |
+| E. Subscriptions (done 2026-12-03) | RevenueCat in the app (plans, purchase, restore, manage) and on the server (webhook, refresh, products mapped to plans); billing months; 2 language changes a month; downgrades show guests only the plan's languages; restaurants deleted 60 days after the end; test plans in development. Needs the store setup below. |
+| F. Account deletion (done 2026-12-03) | Roamenu Biz offers to delete the restaurant, then the account, with the store-subscription reminder; the consumer app explains `owns_restaurants`. Privacy policy and terms cover Roamenu Biz, subscriptions, the guest pages and their cookie. Have the legal text reviewed before launch. |
 | Later | Dish photos; sold-out toggle; menu schedules (lunch hours); views per language for owners; staff accounts; web editor for owners. |
 
 ## Open questions

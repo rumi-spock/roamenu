@@ -1,5 +1,6 @@
 import { randomInt } from "node:crypto";
 import {
+  activeGuestLanguages,
   canChangeRestaurants,
   InvalidMenuError,
   InvalidRestaurantError,
@@ -541,8 +542,11 @@ export async function getGuestRestaurant(restaurantId: string): Promise<GuestRes
     });
   }
 
-  if (!ownerId || !isOnline(await getAccountAccess(ownerId))) return null;
-  const { id, name, slug, sourceLanguage, currency, guestLanguages } = restaurant;
+  const access = ownerId ? await getAccountAccess(ownerId) : null;
+  if (!access || !isOnline(access)) return null;
+  // After a downgrade, guests see only as many languages as the plan allows.
+  const guestLanguages = activeGuestLanguages(restaurant.guestLanguages, access);
+  const { id, name, slug, sourceLanguage, currency } = restaurant;
   return { restaurant: { id, name, slug, sourceLanguage, currency, guestLanguages }, menus };
 }
 
@@ -688,4 +692,21 @@ export async function deleteTranslationRowsExcept(menuId: string, entryIds: stri
   await getDatabaseClient(databaseUrl)`
     DELETE FROM menu_translations WHERE menu_id = ${menuId} AND NOT (entry_id = ANY(${entryIds}))
   `;
+}
+
+/** Deletes the restaurants these accounts own; returns how many. */
+export async function deleteRestaurantsOwnedBy(userIds: string[]): Promise<number> {
+  if (userIds.length === 0) return 0;
+  const databaseUrl = getDatabaseUrl();
+  if (!databaseUrl) {
+    const owned = [...memory.restaurants.values()].filter((restaurant) => userIds.some((userId) => restaurant.owners.has(userId)));
+    for (const restaurant of owned) await deleteRestaurant(restaurant.id);
+    return owned.length;
+  }
+  const rows = await getDatabaseClient(databaseUrl)`
+    DELETE FROM restaurants WHERE restaurant_id IN (
+      SELECT restaurant_id FROM restaurant_members WHERE role = 'owner' AND user_id = ANY(${userIds})
+    ) RETURNING restaurant_id
+  `;
+  return rows.length;
 }

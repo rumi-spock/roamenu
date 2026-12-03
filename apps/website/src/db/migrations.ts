@@ -181,6 +181,15 @@ export const migrations: Migration[] = [
       );
     `,
   },
+  {
+    version: "0008",
+    description: "Roamenu Biz: store subscriptions' billing months and guest language changes",
+    sql: `
+      -- When the current paid month began (the store's last renewal), so allowances reset on the billing date.
+      ALTER TABLE account_subscriptions ADD COLUMN period_started_at TIMESTAMPTZ;
+      ALTER TABLE account_usage ADD COLUMN language_changes_used INTEGER NOT NULL DEFAULT 0;
+    `,
+  },
 ];
 
 export const latestMigrationVersion = migrations[migrations.length - 1].version;
