@@ -35,6 +35,10 @@ cd apps/website && npx vitest run tests/rate-limit.test.ts -t "name" # one test 
 
 It touches many files (contracts language lists, `translations.ts`, `app-text.ts`, `api-errors.ts`, `locale.ts`, website legal titles, and the iOS/Android locale lists in native code and `app.json`). Follow the checklist under "Notes" in `docs/development.md`.
 
+## Promo videos and adverts
+
+Every advert or promo video is made in two versions: English and Spanish. The Spanish version uses screens captured with the app set to Español (Spanish interface and Spanish dish translations), not the English screens with translated captions.
+
 ## Further docs
 
 `docs/architecture.md`, `docs/api.md` (routes, error codes, limits), `docs/environment.md` (every setting), `docs/release.md`, `docs/roadmap.md`.
