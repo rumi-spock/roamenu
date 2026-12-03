@@ -30,6 +30,10 @@ export const apiErrorCodes = [
   'menu_limit_reached',
   'language_limit_reached',
   'owns_restaurants',
+  'scan_allowance_used',
+  'edit_allowance_used',
+  'upload_expired',
+  'translation_failed',
 ] as const;
 
 export type ApiErrorCode = (typeof apiErrorCodes)[number];

@@ -105,7 +105,8 @@ export type MenuDraft = {
 
 export class InvalidRestaurantError extends Error {}
 
-const entryIdPattern = /^[A-Za-z0-9_-]{1,64}$/;
+// Starts with a letter or digit: IDs starting with `_` are reserved, such as menuNameEntryId.
+const entryIdPattern = /^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$/;
 const currencyPattern = /^[A-Z]{3}$/;
 
 function truncate(value: string, maximumLength: number): string {
@@ -278,4 +279,64 @@ export function readMenuTranslations(value: unknown): Partial<Record<MenuScanLan
     };
   }
   return translations;
+}
+
+/** The translation entry for a menu's name. Draft IDs can't start with `_`, so it never clashes. */
+export const menuNameEntryId = '_menu';
+
+export type MenuEntryKind = 'menu' | 'heading' | 'dish';
+
+/**
+ * - `current`: made from the text as it is now.
+ * - `outdated`: an AI translation of older text; Sync replaces it.
+ * - `needs_review`: the owner's own translation of older text; Sync never overwrites it.
+ */
+export type TranslationState = 'current' | 'outdated' | 'needs_review';
+
+export type StoredTranslation = EntryTranslation & { origin: 'ai' | 'owner'; state: TranslationState };
+
+/** GET /api/restaurants/:id/menus/:menuId/translations */
+export type MenuTranslationStatus = {
+  languages: MenuScanLanguage[];
+  /** By entry ID (`_menu` for the menu name), then language. A missing language isn't translated yet. */
+  entries: Record<string, Partial<Record<MenuScanLanguage, StoredTranslation>>>;
+  /** Entry and language pairs Sync would translate. */
+  toTranslate: number;
+  /** Entries Sync would count as edits. When they are more than the edits left, Sync uses one upload instead. */
+  editsNeeded: number;
+  needsReview: number;
+};
+
+/** What the account has used of its plan in the current trial or month. */
+export type AccountUsage = {
+  periodEndsAt: string | null;
+  uploadsUsed: number;
+  uploadsLimit: number;
+  editsUsed: number;
+  editsLimit: number;
+};
+
+/** POST /api/restaurants/:id/menus/:menuId/sync */
+export type TranslationSyncResult = {
+  translatedLanguages: MenuScanLanguage[];
+  /** Languages that failed this time; syncing again retries them without using edits. */
+  failedLanguages: MenuScanLanguage[];
+  /** What the sync used: edits, one upload (for a change too big for the edits left), or nothing. */
+  charged: 'edits' | 'upload' | null;
+  edits: number;
+  usage: AccountUsage;
+};
+
+/** Reads an owner's translation of one entry. */
+export function normaliseEntryTranslation(value: unknown): EntryTranslation {
+  if (!value || typeof value !== 'object') throw new InvalidMenuError('Invalid translation.');
+  const source = value as Record<string, unknown>;
+  const limits = sharedMenuLimits;
+  const pronunciation =
+    typeof source.pronunciation === 'string' ? truncate(source.pronunciation.trim(), limits.pronunciation) : '';
+  return {
+    name: requiredText(source.name, limits.name, () => new InvalidMenuError('Invalid translation name.')),
+    description: typeof source.description === 'string' ? truncate(source.description.trim(), limits.description) : '',
+    pronunciation: pronunciation || null,
+  };
 }

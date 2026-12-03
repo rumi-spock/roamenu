@@ -4,6 +4,9 @@ import { GET as health } from "../src/app/api/health/route";
 import { getPendingMigrations, migrations, runMigrations } from "../src/db/migrations";
 import { deleteUserAccount } from "../src/services/account-deletion";
 import { getAccountAccess } from "../src/services/account-subscription";
+import { getAccountUsage, reserveUsage } from "../src/services/account-usage";
+import { scanMenuPage } from "../src/services/restaurant-scan";
+import { publishedTranslations, syncTranslations } from "../src/services/restaurant-translations";
 import { getDatabaseClient } from "../src/services/database-client";
 import { createMenuShare, deleteExpiredMenuShares, getMenuShare, type SharedMenu } from "../src/services/menu-share-store";
 import { authenticateMobileRequest, createMobileAuthToken } from "../src/services/mobile-auth-token";
@@ -265,5 +268,39 @@ describe.skipIf(!databaseUrl)("Postgres-backed stores", () => {
     expect(guest?.menus.map((menu) => menu.name)).toEqual(["Bebidas", "Carta"]);
     expect(guest?.menus[1]).toMatchObject({ items: [{ name: "Croquetas", priceMinor: 700, tags: ["dairy"] }], translations: {} });
     await expect(getGuestRestaurant(`missing-${randomUUID()}`)).resolves.toBeNull();
+  });
+
+  it("scans, translates, edits and publishes with exact usage counts", async () => {
+    const userId = `owner-${randomUUID()}`;
+    const { restaurant, access } = await createRestaurant(userId, { name: "Casa", sourceLanguage: "es", guestLanguages: ["en", "de"] });
+    const menu = await createMenu(restaurant.id, { name: "Carta" });
+    const scanned = await scanMenuPage({
+      userId, access, restaurant, menuId: menu.id, image: { mimeType: "image/jpeg", dataBase64: "" }, uploadId: null, mode: "replace", deadline: Date.now() + 60_000,
+      scanPage: async () => ({
+        sourceLanguage: "Spanish", currency: "EUR", currencyEvidence: "€", sections: ["Tapas"],
+        items: [{ id: "x", number: null, priceMinor: 700, originalName: "Croquetas", translatedName: "Croquetas", pronunciation: null, description: "", allergens: [], tags: ["dairy"], section: 0, bounds: null }],
+      }),
+    });
+    expect(scanned?.usage.uploadsUsed).toBe(1);
+    const translator = async (request: { targetLanguage: string; entries: Array<{ id: string; name: string }> }) =>
+      Object.fromEntries(request.entries.map((entry) => [entry.id, { name: `${request.targetLanguage}:${entry.name}`, description: "", pronunciation: null }]));
+    await expect(syncTranslations({ userId, access, restaurant, menuId: menu.id, translator })).resolves.toMatchObject({ edits: 1, failedLanguages: [] });
+
+    const dish = scanned?.draft.items[0];
+    await saveMenuDraft(restaurant.id, menu.id, { ...scanned!.draft, items: [{ ...dish!, name: "Croquetas de jamón" }] });
+    await expect(syncTranslations({ userId, access, restaurant, menuId: menu.id, translator })).resolves.toMatchObject({ edits: 1 });
+    await expect(getAccountUsage(userId, access)).resolves.toMatchObject({ uploadsUsed: 1, editsUsed: 2 });
+    const translations = await publishedTranslations(restaurant, menu.id);
+    expect(translations.de?.entries[dish!.id]?.name).toBe("de:Croquetas de jamón");
+    expect(translations.en?.menuName).toBe("en:Carta");
+  });
+
+  it("never lets parallel requests use more than the allowance", async () => {
+    const userId = `owner-${randomUUID()}`;
+    await createRestaurant(userId, { name: "Casa", sourceLanguage: "en" });
+    const access = await getAccountAccess(userId);
+    const results = await Promise.all(Array.from({ length: 8 }, () => reserveUsage(userId, access, "uploads", 1)));
+    expect(results.filter((result) => result.allowed)).toHaveLength(5);
+    await expect(getAccountUsage(userId, access)).resolves.toMatchObject({ uploadsUsed: 5 });
   });
 });

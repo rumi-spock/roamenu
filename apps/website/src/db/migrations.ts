@@ -147,6 +147,40 @@ export const migrations: Migration[] = [
       ALTER TABLE restaurant_menus ADD COLUMN published_at TIMESTAMPTZ;
     `,
   },
+  {
+    version: "0007",
+    description: "Roamenu Biz: translations, uploads and the plan's monthly usage",
+    sql: `
+      -- One row per menu entry (dish, heading, or _menu for the menu name) and guest language.
+      -- source_hash identifies the text it was made from; origin says whether the AI or the owner wrote it.
+      CREATE TABLE menu_translations (
+        menu_id TEXT NOT NULL REFERENCES restaurant_menus (menu_id) ON DELETE CASCADE,
+        entry_id TEXT NOT NULL,
+        language TEXT NOT NULL,
+        name TEXT NOT NULL,
+        description TEXT NOT NULL DEFAULT '',
+        pronunciation TEXT,
+        source_hash TEXT NOT NULL,
+        origin TEXT NOT NULL CHECK (origin IN ('ai', 'owner')),
+        updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+        PRIMARY KEY (menu_id, entry_id, language)
+      );
+
+      -- Entries a scan added, whose first translation the upload pays for, and the scan in progress
+      -- ({ id, pages, startedAt }), whose further pages belong to the same upload.
+      ALTER TABLE restaurant_menus ADD COLUMN upload_entries JSONB NOT NULL DEFAULT '[]'::jsonb;
+      ALTER TABLE restaurant_menus ADD COLUMN upload_session JSONB;
+
+      -- Uploads and edits used in each trial or monthly period.
+      CREATE TABLE account_usage (
+        user_id TEXT NOT NULL,
+        period_start TIMESTAMPTZ NOT NULL,
+        uploads_used INTEGER NOT NULL DEFAULT 0,
+        edits_used INTEGER NOT NULL DEFAULT 0,
+        PRIMARY KEY (user_id, period_start)
+      );
+    `,
+  },
 ];
 
 export const latestMigrationVersion = migrations[migrations.length - 1].version;

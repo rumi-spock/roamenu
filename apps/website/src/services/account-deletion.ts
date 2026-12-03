@@ -1,4 +1,5 @@
 import { deleteAccountSubscriptionForUser } from "@/services/account-subscription";
+import { deleteAccountUsageForUser } from "@/services/account-usage";
 import { getDatabaseClient, getDatabaseUrl } from "@/services/database-client";
 import { deleteMenuSharesForUser } from "@/services/menu-share-store";
 import { deletePasswordAccountForUser } from "@/services/password-auth";
@@ -17,6 +18,7 @@ export async function deleteUserAccount(userId: string): Promise<void> {
     await deleteMenuSharesForUser(userId, null);
     await deleteRestaurantMembershipsForUser(userId, null);
     await deleteAccountSubscriptionForUser(userId, null);
+    await deleteAccountUsageForUser(userId, null);
     await revokeUserTokens(userId, revokedAfterSeconds, null);
     return;
   }
@@ -27,6 +29,7 @@ export async function deleteUserAccount(userId: string): Promise<void> {
     await deleteMenuSharesForUser(userId, transaction);
     await deleteRestaurantMembershipsForUser(userId, transaction);
     await deleteAccountSubscriptionForUser(userId, transaction);
+    await deleteAccountUsageForUser(userId, transaction);
     await revokeUserTokens(userId, revokedAfterSeconds, transaction);
   });
 }

@@ -2,6 +2,11 @@ import { canChangeRestaurants, InvalidMenuError, type AccountAccess, type Restau
 import { apiError } from "@/lib/api-error";
 import { getRequestId, logError } from "@/lib/observability";
 import { getAccountAccess } from "@/services/account-subscription";
+import { AiScanConfigurationError } from "@/services/ai-scan-provider";
+import { AllProvidersFailedError, isScanTimeout } from "@/services/menu-scan-fallback";
+import { MenuScannerConfigurationError, MenuScannerOutputLimitError } from "@/services/menu-scanner";
+import { ScanAllowanceError, UploadExpiredError } from "@/services/restaurant-scan";
+import { EditAllowanceError, TranslationFailedError } from "@/services/restaurant-translations";
 import { authenticateMobileRequest } from "@/services/mobile-auth-token";
 import { allowRequest, rateLimitRules } from "@/services/rate-limit";
 import {
@@ -79,6 +84,24 @@ export function restaurantErrorResponse(request: Request, error: unknown, event:
   if (error instanceof RestaurantLimitError) return apiError(request, 409, "restaurant_limit_reached", "Each subscription covers one restaurant.");
   if (error instanceof MenuLimitError) return apiError(request, 409, "menu_limit_reached", "This restaurant has the most menus allowed.");
   if (error instanceof SubscriptionRequiredError) return apiError(request, 402, "subscription_required", "Subscribe to add a restaurant.");
+  if (error instanceof ScanAllowanceError) {
+    return apiError(request, 429, "scan_allowance_used", "No menu uploads left this month.", { limit: error.limit });
+  }
+  if (error instanceof UploadExpiredError) return apiError(request, 409, "upload_expired", "This upload has ended. Start a new scan.");
+  if (error instanceof EditAllowanceError) {
+    return apiError(request, 429, "edit_allowance_used", "Not enough edits or uploads left this month.", { needed: error.needed, remaining: error.remaining });
+  }
+  if (error instanceof TranslationFailedError) return apiError(request, 502, "translation_failed", "Translation failed. Please try again.");
+  const cause = error instanceof AllProvidersFailedError ? error.lastError : error;
+  if (cause instanceof AiScanConfigurationError || cause instanceof MenuScannerConfigurationError) {
+    return apiError(request, 503, "service_unavailable", "AI is not configured.");
+  }
+  if (error instanceof AllProvidersFailedError) {
+    logError(`${event}_ai`, cause, { requestId: getRequestId(request) });
+    if (cause instanceof MenuScannerOutputLimitError) return apiError(request, 422, "menu_too_large", "This page has too many dishes to scan at once. Scan half of it at a time.");
+    if (isScanTimeout(cause)) return apiError(request, 504, "scan_timed_out", "This page took too long to scan. Scan half of it at a time.");
+    return apiError(request, 502, "scan_failed", "The scan failed. Please try again.");
+  }
   logError(event, error, { requestId: getRequestId(request) });
   return apiError(request, 500, "server_error", "Something went wrong. Please try again.");
 }

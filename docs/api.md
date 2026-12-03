@@ -81,7 +81,7 @@ Routes marked ✎ change something, so they need a trial or subscription (`402 s
 |---|---|---|
 | `GET /api/restaurants` | | `{ restaurants, access }` |
 | `POST /api/restaurants` ✎ | `{ name, sourceLanguage, currency?, guestLanguages? }` | `201 { restaurant, access }`. The account's first restaurant starts its one-month trial; an account gets one trial, ever. Without `guestLanguages`, every language the plan allows. One restaurant per account (`409 restaurant_limit_reached`) |
-| `GET /api/restaurants/:id` | | `{ restaurant, menus, access }` |
+| `GET /api/restaurants/:id` | | `{ restaurant, menus, access, usage }`. `usage`: `{ periodEndsAt, uploadsUsed, uploadsLimit, editsUsed, editsLimit }` for the trial or month |
 | `PATCH /api/restaurants/:id` ✎ | any of `{ name, currency, guestLanguages }` | `{ restaurant }`. `sourceLanguage` can't change. More guest languages than the plan allows: `language_limit_reached` with `limit` |
 | `DELETE /api/restaurants/:id` | | `{ success: true }`. Deletes its menus and drafts too |
 | `GET /api/restaurants/:id/menus` | | `{ menus }`, in order |
@@ -90,8 +90,13 @@ Routes marked ✎ change something, so they need a trial or subscription (`402 s
 | `PATCH /api/restaurants/:id/menus/:menuId` ✎ | `{ name }` | `{ menu }` |
 | `DELETE /api/restaurants/:id/menus/:menuId` ✎ | | `{ success: true }` |
 | `GET /api/restaurants/:id/menus/:menuId/draft` | | `{ menu, draft }` |
-| `PUT /api/restaurants/:id/menus/:menuId/draft` ✎ | `{ sections: [{ id, name }], items: [{ id, sectionId, number, priceMinor, name, description, tags, isSetMenu? }] }` | `{ menu, draft }`. The whole draft, in the restaurant's language and in display order. IDs (letters, digits, `-`, `_`; up to 64) must be unique across sections and items and stay the same across saves, because translations are stored by ID. Invalid: `invalid_menu`. At most 512 KB |
-| `POST /api/restaurants/:id/menus/:menuId/publish` ✎ | | `{ menu, publishedAt }`. Guests see the draft as it is now, until the next publish. A draft without dishes: `invalid_menu` |
+| `PUT /api/restaurants/:id/menus/:menuId/draft` ✎ | `{ sections: [{ id, name }], items: [{ id, sectionId, number, priceMinor, name, description, tags, isSetMenu? }] }` | `{ menu, draft }`. The whole draft, in the restaurant's language and in display order. IDs (letters, digits, `-`, `_`; up to 64; not starting with `_`, which is reserved) must be unique across sections and items and stay the same across saves, because translations are stored by ID. Invalid: `invalid_menu`. At most 512 KB |
+| `POST /api/restaurants/:id/menus/:menuId/scan` ✎ | Multipart: `menu` (one page: JPEG, PNG or WebP), `uploadId?`, `mode?` (`replace` or `append`) | `{ menu, draft, uploadId, pagesLeft, addedItems, usage }`. Reads the page in the restaurant's own language into the draft: a new upload replaces the menu (or adds to it with `append`) and uses one upload (`429 scan_allowance_used`, with `limit`, when none are left). Send `uploadId` to add up to 10 pages to the same upload within an hour, for free (`409 upload_expired` after that). Failed scans give the upload back. Scan errors as in [Menu scanning](#menu-scanning-) |
+| `GET /api/restaurants/:id/menus/:menuId/translations` | | `{ languages, entries, toTranslate, editsNeeded, needsReview }`: every translation by entry ID (`_menu` for the menu name) and language, with `origin` (`ai` or `owner`) and `state` (`current`, `outdated`, or `needs_review` for the owner's own translation of older text) |
+| `PUT /api/restaurants/:id/menus/:menuId/translations/:entryId/:language` ✎ | `{ name, description?, pronunciation? }` | `{ translation }`. The owner's translation, which Sync never replaces. Saving it unchanged confirms one that needs review. Uses nothing |
+| `DELETE /api/restaurants/:id/menus/:menuId/translations/:entryId/:language` ✎ | | `{ success: true }`. Back to AI: the next Sync translates it again, for free |
+| `POST /api/restaurants/:id/menus/:menuId/sync` ✎ | | `{ translatedLanguages, failedLanguages, charged, edits, usage }`. Translates whatever is out of date into the guest languages. Each changed dish, heading or menu name is one edit; a change bigger than the edits left uses one upload instead (`429 edit_allowance_used`, with `needed` and `remaining`, when neither is enough). Dishes a scan added, new guest languages and retries of failed languages are free. All languages failed: `502 translation_failed`, and nothing is used. Takes up to a few minutes for a long menu |
+| `POST /api/restaurants/:id/menus/:menuId/publish` ✎ | | `{ menu, publishedAt }`. Guests see the draft as it is now, until the next publish. A draft without dishes: `invalid_menu` | Includes the current translations; anything out of date shows guests the original
 
 `access` is `{ status, plan, guestLanguageLimit, endsAt }`. `status` is `none` (no trial yet), `trial`, `active`, `grace` (ended under 30 days ago: guest pages stay online, nothing can change) or `offline`.
 
@@ -135,6 +140,10 @@ Defined in `packages/contracts/src/api.ts`. The app's translations live in `apps
 | `menu_limit_reached` | Roamenu Biz: 20 menus per restaurant |
 | `language_limit_reached` | Roamenu Biz: more guest languages than the plan allows; includes `limit` |
 | `owns_restaurants` | Account deletion while the account owns a restaurant |
+| `scan_allowance_used` | Roamenu Biz: no menu uploads left this month; includes `limit` |
+| `edit_allowance_used` | Roamenu Biz: not enough edits or uploads left to translate the changes; includes `needed` and `remaining` |
+| `upload_expired` | Roamenu Biz: adding a page to an upload that ended (over an hour old, 10 pages, or another scan started) |
+| `translation_failed` | Roamenu Biz: every language failed to translate; nothing was used |
 
 ## Rate limits
 

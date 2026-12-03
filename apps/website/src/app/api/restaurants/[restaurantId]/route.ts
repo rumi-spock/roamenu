@@ -1,6 +1,7 @@
 import { corsJson, corsOptions } from "@/lib/cors";
 import { invalidateGuestRestaurant } from "@/services/guest-restaurant-cache";
 import { loadRestaurant, readJsonBody, restaurantErrorResponse } from "@/lib/restaurant-request";
+import { getAccountUsage } from "@/services/account-usage";
 import { deleteRestaurant, listMenus, updateRestaurant } from "@/services/restaurant-store";
 
 type RestaurantRouteProps = { params: Promise<{ restaurantId: string }> };
@@ -9,7 +10,8 @@ export async function GET(request: Request, { params }: RestaurantRouteProps): P
   const loaded = await loadRestaurant(request, (await params).restaurantId, { change: false });
   if (loaded instanceof Response) return loaded;
   try {
-    return corsJson(request, { restaurant: loaded.restaurant, menus: await listMenus(loaded.restaurant.id), access: loaded.access });
+    const [menus, usage] = await Promise.all([listMenus(loaded.restaurant.id), getAccountUsage(loaded.userId, loaded.access)]);
+    return corsJson(request, { restaurant: loaded.restaurant, menus, access: loaded.access, usage });
   } catch (error: unknown) {
     return restaurantErrorResponse(request, error, "restaurant_read_failed");
   }

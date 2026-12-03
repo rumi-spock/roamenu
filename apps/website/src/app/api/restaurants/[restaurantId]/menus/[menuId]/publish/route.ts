@@ -3,16 +3,19 @@ import { corsJson, corsOptions } from "@/lib/cors";
 import { loadRestaurant, restaurantErrorResponse } from "@/lib/restaurant-request";
 import { invalidateGuestRestaurant } from "@/services/guest-restaurant-cache";
 import { publishMenu } from "@/services/restaurant-store";
+import { publishedTranslations } from "@/services/restaurant-translations";
 
 type PublishRouteProps = { params: Promise<{ restaurantId: string; menuId: string }> };
 
-/** Publishes the saved draft, so guests see it at /r/:restaurantId. */
+/** Publishes the saved draft with its current translations, so guests see it at /r/:restaurantId. */
 export async function POST(request: Request, { params }: PublishRouteProps): Promise<Response> {
   const { restaurantId, menuId } = await params;
   const loaded = await loadRestaurant(request, restaurantId, { change: true });
   if (loaded instanceof Response) return loaded;
   try {
-    const result = await publishMenu(loaded.restaurant.id, menuId);
+    // Current translations only: anything out of date shows guests the original until the next sync.
+    const translations = await publishedTranslations(loaded.restaurant, menuId);
+    const result = await publishMenu(loaded.restaurant.id, menuId, translations);
     if (!result) return apiError(request, 404, "not_found", "Menu not found.");
     invalidateGuestRestaurant(loaded.restaurant.id);
     return corsJson(request, result);

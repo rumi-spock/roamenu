@@ -42,13 +42,36 @@ export class LanguageLimitError extends Error {
 type StoredRestaurant = Restaurant & { owners: Set<string> };
 /** The published copy of a menu, as stored. */
 type PublishedContent = Omit<PublishedMenu, "id" | "name">;
-type StoredMenu = RestaurantMenu & { draft: MenuDraft; published: PublishedContent | null };
-type MemoryState = { restaurants: Map<string, StoredRestaurant>; menus: Map<string, StoredMenu> };
+/** A scan whose further pages belong to the same upload. */
+export type UploadSession = { id: string; pages: number; startedAt: string };
+type StoredMenu = RestaurantMenu & {
+  draft: MenuDraft;
+  published: PublishedContent | null;
+  uploadEntries: string[];
+  uploadSession: UploadSession | null;
+};
+/** One stored translation of one entry into one language. */
+export type TranslationRow = {
+  entryId: string;
+  language: MenuScanLanguage;
+  name: string;
+  description: string;
+  pronunciation: string | null;
+  sourceHash: string;
+  origin: "ai" | "owner";
+};
+type MemoryState = {
+  restaurants: Map<string, StoredRestaurant>;
+  menus: Map<string, StoredMenu>;
+  /** By menu ID, then `${entryId}|${language}`. */
+  translations: Map<string, Map<string, TranslationRow>>;
+};
 
 // On globalThis because Next.js loads API routes and pages as separate module copies.
 const memory: MemoryState = ((globalThis as { __roamenuRestaurants?: MemoryState }).__roamenuRestaurants ??= {
   restaurants: new Map(),
   menus: new Map(),
+  translations: new Map(),
 });
 
 const emptyDraft: MenuDraft = { sections: [], items: [] };
@@ -245,7 +268,9 @@ export async function deleteRestaurant(restaurantId: string): Promise<void> {
   if (!databaseUrl) {
     memory.restaurants.delete(restaurantId);
     for (const [menuId, menu] of memory.menus) {
-      if (menu.restaurantId === restaurantId) memory.menus.delete(menuId);
+      if (menu.restaurantId !== restaurantId) continue;
+      memory.menus.delete(menuId);
+      memory.translations.delete(menuId);
     }
     return;
   }
@@ -292,7 +317,7 @@ export async function createMenu(restaurantId: string, input: unknown): Promise<
   if (!databaseUrl) {
     const existing = memoryMenus(restaurantId);
     if (existing.length >= restaurantLimits.menusPerRestaurant) throw new MenuLimitError("Menu limit reached.");
-    const menu: StoredMenu = { id, restaurantId, name, position: existing.length, updatedAt: new Date().toISOString(), draft: emptyDraft, published: null };
+    const menu: StoredMenu = { id, restaurantId, name, position: existing.length, updatedAt: new Date().toISOString(), draft: emptyDraft, published: null, uploadEntries: [], uploadSession: null };
     memory.menus.set(id, menu);
     return publicMenu(menu);
   }
@@ -369,6 +394,7 @@ export async function deleteMenu(restaurantId: string, menuId: string): Promise<
     const menu = memory.menus.get(menuId);
     if (!menu || menu.restaurantId !== restaurantId) return false;
     memory.menus.delete(menuId);
+    memory.translations.delete(menuId);
     memoryMenus(restaurantId).forEach((remaining, position) => memory.menus.set(remaining.id, { ...remaining, position }));
     return true;
   }
@@ -442,14 +468,19 @@ function readPublishedContent(value: unknown): PublishedContent | null {
 
 /**
  * Publishes the draft as it is now, so guests see it. Returns null when the menu isn't one of the
- * restaurant's; throws InvalidMenuError when the draft has no dishes. Translations arrive in phase D.
+ * restaurant's; throws InvalidMenuError when the draft has no dishes. `translations` are the current
+ * translations (see restaurant-translations.ts).
  */
-export async function publishMenu(restaurantId: string, menuId: string): Promise<{ menu: RestaurantMenu; publishedAt: string } | null> {
+export async function publishMenu(
+  restaurantId: string,
+  menuId: string,
+  translations: PublishedMenu["translations"] = {},
+): Promise<{ menu: RestaurantMenu; publishedAt: string } | null> {
   const found = await getMenuDraft(restaurantId, menuId);
   if (!found) return null;
   if (found.draft.items.length === 0) throw new InvalidMenuError("Add at least one dish before publishing.");
   const publishedAt = new Date().toISOString();
-  const content: PublishedContent = { publishedAt, sections: found.draft.sections, items: found.draft.items, translations: {} };
+  const content: PublishedContent = { publishedAt, sections: found.draft.sections, items: found.draft.items, translations };
 
   const databaseUrl = getDatabaseUrl();
   if (!databaseUrl) {
@@ -513,4 +544,148 @@ export async function getGuestRestaurant(restaurantId: string): Promise<GuestRes
   if (!ownerId || !isOnline(await getAccountAccess(ownerId))) return null;
   const { id, name, slug, sourceLanguage, currency, guestLanguages } = restaurant;
   return { restaurant: { id, name, slug, sourceLanguage, currency, guestLanguages }, menus };
+}
+
+/** The scan state of a menu, or null when it isn't one of the restaurant's. */
+export async function getMenuUploadState(restaurantId: string, menuId: string): Promise<{ uploadEntries: string[]; uploadSession: UploadSession | null } | null> {
+  const databaseUrl = getDatabaseUrl();
+  if (!databaseUrl) {
+    const menu = memory.menus.get(menuId);
+    return menu && menu.restaurantId === restaurantId ? { uploadEntries: [...menu.uploadEntries], uploadSession: menu.uploadSession } : null;
+  }
+  const rows = await getDatabaseClient(databaseUrl)`
+    SELECT upload_entries, upload_session FROM restaurant_menus WHERE menu_id = ${menuId} AND restaurant_id = ${restaurantId}
+  ` as Array<{ upload_entries: unknown; upload_session: unknown }>;
+  const row = rows[0];
+  if (!row) return null;
+  const session = row.upload_session as Partial<UploadSession> | null;
+  return {
+    uploadEntries: Array.isArray(row.upload_entries) ? row.upload_entries.filter((id): id is string => typeof id === "string") : [],
+    uploadSession: session && typeof session.id === "string" && typeof session.pages === "number" && typeof session.startedAt === "string"
+      ? { id: session.id, pages: session.pages, startedAt: session.startedAt }
+      : null,
+  };
+}
+
+/** Saves a draft made by a scan, with the entries the upload pays to translate and the upload in progress. */
+export async function saveScannedDraft(
+  restaurantId: string,
+  menuId: string,
+  draftInput: MenuDraft,
+  uploadEntries: string[],
+  uploadSession: UploadSession,
+): Promise<{ menu: RestaurantMenu; draft: MenuDraft } | null> {
+  const draft = normaliseMenuDraft(draftInput);
+  const databaseUrl = getDatabaseUrl();
+  if (!databaseUrl) {
+    const menu = memory.menus.get(menuId);
+    if (!menu || menu.restaurantId !== restaurantId) return null;
+    const updated = { ...menu, draft, uploadEntries, uploadSession, updatedAt: new Date().toISOString() };
+    memory.menus.set(menuId, updated);
+    return { menu: publicMenu(updated), draft };
+  }
+  const sql = getDatabaseClient(databaseUrl);
+  const rows = await sql`
+    UPDATE restaurant_menus
+    SET draft = ${toJsonParameter(sql, draft)}, upload_entries = ${toJsonParameter(sql, uploadEntries)},
+        upload_session = ${toJsonParameter(sql, uploadSession)}, updated_at = NOW()
+    WHERE menu_id = ${menuId} AND restaurant_id = ${restaurantId}
+    RETURNING menu_id, restaurant_id, name, position, updated_at
+  ` as MenuRow[];
+  return rows[0] ? { menu: menuFromRow(rows[0]), draft } : null;
+}
+
+/** After a sync translated them, the upload's entries cost edits like any other change. */
+export async function clearUploadEntries(menuId: string): Promise<void> {
+  const databaseUrl = getDatabaseUrl();
+  if (!databaseUrl) {
+    const menu = memory.menus.get(menuId);
+    if (menu) memory.menus.set(menuId, { ...menu, uploadEntries: [] });
+    return;
+  }
+  await getDatabaseClient(databaseUrl)`UPDATE restaurant_menus SET upload_entries = '[]'::jsonb WHERE menu_id = ${menuId}`;
+}
+
+/** Takes the currency a scan found when the owner hasn't set one. */
+export async function setRestaurantCurrencyIfMissing(restaurantId: string, currency: string): Promise<void> {
+  const databaseUrl = getDatabaseUrl();
+  if (!databaseUrl) {
+    const stored = memory.restaurants.get(restaurantId);
+    if (stored && !stored.currency) memory.restaurants.set(restaurantId, { ...stored, currency });
+    return;
+  }
+  await getDatabaseClient(databaseUrl)`
+    UPDATE restaurants SET currency = ${currency}, updated_at = NOW() WHERE restaurant_id = ${restaurantId} AND currency IS NULL
+  `;
+}
+
+function translationKey(entryId: string, language: string): string {
+  return `${entryId}|${language}`;
+}
+
+export async function listTranslationRows(menuId: string): Promise<TranslationRow[]> {
+  const databaseUrl = getDatabaseUrl();
+  if (!databaseUrl) return [...(memory.translations.get(menuId)?.values() ?? [])];
+  const rows = await getDatabaseClient(databaseUrl)`
+    SELECT entry_id, language, name, description, pronunciation, source_hash, origin FROM menu_translations WHERE menu_id = ${menuId}
+  ` as Array<{ entry_id: string; language: string; name: string; description: string; pronunciation: string | null; source_hash: string; origin: string }>;
+  return rows.flatMap((row) => isMenuScanLanguage(row.language)
+    ? [{
+      entryId: row.entry_id,
+      language: row.language,
+      name: row.name,
+      description: row.description,
+      pronunciation: row.pronunciation,
+      sourceHash: row.source_hash,
+      origin: row.origin === "owner" ? "owner" as const : "ai" as const,
+    }]
+    : []);
+}
+
+/** Inserts or replaces translations. */
+export async function saveTranslationRows(menuId: string, rows: TranslationRow[]): Promise<void> {
+  if (rows.length === 0) return;
+  const databaseUrl = getDatabaseUrl();
+  if (!databaseUrl) {
+    const stored = memory.translations.get(menuId) ?? new Map<string, TranslationRow>();
+    for (const row of rows) stored.set(translationKey(row.entryId, row.language), row);
+    memory.translations.set(menuId, stored);
+    return;
+  }
+  await getDatabaseClient(databaseUrl).begin(async (transaction) => {
+    for (const row of rows) {
+      await transaction`
+        INSERT INTO menu_translations (menu_id, entry_id, language, name, description, pronunciation, source_hash, origin, updated_at)
+        VALUES (${menuId}, ${row.entryId}, ${row.language}, ${row.name}, ${row.description}, ${row.pronunciation}, ${row.sourceHash}, ${row.origin}, NOW())
+        ON CONFLICT (menu_id, entry_id, language) DO UPDATE SET
+          name = EXCLUDED.name, description = EXCLUDED.description, pronunciation = EXCLUDED.pronunciation,
+          source_hash = EXCLUDED.source_hash, origin = EXCLUDED.origin, updated_at = NOW()
+      `;
+    }
+  });
+}
+
+export async function deleteTranslationRow(menuId: string, entryId: string, language: string): Promise<void> {
+  const databaseUrl = getDatabaseUrl();
+  if (!databaseUrl) {
+    memory.translations.get(menuId)?.delete(translationKey(entryId, language));
+    return;
+  }
+  await getDatabaseClient(databaseUrl)`
+    DELETE FROM menu_translations WHERE menu_id = ${menuId} AND entry_id = ${entryId} AND language = ${language}
+  `;
+}
+
+/** Removes translations of entries the draft no longer has. */
+export async function deleteTranslationRowsExcept(menuId: string, entryIds: string[]): Promise<void> {
+  const keep = new Set(entryIds);
+  const databaseUrl = getDatabaseUrl();
+  if (!databaseUrl) {
+    const stored = memory.translations.get(menuId);
+    for (const [key, row] of stored ?? []) if (!keep.has(row.entryId)) stored?.delete(key);
+    return;
+  }
+  await getDatabaseClient(databaseUrl)`
+    DELETE FROM menu_translations WHERE menu_id = ${menuId} AND NOT (entry_id = ANY(${entryIds}))
+  `;
 }
