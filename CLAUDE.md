@@ -43,4 +43,4 @@ When asked to make an advert or promo video, start from `docs/promo-videos.md`: 
 
 ## Further docs
 
-`docs/architecture.md`, `docs/api.md` (routes, error codes, limits), `docs/environment.md` (every setting), `docs/release.md`, `docs/roadmap.md`.
+`docs/architecture.md`, `docs/api.md` (routes, error codes, limits), `docs/environment.md` (every setting), `docs/release.md`, `docs/roadmap.md`, `docs/bugs.md` (open bugs, with steps to reproduce).
