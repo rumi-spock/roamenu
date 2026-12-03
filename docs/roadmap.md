@@ -1,6 +1,6 @@
 # Roamenu improvement roadmap
 
-Covers the whole repository: the consumer app (`apps/roamenu`), the website and API (`apps/website`), the restaurant-owner app (`apps/restaurant-owner`) and the shared packages. Last updated 2026-12-01.
+Covers the whole repository: the consumer app (`apps/roamenu`), the website and API (`apps/website`), the Roamenu Biz app for restaurant owners (`apps/roamenu-biz`) and the shared packages. Last updated 2026-12-01.
 
 How-to guides live next to this file: [architecture](architecture.md), [API](api.md), [environment](environment.md), [development](development.md) and [release](release.md).
 
@@ -135,7 +135,7 @@ Moved to [development.md](development.md#phone-builds-without-using-expos-build-
      - saved scans move to version 3;
      - `readPriceMinor()` still accepts the old name.
 3. **Owner app.**
-   - Icon fixed (`apps/restaurant-owner/assets/icon.png`).
+   - Icon fixed (`apps/roamenu-biz/assets/icon.png`).
    - `eas.json` added; light appearance.
    - Still needs `eas init` to get its EAS project ID (it creates the project in your Expo account).
 4. **Documentation.**
@@ -171,7 +171,7 @@ Moved to [development.md](development.md#phone-builds-without-using-expos-build-
    - Apply the global daily ceiling to free scans only, never to paid scans.
    - Keep a minimal hashed "free scans used" record that survives account deletion, so deleting and re-signing in doesn't grant new free scans. Mention it in the privacy policy.
    - Keep a generous daily safety cap (about 100) for paying users.
-5. **Owner app features.** Planned in [restaurants.md](restaurants.md) (2026-12-02). Earlier decisions:
+5. **Owner app features (Roamenu Biz).** Planned in [restaurants.md](restaurants.md) (2026-12-02); phases A to F built 2026-12-03. Open work is in its [To do](restaurants.md#to-do) list. Earlier decisions:
    - It is a separate Expo app.
    - The owner's own language is the authoritative source.
    - Published menus are durable and live at stable public URLs on the website.
@@ -210,7 +210,7 @@ Moved to [development.md](development.md#phone-builds-without-using-expos-build-
 - Shared links open in the browser with an "Open in app" button, and last 7 days.
 - Only successful scans count toward quotas.
 - The targets are iOS and Android. Expo web is a development convenience only.
-- The restaurant-owner app gets configuration fixes only, until its own plan.
+- The Roamenu Biz app (then `apps/roamenu-biz`) gets configuration fixes only, until its own plan.
 - The website moved into this repository (approved and done in Phase 5).
 
 ## Testing

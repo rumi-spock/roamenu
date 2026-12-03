@@ -7,7 +7,7 @@ import type { ApiFailure } from './api';
 export const text = {
   appName: 'Roamenu Biz',
   tagline: 'Your menu, in every guest’s language.',
-  setupMissing: 'Set EXPO_PUBLIC_API_URL in apps/restaurant-owner/.env.local to the website’s address, then restart.',
+  setupMissing: 'Set EXPO_PUBLIC_API_URL in apps/roamenu-biz/.env.local to the website’s address, then restart.',
   loading: 'Loading…',
   retry: 'Try again',
   back: 'Back',

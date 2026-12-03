@@ -54,7 +54,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        app: [roamenu, restaurant-owner]
+        app: [roamenu, roamenu-biz]
     defaults:
       run:
         working-directory: apps/${{ matrix.app }}

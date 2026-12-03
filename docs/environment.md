@@ -51,7 +51,7 @@ Vercel sets `VERCEL_ENV` itself.
 
 In development, Expo reads `.env.development.local` before `.env.local`. Release builds read `.env.production.local`.
 
-## Restaurant-owner app (`apps/restaurant-owner`)
+## Roamenu Biz app (`apps/roamenu-biz`)
 
 Roamenu Biz. Copy `.env.example` to `.env.local` for development; builds take their values from `eas.json`.
 

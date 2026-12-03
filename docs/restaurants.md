@@ -2,13 +2,13 @@
 
 Restaurant owners scan their menu once in their own language, correct it, and publish it. Guests scan a QR code on the table and read the menu on the Roamenu website in their phone's language, with a switcher for the other 31. Guests never trigger an AI call: every translation is stored.
 
-Status: phases A to F built on 2026-12-03, not deployed; migrations `0005` to `0008` applied to `roamenu_local` only. Store subscriptions need the setup under [Setting up the stores](#setting-up-the-stores) before they work. Last updated 2026-12-03. The Roamenu Biz app (`apps/restaurant-owner`) works end to end but hasn't been run on a phone yet. The routes are listed in [api.md](api.md#restaurants-roamenu-biz-).
+Status: phases A to F built on 2026-12-03, not deployed (what's left is under [To do](#to-do)); migrations `0005` to `0008` applied to `roamenu_local` only. Store subscriptions need the setup under [Setting up the stores](#setting-up-the-stores) before they work. Last updated 2026-12-03. The Roamenu Biz app (`apps/roamenu-biz`) works end to end but hasn't been run on a phone yet. The routes are listed in [api.md](api.md#restaurants-roamenu-biz-).
 
 ## Decisions
 
 | Topic | Decision |
 |---|---|
-| App | A separate Expo app named **Roamenu Biz** in the stores and on the home screen. The store subtitle carries the search words, for example "Multilingual menus for restaurants". Development builds are a separate app, "Roamenu Biz Dev" (`com.roamenu.restaurantowner.dev`), so both run on one phone ([development.md](development.md#phone-builds-without-using-expos-build-quota)). |
+| App | A separate Expo app named **Roamenu Biz** in the stores and on the home screen. The store subtitle carries the search words, for example "Multilingual menus for restaurants". Development builds are a separate app, "Roamenu Biz Dev" (`com.roamenu.biz.dev`), so both run on one phone ([development.md](development.md#phone-builds-without-using-expos-build-quota)). |
 | Store listing | Subtitle "Multilingual menus for restaurants", so the app shows up for searches like "restaurant menu translation" and "QR menu", which nobody types as "Biz". |
 | Public surface | The Roamenu website. No separate site: guest pages promote the Roamenu app. |
 | Source of truth | The owner's language. Everything else is derived from it. |
@@ -178,7 +178,7 @@ Until then, development builds can try every plan with the test subscriptions on
 
 ## Owner app
 
-Built in phase C: `apps/restaurant-owner`, with its pure logic tested in `apps/restaurant-owner/tests`.
+Built in phase C: `apps/roamenu-biz`, with its pure logic tested in `apps/roamenu-biz/tests`.
 
 - **Sign-in:** email and password, plus mock sign-in in development builds (`EXPO_PUBLIC_MOCK_AUTH=1`, with the website started with `ROAMENU_MOCK_AUTH=1`; the server refuses it in production).
 - **First run:** create the restaurant (name, the menu's language, currency); this starts the trial.
@@ -193,16 +193,16 @@ Built in phase C: `apps/restaurant-owner`, with its pure logic tested in `apps/r
 
 Not done yet:
 
-- **Google and Apple sign-in.** They need Google OAuth client IDs for `com.roamenu.restaurantowner` and the bundle ID accepted on the server.
+- **Google and Apple sign-in.** They need Google OAuth client IDs for `com.roamenu.biz` and the bundle ID accepted on the server.
   - When adding them, move the consumer app's sign-in hook into a shared package rather than copying it.
   - So far only the sign-in form checks moved (`packages/shared-utils/src/auth-form.ts`). The owner app has its own small API client and photo helper.
-- **Interface languages.** The app is in English only. All its text is in `apps/restaurant-owner/src/text.ts`, ready to translate before launch.
+- **Interface languages.** The app is in English only. All its text is in `apps/roamenu-biz/src/text.ts`, ready to translate before launch.
 - **Editing translations of headings and menu names.** The API allows it; the app only offers it for dishes.
 
 **Native setup:**
 
 - Run `eas init`.
-- Create Google OAuth client IDs for `com.roamenu.restaurantowner`.
+- Create Google OAuth client IDs for `com.roamenu.biz`.
 - Add the bundle ID as an accepted audience for Apple and Google sign-in on the server.
 - Create store products for the subscription.
 
@@ -217,6 +217,40 @@ Not done yet:
 | E. Subscriptions (done 2026-12-03) | RevenueCat in the app (plans, purchase, restore, manage) and on the server (webhook, refresh, products mapped to plans); billing months; 2 language changes a month; downgrades show guests only the plan's languages; restaurants deleted 60 days after the end; test plans in development. Needs the store setup below. |
 | F. Account deletion (done 2026-12-03) | Roamenu Biz offers to delete the restaurant, then the account, with the store-subscription reminder; the consumer app explains `owns_restaurants`. Privacy policy and terms cover Roamenu Biz, subscriptions, the guest pages and their cookie. Have the legal text reviewed before launch. |
 | Later | Dish photos; sold-out toggle; menu schedules (lunch hours); views per language for owners; staff accounts; web editor for owners. |
+
+## To do
+
+Open after phases A to F (2026-12-03), roughly in the order they're needed.
+
+**Before testing on a phone**
+- [ ] Run `eas init` in `apps/roamenu-biz` (creates the Expo project and adds its ID to `app.json`).
+- [ ] Run Roamenu Biz Dev on a phone with mock sign-in, then work through the whole flow: create a restaurant, scan a real menu (several pages), edit, sync, publish, open the QR code, change languages, delete.
+  - Scans and Sync use the real AI keys, so they cost a little.
+- [ ] Time Sync on a long menu (about 100 dishes into 31 languages). If it gets near the 300-second limit, move it to a background job that the app polls.
+
+**Sign-in**
+- [ ] Google sign-in for Roamenu Biz: create Google OAuth client IDs for `com.roamenu.biz`, add them to the app and to the website's `GOOGLE_*_CLIENT_ID` settings.
+- [ ] Apple sign-in for Roamenu Biz: enable it for `com.roamenu.biz` and accept that audience on the server (today `APPLE_CLIENT_ID` holds one value).
+- [ ] When adding them, move the consumer app's sign-in hook (`useAuthSession`) into a shared package instead of copying it.
+
+**Store subscriptions** (see [Setting up the stores](#setting-up-the-stores))
+- [ ] Create the three subscriptions in App Store Connect and Google Play, set up RevenueCat (entitlement `biz`, current offering, webhook) and the website and app keys.
+- [ ] Make a sandbox purchase, upgrade, downgrade, cancel and restore. On the first webhook delivery, confirm RevenueCat sends the secret in the `Authorization` header, as the code assumes.
+- [ ] Set `REVENUECAT_ALLOW_SANDBOX=1` in production while a version is in App Review, and back to `0` afterwards.
+
+**Text and translations**
+- [ ] Translate the Roamenu Biz interface (`apps/roamenu-biz/src/text.ts`, English only today) into the 32 languages, probably by moving it into `packages/shared-utils` like the consumer app's text.
+- [ ] Native-speaker review of the translations added for Roamenu Biz: the guest page strings in `packages/shared-utils/src/app-text.ts` (`guestMenu*`) and the `ownsRestaurants` error in `apps/roamenu/src/api-errors.ts`, together with the roadmap's earlier review.
+- [ ] Let owners edit translations of headings and menu names in the app (the API already supports it; the app only offers it for dishes).
+
+**Before launch**
+- [ ] Have the privacy policy and terms reviewed: the Roamenu Biz sections, the subscription terms and the guest-page cookie.
+- [ ] Store listing: name "Roamenu Biz", subtitle "Multilingual menus for restaurants", screenshots, and the terms and privacy links Apple requires for subscriptions.
+- [ ] Deploy: apply migrations `0005` to `0008` to production (only with your approval), deploy the website (the daily clean-up now also deletes lapsed restaurants), then release the app ([release.md](release.md)).
+- [ ] Merge `feature/dev-app-variant` (the consumer app's separate development app, Roamenu Dev).
+
+**Small things**
+- [ ] The "Menu not available" page (and the shared-link 404 page) reaches the browser after Next.js's default 404 text in the first HTML; browsers show the right page and the status is `404`. Check whether a `not-found` at a higher level fixes it.
 
 ## Open questions
 
