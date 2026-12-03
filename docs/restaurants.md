@@ -197,7 +197,7 @@ Not done yet:
 - **Google and Apple sign-in.** They need Google OAuth client IDs for `com.roamenu.biz` and the bundle ID accepted on the server.
   - When adding them, move the consumer app's sign-in hook into a shared package rather than copying it.
   - So far only the sign-in form checks moved (`packages/shared-utils/src/auth-form.ts`). The owner app has its own small API client and photo helper.
-- **Interface languages.** The app is in English only. All its text is in `apps/roamenu-biz/src/text.ts`, ready to translate before launch.
+- **Interface languages:** the app speaks the owner's language, from the 32 app languages: their choice (sign-in and Account screens), otherwise the phone's, otherwise English. Strings live in `src/i18n/<code>.ts`; TypeScript rejects a missing one and `tests/i18n.test.ts` checks placeholders. Test-only strings (mock sign-in, test plans) stay in English. Arabic switches to right to left after a restart. The printed QR card speaks to guests instead: the menu's language, then English.
 - **Editing translations of headings and menu names.** The API allows it; the app only offers it for dishes.
 
 **Native setup:**
@@ -241,8 +241,8 @@ Open after phases A to F (2026-12-03), roughly in the order they're needed.
 - [ ] Upgrade `react-native-purchases` from 11.1.1 once its `PurchasesHybridCommon` 21.x pod is on CocoaPods ([development.md](development.md#phone-builds-without-using-expos-build-quota)).
 
 **Text and translations**
-- [ ] Translate the Roamenu Biz interface (`apps/roamenu-biz/src/text.ts`, English only today) into the 32 languages, probably by moving it into `packages/shared-utils` like the consumer app's text.
-- [ ] Native-speaker review of the translations added for Roamenu Biz: the guest page strings in `packages/shared-utils/src/app-text.ts` (`guestMenu*`) and the `ownsRestaurants` error in `apps/roamenu/src/api-errors.ts`, together with the roadmap's earlier review.
+- [x] Translate the Roamenu Biz interface into the 32 app languages (done 2026-12-03: `apps/roamenu-biz/src/i18n/`). Have native speakers review them with the others below.
+- [ ] Native-speaker review of the translations added for Roamenu Biz: its interface (`apps/roamenu-biz/src/i18n/`), the guest page strings in `packages/shared-utils/src/app-text.ts` (`guestMenu*`) and the `ownsRestaurants` error in `apps/roamenu/src/api-errors.ts`, together with the roadmap's earlier review.
 - [ ] Let owners edit translations of headings and menu names in the app (the API already supports it; the app only offers it for dishes).
 
 **Before launch**

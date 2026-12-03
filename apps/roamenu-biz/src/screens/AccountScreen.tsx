@@ -1,5 +1,9 @@
+import { languageOptions } from '@roamenu/shared-utils/translations';
 import { useState } from 'react';
-import { Alert, Text } from 'react-native';
+import { Alert, Pressable, Text, View } from 'react-native';
+import type { AppLanguage } from '../../App';
+import { LanguageFlag } from '../../LanguageFlag';
+import { LanguagePicker } from '../LanguagePicker';
 import type { Restaurant } from '@roamenu/contracts';
 import { api } from '../config';
 import { manageSubscription, storeAvailable } from '../purchases';
@@ -13,15 +17,19 @@ import { Button, Message, Screen, styles } from '../ui';
  */
 export function AccountScreen({
   session,
+  appLanguage,
   restaurant,
   onBack,
 }: {
   session: Session;
+  appLanguage: AppLanguage;
   restaurant: Restaurant | null;
   onBack: () => void;
 }) {
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+  const [choosingLanguage, setChoosingLanguage] = useState(false);
+  const current = languageOptions.find((option) => option.code === appLanguage.language);
 
   const deleteEverything = async () => {
     setBusy(true);
@@ -68,9 +76,23 @@ export function AccountScreen({
   return (
     <Screen title={text.account} onBack={onBack}>
       <Text style={styles.body}>{format(text.signedInAs, { name: session.profile?.displayName ?? '' })}</Text>
+      <Pressable style={styles.row} onPress={() => setChoosingLanguage(true)} accessibilityRole="button">
+        <View style={styles.rowMain}>
+          <Text style={styles.muted}>{text.appLanguage}</Text>
+          <Text style={styles.rowTitle}>{current?.label ?? appLanguage.language}</Text>
+        </View>
+        {current ? <LanguageFlag code={current.code} emoji={current.flag} /> : null}
+      </Pressable>
       <Button kind="secondary" label={text.signOut} onPress={() => void session.signOut()} />
       <Button kind="danger" label={text.deleteAccount} busy={busy} onPress={confirmDelete} />
       <Message kind="error">{error}</Message>
+      {choosingLanguage ? (
+        <LanguagePicker
+          current={appLanguage.language}
+          onClose={() => setChoosingLanguage(false)}
+          onChoose={(language) => void appLanguage.changeLanguage(language)}
+        />
+      ) : null}
     </Screen>
   );
 }

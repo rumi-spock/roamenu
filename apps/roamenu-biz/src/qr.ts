@@ -16,8 +16,8 @@ function escapeHtml(value: string): string {
   return value.replace(/[&<>"']/g, (character) => `&#${character.charCodeAt(0)};`);
 }
 
-/** A page to print for the tables: the restaurant's name, the QR code and a line telling guests what it does. */
-export async function printableQrHtml(restaurantName: string, url: string, caption: string): Promise<string> {
+/** A page to print for the tables: the restaurant's name, the QR code and lines telling guests what it does. */
+export async function printableQrHtml(restaurantName: string, url: string, captions: string[]): Promise<string> {
   const svg = await QRCode.toString(url, { type: 'svg', errorCorrectionLevel: 'M', margin: 2 });
   return `<!doctype html><html><head><meta charset="utf-8"><style>
     body { font-family: Georgia, serif; text-align: center; padding: 48px 24px; color: #102A2E; }
@@ -29,7 +29,7 @@ export async function printableQrHtml(restaurantName: string, url: string, capti
   </style></head><body>
     <h1>${escapeHtml(restaurantName)}</h1>
     <div class="qr">${svg}</div>
-    <p>${escapeHtml(caption)}</p>
+    ${captions.map((caption) => `<p>${escapeHtml(caption)}</p>`).join('')}
     <small>${escapeHtml(url.replace(/^https?:\/\//, ''))}</small>
   </body></html>`;
 }

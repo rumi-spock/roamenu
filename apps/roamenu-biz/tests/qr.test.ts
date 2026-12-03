@@ -10,9 +10,13 @@ describe('QR code', () => {
   });
 
   it('prints the restaurant name safely', async () => {
-    const html = await printableQrHtml('Bar <Tapas> & "Co"', 'https://roamenu.vercel.app/r/abcdefgh23', 'Scan me');
+    const html = await printableQrHtml('Bar <Tapas> & "Co"', 'https://roamenu.vercel.app/r/abcdefgh23', [
+      'Escanea',
+      'Scan me',
+    ]);
     expect(html).toContain('Bar &#60;Tapas&#62; &#38; &#34;Co&#34;');
     expect(html).toContain('<svg');
+    expect(html).toContain('<p>Escanea</p><p>Scan me</p>');
     expect(html).toContain('roamenu.vercel.app/r/abcdefgh23');
   });
 });

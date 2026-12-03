@@ -1,6 +1,7 @@
 import { StatusBar } from 'expo-status-bar';
-import { useCallback, useEffect, useEffectEvent, useState } from 'react';
-import { BackHandler, SafeAreaView, Text } from 'react-native';
+import type { SharedLanguage } from '@roamenu/shared-utils/translations';
+import { Fragment, useCallback, useEffect, useEffectEvent, useState } from 'react';
+import { Alert, BackHandler, SafeAreaView, Text } from 'react-native';
 import type { ApiFailure, RestaurantDetails } from './src/api';
 import { api, apiUrl } from './src/config';
 import { AccountScreen } from './src/screens/AccountScreen';
@@ -12,7 +13,8 @@ import { RestaurantScreen } from './src/screens/RestaurantScreen';
 import { SignInScreen } from './src/screens/SignInScreen';
 import { SubscriptionScreen } from './src/screens/SubscriptionScreen';
 import { useSession, type Session } from './src/session';
-import { errorMessage, text } from './src/text';
+import { applyLayoutDirection, getDeviceLanguage, loadSavedLanguage, saveLanguage } from './src/language';
+import { errorMessage, setTextLanguage, text } from './src/text';
 import { Button, Loading, Message, Screen, styles } from './src/ui';
 
 // Roamenu Biz: restaurant owners scan and correct their menus, which guests read on the Roamenu website
@@ -25,10 +27,47 @@ type Route =
   | { name: 'account' }
   | { name: 'subscription' };
 
+/** The interface language: the saved choice, otherwise the phone's. Changing it re-renders every screen. */
+function useAppLanguage() {
+  const [language, setLanguage] = useState<SharedLanguage>(() => {
+    const deviceLanguage = getDeviceLanguage();
+    setTextLanguage(deviceLanguage);
+    return deviceLanguage;
+  });
+
+  useEffect(() => {
+    let active = true;
+    void loadSavedLanguage().then((saved) => {
+      const start = saved ?? getDeviceLanguage();
+      // Keep the stored layout direction in step with the language for the next launch.
+      applyLayoutDirection(start);
+      if (!active || !saved) return;
+      setTextLanguage(saved);
+      setLanguage(saved);
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const changeLanguage = useCallback(async (next: SharedLanguage) => {
+    setTextLanguage(next);
+    setLanguage(next);
+    await saveLanguage(next);
+    // Switching between Arabic and a left-to-right language needs the app reopened.
+    if (applyLayoutDirection(next)) Alert.alert(text.restartTitle, text.restartMessage);
+  }, []);
+
+  return { language, changeLanguage };
+}
+
+export type AppLanguage = ReturnType<typeof useAppLanguage>;
+
 export default function App() {
   const session = useSession();
+  const appLanguage = useAppLanguage();
   return (
-    <>
+    <Fragment key={appLanguage.language}>
       <StatusBar style="dark" />
       {!apiUrl ? (
         <SafeAreaView style={styles.safeArea}>
@@ -39,15 +78,15 @@ export default function App() {
           <Loading />
         </SafeAreaView>
       ) : session.profile ? (
-        <SignedIn session={session} />
+        <SignedIn session={session} appLanguage={appLanguage} />
       ) : (
-        <SignInScreen session={session} />
+        <SignInScreen session={session} appLanguage={appLanguage} />
       )}
-    </>
+    </Fragment>
   );
 }
 
-function SignedIn({ session }: { session: Session }) {
+function SignedIn({ session, appLanguage }: { session: Session; appLanguage: AppLanguage }) {
   const [restaurantId, setRestaurantId] = useState<string | null | undefined>(undefined);
   const [details, setDetails] = useState<RestaurantDetails | null>(null);
   const [failure, setFailure] = useState<ApiFailure | null>(null);
@@ -111,6 +150,7 @@ function SignedIn({ session }: { session: Session }) {
     return (
       <AccountScreen
         session={session}
+        appLanguage={appLanguage}
         restaurant={details && details.restaurant.id === restaurantId ? details.restaurant : null}
         onBack={back}
       />

@@ -6,8 +6,15 @@ import { Rect, Svg } from 'react-native-svg';
 import type { Restaurant } from '@roamenu/contracts';
 import { guestMenuUrl } from '../config';
 import { printableQrHtml, qrMatrix } from '../qr';
-import { text } from '../text';
+import { text, textFor } from '../text';
 import { Button, Card, Message, Screen, colors, styles } from '../ui';
+
+/** The printed card speaks to guests, not the owner: the menu's language, then English for everyone else. */
+function guestCaptions(menuLanguage: string): string[] {
+  const own = textFor(menuLanguage).qrCaption;
+  const english = textFor('en').qrCaption;
+  return own === english ? [english] : [own, english];
+}
 
 export function QrScreen({ restaurant, onBack }: { restaurant: Restaurant; onBack: () => void }) {
   const url = guestMenuUrl(restaurant.id);
@@ -17,7 +24,7 @@ export function QrScreen({ restaurant, onBack }: { restaurant: Restaurant; onBac
   const print = async () => {
     try {
       const { uri } = await Print.printToFileAsync({
-        html: await printableQrHtml(restaurant.name, url, text.qrCaption),
+        html: await printableQrHtml(restaurant.name, url, guestCaptions(restaurant.sourceLanguage)),
       });
       if (await Sharing.isAvailableAsync())
         await Sharing.shareAsync(uri, { mimeType: 'application/pdf', UTI: 'com.adobe.pdf' });

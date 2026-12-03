@@ -29,7 +29,7 @@ cd apps/website && npx vitest run tests/rate-limit.test.ts -t "name" # one test 
 - **Auth:** the API issues its own signed 30-day bearer token (`mobile-auth-token.ts`) after email/password, Google or Apple sign-in; account deletion revokes all earlier tokens.
 - **Sharing:** `POST /api/menu-shares` stores a photo-less menu for 7 days; `/menu/:id` renders it in the browser; a Vercel cron route cleans up expired shares.
 - **Right-to-left:** new styles use start/end, not left/right. RTL languages are listed in `isRtlLanguage` (app) and `textDirection` (website).
-- `apps/roamenu-biz` is **Roamenu Biz**, the restaurant owners' app (plan and status in `docs/restaurants.md`). It has no committed native folders: `app.config.ts` makes the release app only when `APP_VARIANT=release` (EAS `preview` and `production`), and the `Roamenu Biz Dev` app otherwise. Its screens are English-only, with all text in `src/text.ts`. Pure logic is tested in its `tests/` folder.
+- `apps/roamenu-biz` is **Roamenu Biz**, the restaurant owners' app (plan and status in `docs/restaurants.md`). It has no committed native folders: `app.config.ts` makes the release app only when `APP_VARIANT=release` (EAS `preview` and `production`), and the `Roamenu Biz Dev` app otherwise. Its interface text is in `src/i18n/<code>.ts`, one file per app language (English is the base; add new strings to every file). Pure logic is tested in its `tests/` folder.
 
 ## Adding a language
 

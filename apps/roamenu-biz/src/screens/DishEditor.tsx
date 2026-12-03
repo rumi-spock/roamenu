@@ -13,7 +13,7 @@ import { useState } from 'react';
 import { Alert, Modal, Pressable, Text, View } from 'react-native';
 import { api } from '../config';
 import { parsePriceInput, priceInputText } from '../prices';
-import { errorMessage, text } from '../text';
+import { errorMessage, text, textLanguage } from '../text';
 import { Button, Card, Chip, Field, Message, Screen, styles } from '../ui';
 
 type Props = {
@@ -101,7 +101,7 @@ export function DishEditor(props: Props) {
           {dietaryTags.map((tag) => (
             <Chip
               key={tag}
-              label={dietaryLabel(tag, restaurant.sourceLanguage)}
+              label={dietaryLabel(tag, textLanguage())}
               selected={tags.includes(tag)}
               onPress={() =>
                 setTags((current) =>

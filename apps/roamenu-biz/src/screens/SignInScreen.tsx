@@ -1,20 +1,32 @@
 import type { PasswordAuthMode } from '@roamenu/shared-utils/auth-form';
 import { useState } from 'react';
 import { SafeAreaView, ScrollView, Text, View } from 'react-native';
+import type { AppLanguage } from '../../App';
 import { mockAuthEnabled } from '../config';
+import { LanguagePicker } from '../LanguagePicker';
+import { languageOptions } from '@roamenu/shared-utils/translations';
 import type { Session } from '../session';
 import { text } from '../text';
 import { Button, Field, Message, styles } from '../ui';
 
-export function SignInScreen({ session }: { session: Session }) {
+export function SignInScreen({ session, appLanguage }: { session: Session; appLanguage: AppLanguage }) {
   const [mode, setMode] = useState<PasswordAuthMode>('signIn');
+  const [choosingLanguage, setChoosingLanguage] = useState(false);
+  const current = languageOptions.find((option) => option.code === appLanguage.language);
   const [form, setForm] = useState({ email: '', password: '', displayName: '', confirmation: '' });
   const update = (key: keyof typeof form) => (value: string) => setForm((current) => ({ ...current, [key]: value }));
 
   return (
     <SafeAreaView style={styles.safeArea}>
       <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-        <Text style={[styles.sectionHeading, { marginTop: 32 }]}>ROAMENU BIZ</Text>
+        <View style={{ alignItems: 'flex-end' }}>
+          <Button
+            kind="link"
+            label={`🌐 ${current?.label ?? appLanguage.language}`}
+            onPress={() => setChoosingLanguage(true)}
+          />
+        </View>
+        <Text style={styles.sectionHeading}>ROAMENU BIZ</Text>
         <Text style={styles.title}>{text.tagline}</Text>
         <View style={{ gap: 12 }}>
           {mode === 'register' ? (
@@ -66,6 +78,13 @@ export function SignInScreen({ session }: { session: Session }) {
           ) : null}
         </View>
       </ScrollView>
+      {choosingLanguage ? (
+        <LanguagePicker
+          current={appLanguage.language}
+          onClose={() => setChoosingLanguage(false)}
+          onChoose={(language) => void appLanguage.changeLanguage(language)}
+        />
+      ) : null}
     </SafeAreaView>
   );
 }
