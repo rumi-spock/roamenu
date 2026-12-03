@@ -5,7 +5,8 @@ import { Linking, Share, Text, View } from 'react-native';
 import { Rect, Svg } from 'react-native-svg';
 import type { Restaurant } from '@roamenu/contracts';
 import { guestMenuUrl } from '../config';
-import { printableQrHtml, qrMatrix } from '../qr';
+import { languageOptions } from '@roamenu/shared-utils/translations';
+import { printableQrHtml, qrMatrix, type PrintedFlag } from '../qr';
 import { text, textFor } from '../text';
 import { Button, Card, Message, Screen, colors, styles } from '../ui';
 
@@ -16,6 +17,14 @@ function guestCaptions(menuLanguage: string): string[] {
   return own === english ? [english] : [own, english];
 }
 
+/** The restaurant's languages for the card: the menu's own first, then the guest languages. */
+function cardFlags(restaurant: Restaurant): PrintedFlag[] {
+  return [restaurant.sourceLanguage, ...restaurant.guestLanguages].flatMap((code) => {
+    const option = languageOptions.find((entry) => entry.code === code);
+    return option ? [{ code, emoji: option.flag }] : [];
+  });
+}
+
 export function QrScreen({ restaurant, onBack }: { restaurant: Restaurant; onBack: () => void }) {
   const url = guestMenuUrl(restaurant.id);
   const matrix = useMemo(() => qrMatrix(url), [url]);
@@ -23,8 +32,18 @@ export function QrScreen({ restaurant, onBack }: { restaurant: Restaurant; onBac
 
   const print = async () => {
     try {
+      const html = await printableQrHtml({
+        restaurantName: restaurant.name,
+        url,
+        captions: guestCaptions(restaurant.sourceLanguage),
+        flags: cardFlags(restaurant),
+      });
+      // A4 in points.
       const { uri } = await Print.printToFileAsync({
-        html: await printableQrHtml(restaurant.name, url, guestCaptions(restaurant.sourceLanguage)),
+        html,
+        width: 595,
+        height: 842,
+        margins: { left: 0, top: 0, right: 0, bottom: 0 },
       });
       if (await Sharing.isAvailableAsync())
         await Sharing.shareAsync(uri, { mimeType: 'application/pdf', UTI: 'com.adobe.pdf' });

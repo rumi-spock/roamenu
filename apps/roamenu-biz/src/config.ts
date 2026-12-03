@@ -6,7 +6,7 @@ const trimUrl = (value: string) => value.replace(/\/+$/, '');
 const configuredApiUrl = process.env.EXPO_PUBLIC_API_URL?.trim();
 export const apiUrl = configuredApiUrl ? trimUrl(configuredApiUrl) : null;
 /** Where guests open menus: the QR codes point here. */
-export const publicSiteUrl = trimUrl(process.env.EXPO_PUBLIC_PUBLIC_SITE_URL?.trim() || 'https://roamenu.vercel.app');
+export const publicSiteUrl = trimUrl(process.env.EXPO_PUBLIC_PUBLIC_SITE_URL?.trim() || 'https://roamenu.com');
 
 /**
  * One-tap sign-in as a test user, for local development. Development builds only: release builds never

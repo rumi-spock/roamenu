@@ -58,6 +58,6 @@ Roamenu Biz. Copy `.env.example` to `.env.local` for development; builds take th
 | Variable | Local | Builds (`eas.json`) | Purpose |
 |---|---|---|---|
 | `EXPO_PUBLIC_API_URL` | `http://<your computer's address>:3001` | `https://roamenu.vercel.app` | The API. The app shows a setup message when it is missing |
-| `EXPO_PUBLIC_PUBLIC_SITE_URL` | same as the API, or production | `https://roamenu.vercel.app` | Where guests open menus; QR codes point here |
+| `EXPO_PUBLIC_PUBLIC_SITE_URL` | same as the API, or production | `https://roamenu.com` (the default in `src/config.ts` when unset) | Where guests open menus; QR codes point here, and printed codes last, so keep it on the real domain |
 | `EXPO_PUBLIC_MOCK_AUTH`, `EXPO_PUBLIC_MOCK_USER_NAME` | `1` to show "Sign in as a test user" and test plans | not set | Development builds only; needs `ROAMENU_MOCK_AUTH=1` on the website |
 | `EXPO_PUBLIC_REVENUECAT_IOS_KEY`, `EXPO_PUBLIC_REVENUECAT_ANDROID_KEY` | optional (a RevenueCat Test Store key works in development builds) | the public app-specific SDK keys from RevenueCat | Store subscriptions. Without them the subscription screen says subscriptions aren't available. Never ship a Test Store key: release builds stop on purpose when they find one |
