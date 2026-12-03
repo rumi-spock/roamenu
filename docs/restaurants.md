@@ -9,6 +9,7 @@ Status: phases A to F built on 2026-12-03, not deployed (what's left is under [T
 | Topic | Decision |
 |---|---|
 | App | A separate Expo app named **Roamenu Biz** in the stores and on the home screen. The store subtitle carries the search words, for example "Multilingual menus for restaurants". Development builds are a separate app, "Roamenu Biz Dev" (`com.roamenu.biz.dev`), so both run on one phone ([development.md](development.md#phone-builds-without-using-expos-build-quota)). |
+| Icon | Roamenu’s icon turned around: the same fork, chopsticks and gold scan corners, on dark teal (`#004F54`), so the two apps look related but are easy to tell apart. Sources: `apps/roamenu-biz/assets/icon.svg` and `adaptive-icon.svg` (Android, background colour in `app.json`). |
 | Store listing | Subtitle "Multilingual menus for restaurants", so the app shows up for searches like "restaurant menu translation" and "QR menu", which nobody types as "Biz". |
 | Public surface | The Roamenu website. No separate site: guest pages promote the Roamenu app. |
 | Source of truth | The owner's language. Everything else is derived from it. |
