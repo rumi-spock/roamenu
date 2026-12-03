@@ -1,4 +1,4 @@
-# Roamenu for Restaurants: plan
+# Roamenu Biz: plan
 
 Restaurant owners scan their menu once in their own language, correct it, and publish it. Guests scan a QR code on the table and read the menu on the Roamenu website in their phone's language, with a switcher for the other 31. Guests never trigger an AI call: every translation is stored.
 
@@ -8,7 +8,7 @@ Status: planned, not started. Last updated 2026-12-02. The owner app (`apps/rest
 
 | Topic | Decision |
 |---|---|
-| App | A separate Expo app, **Roamenu for Restaurants** (store name; a short home-screen name such as "Roamenu Biz"). |
+| App | A separate Expo app named **Roamenu Biz** in the stores and on the home screen. The store subtitle carries the search words, for example "Multilingual menus for restaurants". The placeholder app is still called "Roamenu for Restaurants"; rename it in phase C. |
 | Public surface | The Roamenu website. No separate site: guest pages promote the Roamenu app. |
 | Source of truth | The owner's language. Everything else is derived from it. |
 | AI use | One vision scan when the owner scans a menu (extract only, no translation). Text-only translation afterwards, only for what changed. |
@@ -102,12 +102,14 @@ All routes require the bearer token and restaurant membership, except the public
 | 20 languages | $6 | 20, chosen by the owner | 1 per month | 10 per month |
 | All languages | $7 | All 31 besides the source (32 in total) | 1 per month | 10 per month |
 
-The subscription belongs to the account. **To confirm:** how many restaurants one subscription covers (assumed: one).
+The subscription belongs to the account and covers **one restaurant**. A second restaurant needs a second subscription.
 
-Proposed definitions (**to confirm**):
+**Store limit:** Apple and Google allow only one active subscription per subscription group for each store account. Two restaurants on one account therefore need a second set of the three products, in a second group ("Restaurant 2"). **For launch:** limit each account to one restaurant, and add groups when owners ask for more.
+
+Definitions (confirmed 2026-12-03):
 
 - **Guest languages exclude the source language**, which is always shown. On the 10-language plan, a Spanish restaurant shows Spanish plus 10 others.
-- **One menu upload is one AI scan of one menu.** All its pages count as one upload, capped at 10 pages. Creating a menu by typing it in uses no upload. Several menus are allowed, but scanning a second menu in the same month uses next month's upload. **Open question:** allow extra uploads in the first month, when a restaurant sets up all its menus?
+- **One menu upload is one AI scan of one menu.** All its pages count as one upload, capped at 10 pages. Creating a menu by typing it in uses no upload. Several menus are allowed. **The first month (the trial) allows up to 5 uploads**, so a restaurant can scan all its menus. After that, each month allows 1.
 - **One edit is one dish (or heading) re-translated by Sync.** Prices, allergens, reordering, deleting and owner-written translations cost nothing, because they need no AI. Ten edits cover small menu changes. A whole-menu change is a new upload.
 - **Adding a guest language** translates the published menu into it and uses no edits. Allow 2 language changes per month, so the limit can't be dodged by rotating languages.
 - **Allowances reset** on the billing date and don't carry over.
@@ -137,7 +139,9 @@ Proposed definitions (**to confirm**):
   - The owner app shows a countdown.
 - **After 30 days:**
   - The guest page shows "This menu is not available right now" with the Roamenu app banner, and status 404 so search engines drop it.
-  - The data is kept, so renewing restores the menus at once. **To confirm:** how long to keep it before deleting (suggested: 12 months, with an email warning), and say so in the privacy policy.
+  - The data is kept for **30 more days** (60 days after the subscription ended), so renewing restores the menus at once.
+- **After 60 days:** the restaurant and all its data are deleted, as when the owner deletes it.
+- **Warnings:** the owner app warns before the page goes offline and before deletion. The privacy policy states both periods.
 
 ## Account deletion
 
@@ -175,7 +179,7 @@ Before building it, move what both apps need out of `apps/roamenu` into a shared
 |---|---|
 | A. Foundation | Contract types; migrations and memory stores; restaurant, menu and draft routes; entitlement checks (trial only). |
 | B. Guest page | `/r/[id]` with menus, language choice, switcher, RTL and caching, first with test data. |
-| C. Owner app MVP | Shared mobile package; sign-in; restaurants and menus; scan; editor; publish; QR code. |
+| C. Owner app MVP | Rename the app to Roamenu Biz (`app.json` name, start screen); shared mobile package; sign-in; restaurants and menus; scan; editor; publish; QR code. |
 | D. Translations | Sync route; per-entry hashes; overrides and needs-review; per-language status and retries. |
 | E. Subscriptions | RevenueCat, the three store products, webhooks, allowance counters, language picker limits, the 30-day expiry rule and its screens. |
 | F. Account deletion | `owns_restaurants` flow in both apps; privacy policy update. |
@@ -183,7 +187,4 @@ Before building it, move what both apps need out of `apps/roamenu` into a shared
 
 ## Open questions
 
-1. **Restaurants per subscription:** one, or several? If several, does each extra restaurant cost the same again?
-2. **First-month uploads:** extra uploads while a restaurant sets up several menus?
-3. **Data after a page goes offline:** how long before it is deleted?
-4. **The proposed definitions** under [Plans](#plans): what counts as an upload, an edit, and a language change.
+None at the moment. All the plan and pricing decisions were confirmed on 2026-12-03.
