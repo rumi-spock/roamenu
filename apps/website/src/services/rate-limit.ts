@@ -18,6 +18,8 @@ export const rateLimitRules = {
   passwordLoginEmail: { namespace: "auth-login-email", limit: 10, windowMs: 15 * minuteMilliseconds },
   socialLogin: { namespace: "auth-social-client", limit: 60, windowMs: 15 * minuteMilliseconds },
   menuShareCreation: { namespace: "menu-share-create-user", limit: 50, windowMs: dailyWindowMilliseconds },
+  // Roamenu Biz edits, including draft saves. Owners never come near this; it stops runaway clients.
+  restaurantChanges: { namespace: "restaurant-change-user", limit: 2_000, windowMs: dailyWindowMilliseconds },
 } satisfies Record<string, RateLimitRule>;
 
 function keyFor(identifier: string, namespace: string): string {

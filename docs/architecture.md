@@ -49,7 +49,8 @@ flowchart LR
   - `menu-scanner.ts` and `openai-menu-scanner.ts`: build the AI prompt and check the AI's response;
   - `rate-limit.ts`: quotas and rate limits;
   - `mobile-auth-token.ts`: signed sign-in tokens that can be revoked;
-  - stores for profiles, password accounts and shared menus.
+  - stores for profiles, password accounts and shared menus;
+  - Roamenu Biz: `restaurant-store.ts` (restaurants, menus and their drafts) and `account-subscription.ts` (trial and access). The routes share their checks in `src/lib/restaurant-request.ts`. See [restaurants.md](restaurants.md).
 - Without `DATABASE_URL` (local development only), the stores keep data in memory.
 
 **Shared packages.**

@@ -29,7 +29,7 @@ Rejected Google or Apple tokens return `provider_rejected`.
 |---|---|---|
 | `GET /api/profile` | | `{ profile }`: `{ userId, displayName, foodPreferences: [{ id, label }] }`, or `null` |
 | `PUT /api/profile` | `{ displayName, foodPreferences }` | `{ profile }`. Invalid name: `invalid_display_name` |
-| `DELETE /api/profile` | | `{ success: true }`. Deletes the profile, password login and share links, and revokes existing tokens |
+| `DELETE /api/profile` | | `{ success: true }`. Deletes the profile, password login, share links and Roamenu Biz subscription record, and revokes existing tokens. While the account owns a restaurant: `409 owns_restaurants` with `restaurants` (the count); delete the restaurants first |
 
 ## Menu scanning 🔒
 
@@ -70,6 +70,29 @@ Failed scans don't count towards the user's limit.
 | `GET /api/menu-shares/:shareId` | `{ menu }`, or `not_found` once expired (7 days) |
 | `GET /menu/:shareId` | The web page for a shared link: the whole menu, grouped by heading, with prices in the viewer's locale and an "Open in Roamenu" button. Expired or unknown links show a friendly page with status `404`. Never indexed by search engines |
 
+## Restaurants (Roamenu Biz) 🔒
+
+Used by the Roamenu Biz owner app; see [restaurants.md](restaurants.md). Types are in `packages/contracts/src/restaurant.ts`. A restaurant of another account answers `404 not_found`, as if it didn't exist.
+
+Routes marked ✎ change something, so they need a trial or subscription (`402 subscription_required`, with the account's `access`) and count toward the change limit. Reading and deleting a restaurant work without a subscription.
+
+| Route | Body | Response |
+|---|---|---|
+| `GET /api/restaurants` | | `{ restaurants, access }` |
+| `POST /api/restaurants` ✎ | `{ name, sourceLanguage, currency?, guestLanguages? }` | `201 { restaurant, access }`. The account's first restaurant starts its one-month trial; an account gets one trial, ever. Without `guestLanguages`, every language the plan allows. One restaurant per account (`409 restaurant_limit_reached`) |
+| `GET /api/restaurants/:id` | | `{ restaurant, menus, access }` |
+| `PATCH /api/restaurants/:id` ✎ | any of `{ name, currency, guestLanguages }` | `{ restaurant }`. `sourceLanguage` can't change. More guest languages than the plan allows: `language_limit_reached` with `limit` |
+| `DELETE /api/restaurants/:id` | | `{ success: true }`. Deletes its menus and drafts too |
+| `GET /api/restaurants/:id/menus` | | `{ menus }`, in order |
+| `POST /api/restaurants/:id/menus` ✎ | `{ name }` | `201 { menu }`, empty, after the others. At most 20 (`409 menu_limit_reached`) |
+| `PUT /api/restaurants/:id/menus` ✎ | `{ menuIds }` | `{ menus }`. Sets the order; must list every menu once |
+| `PATCH /api/restaurants/:id/menus/:menuId` ✎ | `{ name }` | `{ menu }` |
+| `DELETE /api/restaurants/:id/menus/:menuId` ✎ | | `{ success: true }` |
+| `GET /api/restaurants/:id/menus/:menuId/draft` | | `{ menu, draft }` |
+| `PUT /api/restaurants/:id/menus/:menuId/draft` ✎ | `{ sections: [{ id, name }], items: [{ id, sectionId, number, priceMinor, name, description, tags, isSetMenu? }] }` | `{ menu, draft }`. The whole draft, in the restaurant's language and in display order. IDs (letters, digits, `-`, `_`; up to 64) must be unique across sections and items and stay the same across saves, because translations are stored by ID. Invalid: `invalid_menu`. At most 512 KB |
+
+`access` is `{ status, plan, guestLanguageLimit, endsAt }`. `status` is `none` (no trial yet), `trial`, `active`, `grace` (ended under 30 days ago: guest pages stay online, nothing can change) or `offline`.
+
 ## Other routes
 
 | Route | Notes |
@@ -97,13 +120,19 @@ Defined in `packages/contracts/src/api.ts`. The app's translations live in `apps
 | `mobile_app_required` | Scanning called without `X-Client: mobile` |
 | `invalid_image`, `image_too_large` | Upload problems |
 | `menu_too_large` | Too large to scan in one go, or to share |
-| `invalid_menu` | A shared menu failed validation |
+| `invalid_menu` | A shared menu or a Roamenu Biz draft failed validation |
 | `invalid_language` | A malformed language code |
 | `not_found` | Unknown or expired share, or a disabled route |
 | `service_unavailable` | Not configured (for example, no AI provider) |
 | `scan_failed` | The AI provider failed |
 | `scan_timed_out` | The AI provider did not finish in time, usually a very long menu |
 | `server_error` | Anything unexpected; details are in the logs |
+| `invalid_restaurant` | A restaurant or menu name, language, currency or order failed validation |
+| `subscription_required` | Roamenu Biz: the trial or subscription has ended, or the account had its trial already |
+| `restaurant_limit_reached` | Roamenu Biz: one restaurant per account |
+| `menu_limit_reached` | Roamenu Biz: 20 menus per restaurant |
+| `language_limit_reached` | Roamenu Biz: more guest languages than the plan allows; includes `limit` |
+| `owns_restaurants` | Account deletion while the account owns a restaurant |
 
 ## Rate limits
 
@@ -115,5 +144,6 @@ Defined in `packages/contracts/src/api.ts`. The app's translations live in `apps
 | Email sign-ins | 50 per 15 minutes per network, and 10 per 15 minutes per email address |
 | Google and Apple sign-ins | 60 per 15 minutes per network |
 | Share links | 50 per user per day |
+| Roamenu Biz changes | 2,000 per user per day, including draft saves |
 
 Scans have no per-network limit, because diners on restaurant, hotel or mobile networks share public IP addresses. Network limits use the client IP address, which is hashed before it is stored.

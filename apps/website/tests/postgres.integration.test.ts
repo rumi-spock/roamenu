@@ -3,11 +3,28 @@ import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } 
 import { GET as health } from "../src/app/api/health/route";
 import { getPendingMigrations, migrations, runMigrations } from "../src/db/migrations";
 import { deleteUserAccount } from "../src/services/account-deletion";
+import { getAccountAccess } from "../src/services/account-subscription";
 import { getDatabaseClient } from "../src/services/database-client";
 import { createMenuShare, deleteExpiredMenuShares, getMenuShare, type SharedMenu } from "../src/services/menu-share-store";
 import { authenticateMobileRequest, createMobileAuthToken } from "../src/services/mobile-auth-token";
 import { authenticatePasswordAccount, createPasswordAccount, needsRehash } from "../src/services/password-auth";
 import { deleteStaleRateLimits, reserveRequest } from "../src/services/rate-limit";
+import {
+  countOwnedRestaurants,
+  createMenu,
+  createRestaurant,
+  deleteMenu,
+  deleteRestaurant,
+  getMenuDraft,
+  getRestaurantForMember,
+  listMenus,
+  listRestaurantsForUser,
+  reorderMenus,
+  RestaurantLimitError,
+  saveMenuDraft,
+  SubscriptionRequiredError,
+  updateRestaurant,
+} from "../src/services/restaurant-store";
 import { getUserProfile, saveUserProfile } from "../src/services/user-profile-store";
 
 // Runs only against an explicitly provided disposable database, such as the Postgres service in CI.
@@ -176,5 +193,57 @@ describe.skipIf(!databaseUrl)("Postgres-backed stores", () => {
     await expect(getUserProfile(account.userId)).resolves.toBeNull();
     await expect(getMenuShare(shareId)).resolves.toBeNull();
     await expect(authenticateMobileRequest(request)).resolves.toBeNull();
+  });
+
+  it("creates one restaurant per account with a trial, even when requests race", async () => {
+    const userId = `owner-${randomUUID()}`;
+    const results = await Promise.allSettled([
+      createRestaurant(userId, { name: "Casa Verde", sourceLanguage: "es", currency: "EUR" }),
+      createRestaurant(userId, { name: "Casa Azul", sourceLanguage: "es" }),
+    ]);
+    expect(results.filter((result) => result.status === "fulfilled")).toHaveLength(1);
+    expect(results.find((result) => result.status === "rejected")).toMatchObject({ reason: expect.any(RestaurantLimitError) });
+    await expect(countOwnedRestaurants(userId)).resolves.toBe(1);
+    await expect(getAccountAccess(userId)).resolves.toMatchObject({ status: "trial", plan: "languages_all" });
+
+    const [restaurant] = await listRestaurantsForUser(userId);
+    expect(restaurant?.guestLanguages).toHaveLength(31);
+    await expect(getRestaurantForMember(`someone-${randomUUID()}`, restaurant?.id ?? "")).resolves.toBeNull();
+    const access = await getAccountAccess(userId);
+    await expect(updateRestaurant(restaurant!, { name: "Casa Roja", guestLanguages: ["en"] }, access)).resolves.toMatchObject({ slug: "casa-roja" });
+    await expect(getRestaurantForMember(userId, restaurant?.id ?? "")).resolves.toMatchObject({ name: "Casa Roja", guestLanguages: ["en"] });
+  });
+
+  it("orders menus, keeps drafts, and deletes everything with the restaurant", async () => {
+    const userId = `owner-${randomUUID()}`;
+    const { restaurant } = await createRestaurant(userId, { name: "Casa", sourceLanguage: "en" });
+    const lunch = await createMenu(restaurant.id, { name: "Lunch" });
+    const dinner = await createMenu(restaurant.id, { name: "Dinner" });
+    const drinks = await createMenu(restaurant.id, { name: "Drinks" });
+    await reorderMenus(restaurant.id, { menuIds: [drinks.id, dinner.id, lunch.id] });
+    await expect(deleteMenu(restaurant.id, dinner.id)).resolves.toBe(true);
+    expect((await listMenus(restaurant.id)).map((menu) => [menu.name, menu.position])).toEqual([["Drinks", 0], ["Lunch", 1]]);
+
+    const draft = { sections: [{ id: "s1", name: "Mains" }], items: [{ id: "i1", sectionId: "s1", name: "Fish pie", priceMinor: 1450, tags: ["fish", "dairy"] }] };
+    await saveMenuDraft(restaurant.id, lunch.id, draft);
+    await expect(getMenuDraft(restaurant.id, lunch.id)).resolves.toMatchObject({ draft: { items: [{ name: "Fish pie", tags: ["fish", "dairy"] }] } });
+    await expect(saveMenuDraft(`other-${randomUUID()}`, lunch.id, draft)).resolves.toBeNull();
+
+    await deleteRestaurant(restaurant.id);
+    const sql = getDatabaseClient(databaseUrl ?? "");
+    const [left] = await sql`
+      SELECT (SELECT COUNT(*)::int FROM restaurant_menus WHERE restaurant_id = ${restaurant.id}) AS menus,
+             (SELECT COUNT(*)::int FROM restaurant_members WHERE restaurant_id = ${restaurant.id}) AS members
+    ` as Array<{ menus: number; members: number }>;
+    expect(left).toEqual({ menus: 0, members: 0 });
+  });
+
+  it("gives each account one trial, even after the account is deleted", async () => {
+    const userId = `owner-${randomUUID()}`;
+    const { restaurant } = await createRestaurant(userId, { name: "Casa", sourceLanguage: "en" });
+    await deleteRestaurant(restaurant.id);
+    await deleteUserAccount(userId);
+    await expect(getAccountAccess(userId)).resolves.toMatchObject({ status: "none" });
+    await expect(createRestaurant(userId, { name: "Casa", sourceLanguage: "en" })).rejects.toBeInstanceOf(SubscriptionRequiredError);
   });
 });

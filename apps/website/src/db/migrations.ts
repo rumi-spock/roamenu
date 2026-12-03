@@ -83,6 +83,60 @@ export const migrations: Migration[] = [
         AND EXISTS (SELECT 1 FROM jsonb_array_elements(menu -> 'items') AS entries(item) WHERE item ? 'priceInPence');
     `,
   },
+  {
+    version: "0005",
+    description: "Roamenu Biz: restaurants, their menus and drafts, and account subscriptions",
+    // See docs/restaurants.md. Translations, published versions and usage counters come in later migrations.
+    sql: `
+      CREATE TABLE restaurants (
+        restaurant_id TEXT PRIMARY KEY,
+        name TEXT NOT NULL,
+        slug TEXT NOT NULL,
+        source_language TEXT NOT NULL,
+        currency TEXT,
+        guest_languages JSONB NOT NULL DEFAULT '[]'::jsonb,
+        created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+        updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+      );
+
+      CREATE TABLE restaurant_members (
+        restaurant_id TEXT NOT NULL REFERENCES restaurants (restaurant_id) ON DELETE CASCADE,
+        user_id TEXT NOT NULL,
+        role TEXT NOT NULL CHECK (role IN ('owner')),
+        created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+        PRIMARY KEY (restaurant_id, user_id)
+      );
+      CREATE INDEX restaurant_members_user_id_idx ON restaurant_members (user_id);
+
+      CREATE TABLE restaurant_menus (
+        menu_id TEXT PRIMARY KEY,
+        restaurant_id TEXT NOT NULL REFERENCES restaurants (restaurant_id) ON DELETE CASCADE,
+        name TEXT NOT NULL,
+        position INTEGER NOT NULL,
+        draft JSONB NOT NULL,
+        created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+        updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+      );
+      CREATE INDEX restaurant_menus_restaurant_id_idx ON restaurant_menus (restaurant_id, position);
+
+      CREATE TABLE account_subscriptions (
+        user_id TEXT PRIMARY KEY,
+        plan TEXT NOT NULL,
+        trial_ends_at TIMESTAMPTZ,
+        active_until TIMESTAMPTZ,
+        store TEXT,
+        store_reference TEXT,
+        updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+      );
+
+      -- A hash of each account that has had a trial. Kept after account deletion, so deleting an
+      -- account and signing in again doesn't start a new trial.
+      CREATE TABLE trial_claims (
+        claim_key TEXT PRIMARY KEY,
+        claimed_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+      );
+    `,
+  },
 ];
 
 export const latestMigrationVersion = migrations[migrations.length - 1].version;

@@ -1,0 +1,37 @@
+import { apiError } from "@/lib/api-error";
+import { corsJson, corsOptions } from "@/lib/cors";
+import { loadRestaurant, readJsonBody, restaurantErrorResponse } from "@/lib/restaurant-request";
+import { getMenuDraft, saveMenuDraft } from "@/services/restaurant-store";
+
+type DraftRouteProps = { params: Promise<{ restaurantId: string; menuId: string }> };
+
+export async function GET(request: Request, { params }: DraftRouteProps): Promise<Response> {
+  const { restaurantId, menuId } = await params;
+  const loaded = await loadRestaurant(request, restaurantId, { change: false });
+  if (loaded instanceof Response) return loaded;
+  try {
+    const result = await getMenuDraft(loaded.restaurant.id, menuId);
+    return result ? corsJson(request, result) : apiError(request, 404, "not_found", "Menu not found.");
+  } catch (error: unknown) {
+    return restaurantErrorResponse(request, error, "restaurant_draft_read_failed");
+  }
+}
+
+/** Body: the whole draft, `{ sections, items }`. Saving uses no edits: only translating does. */
+export async function PUT(request: Request, { params }: DraftRouteProps): Promise<Response> {
+  const { restaurantId, menuId } = await params;
+  const loaded = await loadRestaurant(request, restaurantId, { change: true });
+  if (loaded instanceof Response) return loaded;
+  const parsed = await readJsonBody(request);
+  if (parsed instanceof Response) return parsed;
+  try {
+    const result = await saveMenuDraft(loaded.restaurant.id, menuId, parsed.body);
+    return result ? corsJson(request, result) : apiError(request, 404, "not_found", "Menu not found.");
+  } catch (error: unknown) {
+    return restaurantErrorResponse(request, error, "restaurant_draft_save_failed");
+  }
+}
+
+export function OPTIONS(request: Request): Response {
+  return corsOptions(request);
+}

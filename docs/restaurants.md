@@ -2,13 +2,14 @@
 
 Restaurant owners scan their menu once in their own language, correct it, and publish it. Guests scan a QR code on the table and read the menu on the Roamenu website in their phone's language, with a switcher for the other 31. Guests never trigger an AI call: every translation is stored.
 
-Status: planned, not started. Last updated 2026-12-02. The owner app (`apps/restaurant-owner`) is a placeholder screen with configuration only.
+Status: phase A (foundation) built on 2026-12-03, not deployed. Last updated 2026-12-03. The owner app (`apps/restaurant-owner`) is still a placeholder screen with configuration only. The routes are listed in [api.md](api.md#restaurants-roamenu-biz-).
 
 ## Decisions
 
 | Topic | Decision |
 |---|---|
 | App | A separate Expo app named **Roamenu Biz** in the stores and on the home screen. The store subtitle carries the search words, for example "Multilingual menus for restaurants". The placeholder app is still called "Roamenu for Restaurants"; rename it in phase C. |
+| Store listing | Subtitle "Multilingual menus for restaurants", so the app shows up for searches like "restaurant menu translation" and "QR menu", which nobody types as "Biz". |
 | Public surface | The Roamenu website. No separate site: guest pages promote the Roamenu app. |
 | Source of truth | The owner's language. Everything else is derived from it. |
 | AI use | One vision scan when the owner scans a menu (extract only, no translation). Text-only translation afterwards, only for what changed. |
@@ -47,44 +48,46 @@ Rules:
 
 ## Data model
 
-New numbered migrations in `apps/website/src/db/migrations.ts`, with memory stores for local work and tests.
+New numbered migrations in `apps/website/src/db/migrations.ts`, with memory stores for local work and tests. Built in phase A (migration `0005`):
 
 ```
-restaurants             id (short, permanent, used in the QR), slug, name, source_language, currency,
-                        languages (the guest languages the owner chose), created_at, deleted_at
+restaurants             restaurant_id (10 characters, permanent, used in the QR), name, slug, source_language,
+                        currency, guest_languages, created_at, updated_at
 restaurant_members      restaurant_id, user_id, role ('owner' now, 'staff' later)
-menus                   id, restaurant_id, name, position, created_at
-menu_drafts             menu_id, draft_json (source language, stable entry IDs), updated_at
+restaurant_menus        menu_id, restaurant_id, name, position, draft (source language, stable entry IDs),
+                        created_at, updated_at
+account_subscriptions   user_id, plan ('languages_10' | 'languages_20' | 'languages_all'), trial_ends_at,
+                        active_until, store, store_reference, updated_at
+trial_claims            claim_key (a hash of the account), claimed_at: kept after account deletion
+```
+
+Deleting a restaurant deletes its members and menus (`ON DELETE CASCADE`). Still to come:
+
+```
 menu_translations       menu_id, entry_id, language, fields_json, source_hash, origin ('ai' | 'owner'),
                         status ('ok' | 'failed'), updated_at
 menu_versions           id, menu_id, published_at, published_json (source and all languages, ready to serve)
-account_subscriptions   user_id, plan ('languages_10' | 'languages_20' | 'languages_all'), trial_ends_at,
-                        active_until, store, store_reference, updated_at
 usage_periods           user_id, period_start, period_end, scans_used, edits_used
 ```
 
-- The draft JSON follows the menu types in `packages/contracts`. Only one row per entry and language is translated, which keeps per-dish syncing and overrides simple.
+- The draft is `MenuDraft` in `packages/contracts/src/restaurant.ts`. Only one row per entry and language is translated, which keeps per-dish syncing and overrides simple.
 - `menu_versions` stores a ready-made snapshot, so the guest page needs one read per menu. Keep the last few versions for rollback.
 - Restaurant names and menu names are also translatable entries.
 
 ## API (website)
 
-All routes require the bearer token and restaurant membership, except the public page.
+All routes require the bearer token and restaurant membership, except the public page. Phase A's routes (restaurants, menus, drafts) are documented in [api.md](api.md#restaurants-roamenu-biz-). Still to come:
 
 | Route | Purpose |
 |---|---|
-| `POST/GET/PATCH/DELETE /api/restaurants` | Create, list, rename, delete (cascade: menus, drafts, translations, versions). |
-| `POST/GET/PATCH/DELETE /api/restaurants/:id/menus` | Manage menus and their order. |
 | `POST /api/restaurants/:id/menus/:menuId/scan` | Owner scan (extract only), with its own rate limit, separate from consumer scans. |
-| `GET/PUT /api/restaurants/:id/menus/:menuId/draft` | Read and save the draft. The response includes per-entry translation status. |
+| `GET /api/restaurants/:id/menus/:menuId/draft` | Gains per-entry translation status in phase D. |
 | `PUT /api/restaurants/:id/menus/:menuId/translations/:entryId/:lang` | Owner override, or reset to AI. |
 | `POST /api/restaurants/:id/menus/:menuId/sync` | Translate out-of-date entries. Returns progress; the app polls until done. |
 | `POST /api/restaurants/:id/menus/:menuId/publish` | Publish, then refresh the guest page cache. |
 
-- New error codes go in `packages/contracts/src/api.ts`, with translated messages in each app.
-- `DELETE /api/profile` returns a new code, such as `owns_restaurants`, while the user owns any restaurant.
-- Scan, sync and publish require an active trial or subscription, and check the plan's allowance (`scan_allowance_used`, `edit_allowance_used`, `language_limit_reached`).
-- `PUT /api/restaurants/:id/languages` sets the guest languages, up to the plan's limit.
+- Scan, sync and publish will also check the plan's allowance (`scan_allowance_used`, `edit_allowance_used`). Guest languages are set with `PATCH /api/restaurants/:id`; the limit of 2 language changes a month comes with the usage counters in phase E.
+- Source languages are the 32 app languages for now. A restaurant whose menu is in another language (Thai, for example) needs a new source language in the scan and translation prompts.
 
 ## Guest page
 
@@ -177,7 +180,7 @@ Before building it, move what both apps need out of `apps/roamenu` into a shared
 
 | Phase | Work |
 |---|---|
-| A. Foundation | Contract types; migrations and memory stores; restaurant, menu and draft routes; entitlement checks (trial only). |
+| A. Foundation (done 2026-12-03) | Contract types; migration `0005` and memory stores; restaurant, menu and draft routes; trial and access checks; account deletion refused while the account owns a restaurant (`owns_restaurants`, with its message in the consumer app). |
 | B. Guest page | `/r/[id]` with menus, language choice, switcher, RTL and caching, first with test data. |
 | C. Owner app MVP | Rename the app to Roamenu Biz (`app.json` name, start screen); shared mobile package; sign-in; restaurants and menus; scan; editor; publish; QR code. |
 | D. Translations | Sync route; per-entry hashes; overrides and needs-review; per-language status and retries. |
