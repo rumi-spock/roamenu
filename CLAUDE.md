@@ -39,6 +39,8 @@ It touches many files (contracts language lists, `translations.ts`, `app-text.ts
 
 Every advert or promo video is made in two versions: English and Spanish. The Spanish version uses screens captured with the app set to Español (Spanish interface and Spanish dish translations), not the English screens with translated captions.
 
+When asked to make an advert or promo video, start from `docs/promo-videos.md`: pick from its ideas, follow its rules, and never reuse a menu listed there. After each video, update that file (videos made, menus used, idea status). If a new menu photo is needed, ask the owner, use one whose licence allows reuse in adverts, or create a menu for a made-up restaurant.
+
 ## Further docs
 
 `docs/architecture.md`, `docs/api.md` (routes, error codes, limits), `docs/environment.md` (every setting), `docs/release.md`, `docs/roadmap.md`.
