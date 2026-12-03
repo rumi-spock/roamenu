@@ -8,7 +8,7 @@ Status: phase A (foundation) built on 2026-12-03, not deployed. Last updated 202
 
 | Topic | Decision |
 |---|---|
-| App | A separate Expo app named **Roamenu Biz** in the stores and on the home screen. The store subtitle carries the search words, for example "Multilingual menus for restaurants". The placeholder app is still called "Roamenu for Restaurants"; rename it in phase C. |
+| App | A separate Expo app named **Roamenu Biz** in the stores and on the home screen. The store subtitle carries the search words, for example "Multilingual menus for restaurants". Development builds are a separate app, "Roamenu Biz Dev" (`com.roamenu.restaurantowner.dev`), so both run on one phone ([development.md](development.md#phone-builds-without-using-expos-build-quota)). |
 | Store listing | Subtitle "Multilingual menus for restaurants", so the app shows up for searches like "restaurant menu translation" and "QR menu", which nobody types as "Biz". |
 | Public surface | The Roamenu website. No separate site: guest pages promote the Roamenu app. |
 | Source of truth | The owner's language. Everything else is derived from it. |
@@ -182,7 +182,7 @@ Before building it, move what both apps need out of `apps/roamenu` into a shared
 |---|---|
 | A. Foundation (done 2026-12-03) | Contract types; migration `0005` and memory stores; restaurant, menu and draft routes; trial and access checks; account deletion refused while the account owns a restaurant (`owns_restaurants`, with its message in the consumer app). |
 | B. Guest page | `/r/[id]` with menus, language choice, switcher, RTL and caching, first with test data. |
-| C. Owner app MVP | Rename the app to Roamenu Biz (`app.json` name, start screen); shared mobile package; sign-in; restaurants and menus; scan; editor; publish; QR code. |
+| C. Owner app MVP | Rename the start screen to Roamenu Biz; shared mobile package; sign-in; restaurants and menus; scan; editor; publish; QR code. |
 | D. Translations | Sync route; per-entry hashes; overrides and needs-review; per-language status and retries. |
 | E. Subscriptions | RevenueCat, the three store products, webhooks, allowance counters, language picker limits, the 30-day expiry rule and its screens. |
 | F. Account deletion | `owns_restaurants` flow in both apps; privacy policy update. |

@@ -84,6 +84,12 @@ keytool -genkeypair -v -keystore apps/roamenu/android/app/debug.keystore -storep
 
 **After pulling changes to native code** (`ios/`, `android/`, `app.json` or a new native package): run `cd apps/roamenu/ios && pod install`, then rebuild with `npx expo run:ios --device`.
 
+**Roamenu Biz (`apps/restaurant-owner`) development and release apps.** Like the consumer app, a development build installs beside the released one:
+- `app.config.ts` picks the app from `APP_VARIANT`. Only `APP_VARIANT=release`, set by the `preview` and `production` profiles in `eas.json`, gives **Roamenu Biz** (`com.roamenu.restaurantowner`, link scheme `roamenu-biz://`).
+- Everything else, including `npx expo run:ios`, `npx expo run:android` and the EAS `development` profile, gives **Roamenu Biz Dev** (`com.roamenu.restaurantowner.dev`, `roamenu-biz-dev://`).
+- This app has no committed native folders: Expo generates them from the config. After switching variants locally, regenerate them with `npx expo prebuild --clean`.
+- Google and Apple sign-in will be tied to the release ID, so use email sign-in in Roamenu Biz Dev.
+
 ## Checks
 
 Run everything from the root with `npm run check`, or per project:
