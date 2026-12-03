@@ -6,4 +6,6 @@ dist
 !.env.example
 .envrc
 .DS_Store
-android/app/debug.keystore
+# Native folders are generated from app.config.ts (`npx expo prebuild`), never committed.
+/ios
+/android

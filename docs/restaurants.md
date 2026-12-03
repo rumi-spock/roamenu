@@ -237,6 +237,7 @@ Open after phases A to F (2026-12-03), roughly in the order they're needed.
 - [ ] Create the three subscriptions in App Store Connect and Google Play, set up RevenueCat (entitlement `biz`, current offering, webhook) and the website and app keys.
 - [ ] Make a sandbox purchase, upgrade, downgrade, cancel and restore. On the first webhook delivery, confirm RevenueCat sends the secret in the `Authorization` header, as the code assumes.
 - [ ] Set `REVENUECAT_ALLOW_SANDBOX=1` in production while a version is in App Review, and back to `0` afterwards.
+- [ ] Upgrade `react-native-purchases` from 11.1.1 once its `PurchasesHybridCommon` 21.x pod is on CocoaPods ([development.md](development.md#phone-builds-without-using-expos-build-quota)).
 
 **Text and translations**
 - [ ] Translate the Roamenu Biz interface (`apps/roamenu-biz/src/text.ts`, English only today) into the 32 languages, probably by moving it into `packages/shared-utils` like the consumer app's text.

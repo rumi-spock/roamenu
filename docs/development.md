@@ -89,6 +89,8 @@ keytool -genkeypair -v -keystore apps/roamenu/android/app/debug.keystore -storep
 - Everything else, including `npx expo run:ios`, `npx expo run:android` and the EAS `development` profile, gives **Roamenu Biz Dev** (`com.roamenu.biz.dev`, `roamenu-biz-dev://`).
 - This app has no committed native folders: Expo generates them from the config. After switching variants locally, regenerate them with `npx expo prebuild --clean`.
 - Google and Apple sign-in will be tied to the release ID, so use email sign-in in Roamenu Biz Dev.
+- `ios/` and `android/` are ignored by git. If a build fails with "The sandbox is not in sync with the Podfile.lock", or `pod install` stopped part-way, regenerate them: `npx expo prebuild --clean --platform ios`.
+- `react-native-purchases` (RevenueCat) is pinned to 11.1.1: from 12.0.0 it needs a `PurchasesHybridCommon` 21.x pod that isn't published on CocoaPods yet (checked 2026-12-03), so `pod install` fails. Before upgrading, check that the version in its `RNPurchases.podspec` is listed by `pod trunk info PurchasesHybridCommon`.
 
 **Running Roamenu Biz locally with mock sign-in.**
 1. Start the website with mock sign-in on: `ROAMENU_MOCK_AUTH=1 npm run website` (or set it in `apps/website/.env.local`).
