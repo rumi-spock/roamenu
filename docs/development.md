@@ -84,6 +84,21 @@ keytool -genkeypair -v -keystore apps/roamenu/android/app/debug.keystore -storep
 
 **After pulling changes to native code** (`ios/`, `android/`, `app.json` or a new native package): run `cd apps/roamenu/ios && pod install`, then rebuild with `npx expo run:ios --device`.
 
+**Roamenu Biz (`apps/roamenu-biz`) development and release apps.** Like the consumer app, a development build installs beside the released one:
+- `app.config.ts` picks the app from `APP_VARIANT`. Only `APP_VARIANT=release`, set by the `preview` and `production` profiles in `eas.json`, gives **Roamenu Biz** (`com.roamenu.biz`, link scheme `roamenu-biz://`).
+- Everything else, including `npx expo run:ios`, `npx expo run:android` and the EAS `development` profile, gives **Roamenu Biz Dev** (`com.roamenu.biz.dev`, `roamenu-biz-dev://`).
+- This app has no committed native folders: Expo generates them from the config. After switching variants locally, regenerate them with `npx expo prebuild --clean`.
+- Google and Apple sign-in will be tied to the release ID, so use email sign-in in Roamenu Biz Dev.
+- `ios/` and `android/` are ignored by git. If a build fails with "The sandbox is not in sync with the Podfile.lock", or `pod install` stopped part-way, regenerate them: `npx expo prebuild --clean --platform ios`.
+- `react-native-purchases` (RevenueCat) is pinned to 11.1.1: from 12.0.0 it needs a `PurchasesHybridCommon` 21.x pod that isn't published on CocoaPods yet (checked 2026-12-03), so `pod install` fails. Before upgrading, check that the version in its `RNPurchases.podspec` is listed by `pod trunk info PurchasesHybridCommon`.
+
+**Running Roamenu Biz locally with mock sign-in.**
+1. Start the website with mock sign-in on: `ROAMENU_MOCK_AUTH=1 npm run website` (or set it in `apps/website/.env.local`).
+2. Copy `apps/roamenu-biz/.env.example` to `.env.local`, which has `EXPO_PUBLIC_MOCK_AUTH=1`.
+3. Run `npx expo run:ios` (or `run:android`) in `apps/roamenu-biz`. Roamenu Biz Dev shows "Sign in as a test user".
+- Release builds never show the button, and the server refuses mock sign-in when `NODE_ENV` is `production`, whatever the settings say. A test checks this.
+- Scanning and Sync call the AI providers configured for the website (`GEMINI_API_KEY`, `OPENAI_API_KEY`), so they cost money even locally.
+
 ## Checks
 
 Run everything from the root with `npm run check`, or per project:
@@ -91,7 +106,7 @@ Run everything from the root with `npm run check`, or per project:
 | Project | Commands |
 |---|---|
 | `apps/roamenu` | `npm run type-check`, `npm run lint`, `npm run format:check` (`npm run format` fixes formatting), `npm test` |
-| `apps/restaurant-owner` | `npm run type-check`, `npm run lint`, `npm run format:check` |
+| `apps/roamenu-biz` | `npm run type-check`, `npm run lint`, `npm run format:check`, `npm test` |
 | `apps/website` | `npm run type-check`, `npm run lint`, `npm test`, `npm run build` |
 
 `.github/workflows/ci.yml` runs the same checks on every pull request and on pushes to `main`. In CI, the website's tests also run against a real Postgres database.

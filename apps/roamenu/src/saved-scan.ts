@@ -51,6 +51,8 @@ function parseItem(value: unknown, index: number): SavedMenuItem | null {
     bounds: parseBounds(value.bounds),
     ...(value.isSetMenu === true ? { isSetMenu: true } : {}),
     ...(value.hasPhoto === true ? { hasPhoto: true } : {}),
+    // Absent on scans saved before photo phrases; the photo search then uses the name and section.
+    ...(typeof value.photoQuery === 'string' && value.photoQuery ? { photoQuery: value.photoQuery } : {}),
   };
 }
 

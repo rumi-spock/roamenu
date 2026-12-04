@@ -12,13 +12,15 @@
     "type-check": "next typegen && tsc --noEmit"
   },
   "dependencies": {
+    "@napi-rs/canvas": "^1.2.1",
     "@roamenu/contracts": "*",
     "@roamenu/shared-utils": "*",
     "jose": "^6.2.15",
     "next": "16.4.6",
     "postgres": "^3.4.9",
     "react": "19.3.0",
-    "react-dom": "19.3.0"
+    "react-dom": "19.3.0",
+    "unpdf": "^2.2.3"
   },
   "devDependencies": {
     "@types/node": "^20",

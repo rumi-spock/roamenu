@@ -23,6 +23,21 @@ export const apiErrorCodes = [
   'scan_failed',
   'scan_timed_out',
   'server_error',
+  // Roamenu Biz.
+  'invalid_restaurant',
+  'subscription_required',
+  'restaurant_limit_reached',
+  'menu_limit_reached',
+  'language_limit_reached',
+  'owns_restaurants',
+  'scan_allowance_used',
+  'edit_allowance_used',
+  'upload_expired',
+  'translation_failed',
+  'language_change_limit_reached',
+  'invalid_pdf',
+  'pdf_too_long',
+  'pdf_too_large',
 ] as const;
 
 export type ApiErrorCode = (typeof apiErrorCodes)[number];

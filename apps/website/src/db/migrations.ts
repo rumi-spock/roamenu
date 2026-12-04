@@ -83,6 +83,113 @@ export const migrations: Migration[] = [
         AND EXISTS (SELECT 1 FROM jsonb_array_elements(menu -> 'items') AS entries(item) WHERE item ? 'priceInPence');
     `,
   },
+  {
+    version: "0005",
+    description: "Roamenu Biz: restaurants, their menus and drafts, and account subscriptions",
+    // See docs/restaurants.md. Translations, published versions and usage counters come in later migrations.
+    sql: `
+      CREATE TABLE restaurants (
+        restaurant_id TEXT PRIMARY KEY,
+        name TEXT NOT NULL,
+        slug TEXT NOT NULL,
+        source_language TEXT NOT NULL,
+        currency TEXT,
+        guest_languages JSONB NOT NULL DEFAULT '[]'::jsonb,
+        created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+        updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+      );
+
+      CREATE TABLE restaurant_members (
+        restaurant_id TEXT NOT NULL REFERENCES restaurants (restaurant_id) ON DELETE CASCADE,
+        user_id TEXT NOT NULL,
+        role TEXT NOT NULL CHECK (role IN ('owner')),
+        created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+        PRIMARY KEY (restaurant_id, user_id)
+      );
+      CREATE INDEX restaurant_members_user_id_idx ON restaurant_members (user_id);
+
+      CREATE TABLE restaurant_menus (
+        menu_id TEXT PRIMARY KEY,
+        restaurant_id TEXT NOT NULL REFERENCES restaurants (restaurant_id) ON DELETE CASCADE,
+        name TEXT NOT NULL,
+        position INTEGER NOT NULL,
+        draft JSONB NOT NULL,
+        created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+        updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+      );
+      CREATE INDEX restaurant_menus_restaurant_id_idx ON restaurant_menus (restaurant_id, position);
+
+      CREATE TABLE account_subscriptions (
+        user_id TEXT PRIMARY KEY,
+        plan TEXT NOT NULL,
+        trial_ends_at TIMESTAMPTZ,
+        active_until TIMESTAMPTZ,
+        store TEXT,
+        store_reference TEXT,
+        updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+      );
+
+      -- A hash of each account that has had a trial. Kept after account deletion, so deleting an
+      -- account and signing in again doesn't start a new trial.
+      CREATE TABLE trial_claims (
+        claim_key TEXT PRIMARY KEY,
+        claimed_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+      );
+    `,
+  },
+  {
+    version: "0006",
+    description: "Roamenu Biz: the published copy of each menu, which guests see",
+    // The draft can change freely; guests see this copy until the owner publishes again.
+    // { publishedAt, sections, items, translations }; NULL until the first publish.
+    sql: `
+      ALTER TABLE restaurant_menus ADD COLUMN published JSONB;
+      ALTER TABLE restaurant_menus ADD COLUMN published_at TIMESTAMPTZ;
+    `,
+  },
+  {
+    version: "0007",
+    description: "Roamenu Biz: translations, uploads and the plan's monthly usage",
+    sql: `
+      -- One row per menu entry (dish, heading, or _menu for the menu name) and guest language.
+      -- source_hash identifies the text it was made from; origin says whether the AI or the owner wrote it.
+      CREATE TABLE menu_translations (
+        menu_id TEXT NOT NULL REFERENCES restaurant_menus (menu_id) ON DELETE CASCADE,
+        entry_id TEXT NOT NULL,
+        language TEXT NOT NULL,
+        name TEXT NOT NULL,
+        description TEXT NOT NULL DEFAULT '',
+        pronunciation TEXT,
+        source_hash TEXT NOT NULL,
+        origin TEXT NOT NULL CHECK (origin IN ('ai', 'owner')),
+        updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+        PRIMARY KEY (menu_id, entry_id, language)
+      );
+
+      -- Entries a scan added, whose first translation the upload pays for, and the scan in progress
+      -- ({ id, pages, startedAt }), whose further pages belong to the same upload.
+      ALTER TABLE restaurant_menus ADD COLUMN upload_entries JSONB NOT NULL DEFAULT '[]'::jsonb;
+      ALTER TABLE restaurant_menus ADD COLUMN upload_session JSONB;
+
+      -- Uploads and edits used in each trial or monthly period.
+      CREATE TABLE account_usage (
+        user_id TEXT NOT NULL,
+        period_start TIMESTAMPTZ NOT NULL,
+        uploads_used INTEGER NOT NULL DEFAULT 0,
+        edits_used INTEGER NOT NULL DEFAULT 0,
+        PRIMARY KEY (user_id, period_start)
+      );
+    `,
+  },
+  {
+    version: "0008",
+    description: "Roamenu Biz: store subscriptions' billing months and guest language changes",
+    sql: `
+      -- When the current paid month began (the store's last renewal), so allowances reset on the billing date.
+      ALTER TABLE account_subscriptions ADD COLUMN period_started_at TIMESTAMPTZ;
+      ALTER TABLE account_usage ADD COLUMN language_changes_used INTEGER NOT NULL DEFAULT 0;
+    `,
+  },
 ];
 
 export const latestMigrationVersion = migrations[migrations.length - 1].version;

@@ -1,7 +1,10 @@
 import { timingSafeEqual } from "node:crypto";
 import { NextResponse } from "next/server";
 import { getRequestId, logError, logEvent } from "@/lib/observability";
+import { restaurantLimits } from "@roamenu/contracts";
+import { lapsedOwners } from "@/services/account-subscription";
 import { deleteExpiredMenuShares } from "@/services/menu-share-store";
+import { deleteRestaurantsOwnedBy } from "@/services/restaurant-store";
 import { tokenLifetimeSeconds } from "@/services/mobile-auth-token";
 import { deleteStaleRateLimits } from "@/services/rate-limit";
 import { deleteExpiredTokenRevocations } from "@/services/token-revocation-store";
@@ -25,6 +28,8 @@ export async function GET(request: Request): Promise<NextResponse> {
       menuShares: await deleteExpiredMenuShares(),
       rateLimits: await deleteStaleRateLimits(),
       tokenRevocations: await deleteExpiredTokenRevocations(tokenLifetimeSeconds),
+      // Roamenu Biz: restaurants whose trial or subscription ended 60 days ago (offline for the last 30).
+      lapsedRestaurants: await deleteRestaurantsOwnedBy(await lapsedOwners(restaurantLimits.deleteAfterDays)),
     };
     logEvent("cleanup_completed", { requestId, ...removed });
     return NextResponse.json({ ok: true, removed });

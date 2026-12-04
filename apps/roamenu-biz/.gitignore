@@ -1,0 +1,11 @@
+node_modules
+.expo
+dist
+.env
+.env.*
+!.env.example
+.envrc
+.DS_Store
+# Native folders are generated from app.config.ts (`npx expo prebuild`), never committed.
+/ios
+/android

@@ -9,7 +9,8 @@
     ".": "./src/index.ts",
     "./translations": "./src/translations.ts",
     "./app-text": "./src/app-text.ts",
-    "./dietary-labels": "./src/dietary-labels.ts"
+    "./dietary-labels": "./src/dietary-labels.ts",
+    "./auth-form": "./src/auth-form.ts"
   },
   "dependencies": {
     "@roamenu/contracts": "*"

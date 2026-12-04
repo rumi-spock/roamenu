@@ -1,5 +1,5 @@
 import type { SharedLanguage } from '@roamenu/shared-utils/translations';
-import { dishImageSearchUrl } from '@roamenu/contracts';
+import { dishImageSearchUrl, dishPhotoQuery } from '@roamenu/contracts';
 import * as WebBrowser from 'expo-web-browser';
 import { memo, useCallback, useState } from 'react';
 import { Alert, FlatList, Image, ScrollView, Text, TouchableOpacity, View } from 'react-native';
@@ -60,11 +60,12 @@ export function MenuResults(props: Props) {
       ),
     [],
   );
-  // Photos open as a Google Images search in the in-app browser; the link is built here, not by the AI.
-  // The first time, a notice explains that they are only examples of the dish.
+  // Photos open as a Google Images search in the in-app browser. The link is built here; the AI only
+  // suggests the search words. The first time, a notice explains that they are only examples of the dish.
   const showPhotos = useCallback(
-    (name: string) => {
-      const open = () => void WebBrowser.openBrowserAsync(dishImageSearchUrl(name, language)).catch(() => undefined);
+    (item: MenuItem) => {
+      const url = dishImageSearchUrl(dishPhotoQuery(item, sections), language);
+      const open = () => void WebBrowser.openBrowserAsync(url).catch(() => undefined);
       void AsyncStorage.getItem(storageKeys.photosNoticeSeen)
         .catch(() => null)
         .then((seen) => {
@@ -81,7 +82,7 @@ export function MenuResults(props: Props) {
           ]);
         });
     },
-    [language, text],
+    [language, sections, text],
   );
   const showImage = resultView === 'image' && firstPage !== null;
   const tabs: { key: string; label: string; section: number | null; count?: number }[] = [
@@ -299,7 +300,7 @@ type MenuItemRowProps = {
   selected: boolean;
   onToggle: (itemId: string) => void;
   speak: (name: string) => void;
-  showPhotos: (name: string) => void;
+  showPhotos: (item: MenuItem) => void;
 };
 
 const MenuItemRow = memo(function MenuItemRow({
@@ -325,7 +326,7 @@ const MenuItemRow = memo(function MenuItemRow({
           {item.hasPhoto ? null : (
             <TouchableOpacity
               style={styles.speakerButton}
-              onPress={() => showPhotos(item.originalName)}
+              onPress={() => showPhotos(item)}
               accessibilityRole="link"
               accessibilityLabel={`${text.photos}: ${item.originalName}`}
               hitSlop={8}

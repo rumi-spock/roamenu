@@ -32,6 +32,11 @@ export type MenuItem = {
   isSetMenu?: boolean;
   /** The menu shows its own photo of this dish, so the app offers no photo search. Absent means false. */
   hasPhoto?: boolean;
+  /**
+   * A short image-search phrase from the scan, such as "pizza diavola salame piccante", so a
+   * search for an ambiguous name finds the dish. Absent in data from before December 2026.
+   */
+  photoQuery?: string;
 };
 
 /** The response of POST /api/menu-scan. */
@@ -106,10 +111,27 @@ export function formatMenuPrice(priceMinor: number, currency: string | null, lan
  * tokens. Searches the name as printed on the menu, which finds more authentic photos than a
  * translation; `language` only sets the language of Google's own page.
  */
-export function dishImageSearchUrl(originalName: string, language?: string): string {
-  const query = encodeURIComponent(originalName.trim());
+/**
+ * What to search for to see photos of a dish: the scan's photo phrase, or else the name as printed
+ * with its section heading (such as "Diavola Pizzas"), which keeps names like Diavola or Regina
+ * from finding people, cars or places.
+ */
+export function dishPhotoQuery(
+  item: Pick<MenuItem, 'originalName' | 'photoQuery' | 'section'>,
+  sections: readonly string[],
+): string {
+  const phrase = item.photoQuery?.trim();
+  if (phrase) return phrase;
+  const name = item.originalName.trim();
+  const heading = item.section === null ? '' : (sections[item.section]?.trim() ?? '');
+  return heading && !name.toLowerCase().includes(heading.toLowerCase()) ? `${name} ${heading}` : name;
+}
+
+/** A Google Images search for the query (see dishPhotoQuery), with Google's interface in the language. */
+export function dishImageSearchUrl(query: string, language?: string): string {
+  const encoded = encodeURIComponent(query.trim());
   const interfaceLanguage = language ? `&hl=${encodeURIComponent(language)}` : '';
-  return `https://www.google.com/search?tbm=isch&q=${query}${interfaceLanguage}`;
+  return `https://www.google.com/search?tbm=isch&q=${encoded}${interfaceLanguage}`;
 }
 
 export class InvalidMenuError extends Error {}
@@ -119,6 +141,7 @@ export const sharedMenuLimits = {
   id: 120,
   number: 32,
   name: 300,
+  photoQuery: 120,
   pronunciation: 300,
   description: 2_000,
   allergens: 30,
@@ -182,6 +205,9 @@ export function normaliseSharedMenu(value: unknown): SharedMenu {
           : null,
       ...(source.isSetMenu === true ? { isSetMenu: true } : {}),
       ...(source.hasPhoto === true ? { hasPhoto: true } : {}),
+      ...(typeof source.photoQuery === 'string' && source.photoQuery.trim()
+        ? { photoQuery: truncate(source.photoQuery.trim(), limits.photoQuery) }
+        : {}),
     };
   });
 
