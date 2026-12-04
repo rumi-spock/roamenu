@@ -108,6 +108,8 @@ android {
     buildTypes {
         debug {
             signingConfig signingConfigs.debug
+            // Development builds install beside the released app (debugOptimized copies this).
+            applicationIdSuffix '.dev'
         }
         release {
             // Caution! In production, you need to generate your own keystore file.

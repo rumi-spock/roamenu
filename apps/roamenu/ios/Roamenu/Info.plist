@@ -46,7 +46,7 @@
 		<string>ko</string>
 	</array>
 	<key>CFBundleDisplayName</key>
-	<string>Roamenu</string>
+	<string>$(ROAMENU_DISPLAY_NAME)</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
@@ -69,7 +69,7 @@
 				<string>roamenu</string>
 				<string>com.googleusercontent.apps.1023228353106-sria3devqhvji34f9lfl0l763to43rua</string>
 				<string>com.googleusercontent.apps.1023228353106-0fdhk27danbq0b324a7kn3ktk1585n2u</string>
-				<string>com.roamenu.app</string>
+				<string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
 			</array>
 		</dict>
 	</array>

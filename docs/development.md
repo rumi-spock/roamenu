@@ -52,9 +52,11 @@ npx expo start --clear          # daily development once the build is installed
 
 **Does a local build replace the installed app?**
 - Expo Go is a separate app and is never affected.
-- A local build uses the same app ID (`com.roamenu.app`) as Expo cloud builds, so it replaces them.
-- On Android you must uninstall the existing copy first, because Expo's builds use a different signing key. That clears the app's data.
-- To keep both side by side, give development builds their own app ID (for example `com.roamenu.app.dev`), as in the app-variants guide below.
+- Debug builds (`npx expo run:ios`, `npx expo run:android`, and EAS's `development` profile) are a separate app, **Roamenu Dev** (`com.roamenu.app.dev`). They install beside the released app and keep their own sign-in and data.
+  - Set in the Debug configuration of `ios/Roamenu.xcodeproj` (`PRODUCT_BUNDLE_IDENTIFIER`, `ROAMENU_DISPLAY_NAME`) and by `applicationIdSuffix '.dev'` plus `src/debug*/res/values/strings.xml` on Android.
+  - Google and Apple sign-in don't work in Roamenu Dev, because their tokens are tied to `com.roamenu.app`. Use email sign-in, or mock sign-in against a local server.
+  - Both apps register the `roamenu://` link scheme, so the phone may open shared links in either one.
+- Release builds (`--configuration Release`, `--variant release`, EAS `preview` and `production`) are `com.roamenu.app` and replace the installed store or TestFlight app. On Android you must uninstall the existing copy first, because Expo's builds use a different signing key. That clears the app's data.
 
 **Connecting to production or a preview deployment**
 - The server comes from `EXPO_PUBLIC_API_URL`, read from `.env` files when the JavaScript is bundled. This works the same in Expo Go and development builds.
