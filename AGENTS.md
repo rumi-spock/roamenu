@@ -31,4 +31,5 @@ Run from the repository root unless noted.
 - **Prices** are `priceMinor` (smallest currency unit). Read possibly-old data with `readPriceMinor()`.
 - **Native folders** (`apps/roamenu/ios`, `android`) are committed and used by EAS builds: when changing `app.json`, make the matching native change too.
 - Formatting: Prettier in the apps and packages (single quotes, width 120); the website keeps its own style (double quotes) and ESLint.
-- Commit messages: a short summary line, then why. Don't push or deploy without being asked.
+- Commit messages: a short summary line, then why.
+- **Branches:** work on a feature branch (`feature/<topic>`), never directly on `main` or `preview`. Push the feature branch after committing so a pull request can be opened into `preview`; never push `main` or `preview`, or deploy, without being asked.
