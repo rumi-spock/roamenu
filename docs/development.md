@@ -112,7 +112,7 @@ Run everything from the root with `npm run check`, or per project:
 | `apps/roamenu-biz` | `npm run type-check`, `npm run lint`, `npm run format:check`, `npm test` |
 | `apps/website` | `npm run type-check`, `npm run lint`, `npm test`, `npm run build` |
 
-`.github/workflows/ci.yml` runs the same checks on every pull request and on pushes to `main`. In CI, the website's tests also run against a real Postgres database.
+`.github/workflows/ci.yml` runs the same checks on pull requests into `main` only; pull requests into `preview` and pushes don't run it, so run `npm run check` yourself before merging into `preview`. In CI, the website's tests also run against a real Postgres database.
 
 **Tests never touch real services.** `apps/website/vitest.config.ts` blanks `DATABASE_URL` and the AI keys, because direnv exports the real values into your shell.
 

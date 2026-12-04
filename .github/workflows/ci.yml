@@ -1,8 +1,8 @@
 name: CI
 
+# Only pull requests into main; pushes and pull requests into other branches don't run CI.
 on:
   pull_request:
-  push:
     branches: [main]
 
 permissions:
