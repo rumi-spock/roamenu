@@ -5,7 +5,7 @@ import { getPendingMigrations, migrations, runMigrations } from "../src/db/migra
 import { deleteUserAccount } from "../src/services/account-deletion";
 import { applyStoreSubscription, getAccountAccess, lapsedOwners } from "../src/services/account-subscription";
 import { getAccountUsage, reserveUsage } from "../src/services/account-usage";
-import { importPdfMenus, scanMenuPage } from "../src/services/restaurant-scan";
+import { scanMenuPage } from "../src/services/restaurant-scan";
 import { publishedTranslations, syncTranslations } from "../src/services/restaurant-translations";
 import { getDatabaseClient } from "../src/services/database-client";
 import { createMenuShare, deleteExpiredMenuShares, getMenuShare, type SharedMenu } from "../src/services/menu-share-store";
@@ -294,28 +294,6 @@ describe.skipIf(!databaseUrl)("Postgres-backed stores", () => {
     const translations = await publishedTranslations(restaurant, menu.id);
     expect(translations.de?.entries[dish!.id]?.name).toBe("de:Croquetas de jamón");
     expect(translations.en?.menuName).toBe("en:Carta");
-  });
-
-  it("imports a PDF as separate menus, each a draft paid for by one upload", async () => {
-    const userId = `owner-${randomUUID()}`;
-    const { restaurant, access } = await createRestaurant(userId, { name: "Casa", sourceLanguage: "es", guestLanguages: ["en"] });
-    const page = (section: string, name: string) => ({
-      sourceLanguage: "Spanish", currency: "EUR", currencyEvidence: "€", sections: [section],
-      items: [{ id: "x", number: null, priceMinor: 700, originalName: name, translatedName: name, pronunciation: null, description: "", allergens: [], tags: [], section: 0, bounds: null }],
-    });
-    const outcome = await importPdfMenus({
-      userId, access, restaurant, pdf: new Uint8Array(), fallbackName: "carta", deadline: Date.now() + 60_000,
-      readPdf: async () => [1, 2].map((number) => ({ number, text: "", image: { mimeType: "image/jpeg" as const, dataBase64: String(number) } })),
-      scanPage: async ({ dataBase64 }) => (dataBase64 === "1" ? page("Tapas", "Croquetas") : page("Vinos", "Rioja")),
-      groupMenus: async () => [{ name: "Comida", sections: [0] }, { name: "Bebidas", sections: [1] }],
-    });
-    expect(outcome.menus.map((menu) => menu.name)).toEqual(["Comida", "Bebidas"]);
-    expect(outcome.usage.uploadsUsed).toBe(1);
-    await expect(getMenuDraft(restaurant.id, outcome.menus[1]!.id)).resolves.toMatchObject({ draft: { items: [{ name: "Rioja", priceMinor: 700 }] } });
-    // The upload paid for the scanned entries, so only the menu name costs an edit.
-    const translator = async (request: { targetLanguage: string; entries: Array<{ id: string; name: string }> }) =>
-      Object.fromEntries(request.entries.map((entry) => [entry.id, { name: `${request.targetLanguage}:${entry.name}`, description: "", pronunciation: null }]));
-    await expect(syncTranslations({ userId, access, restaurant, menuId: outcome.menus[0]!.id, translator })).resolves.toMatchObject({ edits: 1 });
   });
 
   it("never lets parallel requests use more than the allowance", async () => {

@@ -31,8 +31,6 @@ const securityHeaders = [
 const nextConfig: NextConfig = {
   // Workspace packages are TypeScript source, so Next.js compiles them.
   transpilePackages: ["@roamenu/contracts", "@roamenu/shared-utils"],
-  // PDF menus: pdf.js loads its workers and decoders at run time, and the canvas package is native.
-  serverExternalPackages: ["unpdf", "@napi-rs/canvas"],
   cacheComponents: false,
   headers() {
     return [{ source: "/:path*", headers: securityHeaders }];

@@ -54,6 +54,7 @@ export const lv: Translation = {
   scan: 'Skenēt ēdienkarti',
   takePhoto: 'Uzņemt fotoattēlu',
   chooseFromLibrary: 'Izvēlēties no galerijas',
+  scanSourceHint: 'Ēdienkarte ir PDF formātā? Uzņemiet katras lapas ekrānuzņēmumu un izvēlieties tos no galerijas.',
   replaceOrAddTitle: 'Šajā ēdienkartē jau ir ēdieni',
   replaceOrAddMessage:
     'Aizstāt tos ar skenējumu vai pievienot skenētos ēdienus esošajiem? Abos gadījumos tiek izmantota viena augšupielāde.',
@@ -183,16 +184,5 @@ export const lv: Translation = {
   error_language_change_limit_reached:
     'Jūs esat izmantojis šī mēneša {limit} valodu maiņas. Valodas joprojām varat noņemt.',
   error_not_found: 'Nav atrasts. Iespējams, tas ir dzēsts.',
-  choosePdf: 'Izvēlēties PDF',
-  readingPdf: 'Nolasām jūsu PDF… tas var aizņemt dažas minūtes.',
-  pdfScanned: 'No PDF pievienoti ēdieni: {count}. Pārbaudiet tos un pēc tam atjauniniet tulkojumus.',
-  pdfPagesSkipped: 'Šīs lapas neizdevās nolasīt: {pages}. Nofotografējiet tās vai pievienojiet ēdienus manuāli.',
-  importPdf: 'Importēt ēdienkarti no PDF',
-  importPdfHint: 'Ēdieni, dzērieni un īpašie piedāvājumi kļūs par atsevišķām ēdienkartēm. Izmanto vienu augšupielādi.',
-  importPdfDone:
-    'Pievienoti ēdieni: {count} — šeit: {names}. Pārbaudiet katru ēdienkarti un pēc tam atjauniniet tulkojumus.',
-  error_invalid_pdf: 'Šo PDF neizdevās atvērt. Tas var būt bojāts vai aizsargāts ar paroli.',
-  error_pdf_too_long: 'Izmantojiet PDF ar ne vairāk kā {limit} lapām vai sadaliet to mazākos failos.',
-  error_pdf_too_large: 'PDF ir pārāk liels. Izmantojiet failu līdz {limit} MB.',
   error_default: 'Kaut kas nogāja greizi. Mēģiniet vēlreiz.',
 };

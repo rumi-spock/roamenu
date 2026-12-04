@@ -54,6 +54,7 @@ export const pt: Translation = {
   scan: 'Digitalizar menu',
   takePhoto: 'Tirar uma fotografia',
   chooseFromLibrary: 'Escolher da galeria',
+  scanSourceHint: 'O menu está em PDF? Faça uma captura de ecrã de cada página e escolha as capturas na galeria.',
   replaceOrAddTitle: 'Este menu já tem pratos',
   replaceOrAddMessage:
     'Substituí-los pela digitalização ou juntar-lhes os pratos digitalizados? Em ambos os casos usa um carregamento.',
@@ -181,15 +182,5 @@ export const pt: Translation = {
   error_owns_restaurants: 'Elimine primeiro o seu restaurante e depois a sua conta.',
   error_language_change_limit_reached: 'Já usou as {limit} mudanças de língua deste mês. Ainda pode remover línguas.',
   error_not_found: 'Não encontrado. Pode ter sido eliminado.',
-  choosePdf: 'Escolher um PDF',
-  readingPdf: 'A ler o seu PDF… pode demorar alguns minutos.',
-  pdfScanned: 'Foram adicionados {count} pratos do PDF. Verifique-os e depois sincronize as traduções.',
-  pdfPagesSkipped: 'Não foi possível ler estas páginas: {pages}. Fotografe-as ou adicione os pratos à mão.',
-  importPdf: 'Importar um menu em PDF',
-  importPdfHint: 'Comida, bebidas e especiais tornam-se menus separados. Usa um carregamento.',
-  importPdfDone: 'Foram adicionados {count} pratos a: {names}. Verifique cada menu e depois sincronize as traduções.',
-  error_invalid_pdf: 'Não foi possível abrir este PDF. Pode estar danificado ou protegido por palavra-passe.',
-  error_pdf_too_long: 'Use um PDF com até {limit} páginas ou divida-o em ficheiros mais pequenos.',
-  error_pdf_too_large: 'O PDF é demasiado grande. Use um com até {limit} MB.',
   error_default: 'Algo correu mal. Tente novamente.',
 };

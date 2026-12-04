@@ -123,7 +123,6 @@ const iconPaths = {
   print: ['M7 9V3h10v6', 'M7 17H4v-7h16v7h-3', 'M7 14h10v7H7z'],
   close: ['M6 6l12 12', 'M18 6L6 18'],
   trash: ['M4 7h16', 'M9 7V4h6v3', 'M6 7l1 13h10l1-13'],
-  document: ['M6 3h8l5 5v13H6z', 'M14 3v5h5', 'M9 13h7', 'M9 17h7'],
 } as const;
 
 export type IconName = keyof typeof iconPaths;

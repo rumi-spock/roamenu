@@ -23,7 +23,7 @@ Where to set them:
 | `MENU_SCAN_ENABLED` | `1` | `1` | Set to `0` to switch scanning off immediately |
 | `MENU_SCAN_DAILY_USER_REQUESTS` | 15 | 15 | Successful scans per user per day |
 | `MENU_SCAN_DAILY_GLOBAL_REQUESTS` | 2000 | to suit the budget | Successful scans per day across all users |
-| `MENU_SCAN_MAX_UPLOAD_BYTES` | 4194304 | at most 4 MB | Vercel rejects bodies over 4.5 MB. Also limits Roamenu Biz PDF uploads; the app checks 4 MB before uploading (`apps/roamenu-biz/src/pdf.ts`) |
+| `MENU_SCAN_MAX_UPLOAD_BYTES` | 4194304 | at most 4 MB | Vercel rejects bodies over 4.5 MB |
 | `MENU_SCAN_MAX_OUTPUT_TOKENS` | 8192 | 8192 | AI output budget per scan |
 | `MENU_SCAN_IMAGE_BOUNDS_ENABLED` | `1` | `1` | Ask the AI for dish positions (the app's "On image" view); `0` saves output tokens |
 | `MENU_SHARE_TTL_HOURS` | 168 | 168 | How long share links last |

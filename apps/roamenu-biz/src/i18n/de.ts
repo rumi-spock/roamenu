@@ -54,6 +54,8 @@ export const de: Translation = {
   scan: 'Speisekarte scannen',
   takePhoto: 'Foto aufnehmen',
   chooseFromLibrary: 'Aus Mediathek wählen',
+  scanSourceHint:
+    'Speisekarte als PDF? Mach von jeder Seite einen Screenshot und wähle die Screenshots dann aus deiner Mediathek.',
   replaceOrAddTitle: 'Diese Speisekarte hat bereits Gerichte',
   replaceOrAddMessage:
     'Durch den Scan ersetzen oder die gescannten Gerichte hinzufügen? Beides verbraucht einen Upload.',
@@ -186,18 +188,5 @@ export const de: Translation = {
   error_language_change_limit_reached:
     'Du hast die {limit} Sprachwechsel dieses Monats genutzt. Sprachen entfernen geht weiterhin.',
   error_not_found: 'Nicht gefunden. Es wurde vielleicht gelöscht.',
-  choosePdf: 'PDF auswählen',
-  readingPdf: 'Dein PDF wird gelesen… das kann ein paar Minuten dauern.',
-  pdfScanned: '{count} Gerichte aus dem PDF hinzugefügt. Prüfe sie und aktualisiere dann die Übersetzungen.',
-  pdfPagesSkipped:
-    'Diese Seiten konnten nicht gelesen werden: {pages}. Fotografiere sie oder füge die Gerichte von Hand hinzu.',
-  importPdf: 'Speisekarte als PDF importieren',
-  importPdfHint: 'Speisen, Getränke und Specials werden zu eigenen Speisekarten. Kostet einen Upload.',
-  importPdfDone:
-    '{count} Gerichte hinzugefügt zu: {names}. Prüfe jede Speisekarte und aktualisiere dann die Übersetzungen.',
-  error_invalid_pdf:
-    'Dieses PDF lässt sich nicht öffnen. Es ist vielleicht beschädigt oder mit einem Passwort geschützt.',
-  error_pdf_too_long: 'Verwende ein PDF mit höchstens {limit} Seiten oder teile es in kleinere Dateien auf.',
-  error_pdf_too_large: 'Das PDF ist zu groß. Verwende eines mit höchstens {limit} MB.',
   error_default: 'Etwas ist schiefgelaufen. Bitte versuch es erneut.',
 };

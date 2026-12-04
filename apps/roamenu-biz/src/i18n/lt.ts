@@ -54,6 +54,7 @@ export const lt: Translation = {
   scan: 'Nuskaityti meniu',
   takePhoto: 'Fotografuoti',
   chooseFromLibrary: 'Pasirinkti iš galerijos',
+  scanSourceHint: 'Meniu yra PDF formatu? Padarykite kiekvieno puslapio ekrano kopiją ir pasirinkite jas iš galerijos.',
   replaceOrAddTitle: 'Šiame meniu jau yra patiekalų',
   replaceOrAddMessage:
     'Pakeisti juos nuskaitytais ar pridėti nuskaitytus patiekalus prie esamų? Abiem atvejais naudojamas vienas įkėlimas.',
@@ -182,15 +183,5 @@ export const lt: Translation = {
   error_language_change_limit_reached:
     'Išnaudojote šio mėnesio {limit} kalbų keitimus. Kalbas pašalinti vis dar galima.',
   error_not_found: 'Nerasta. Galbūt tai buvo ištrinta.',
-  choosePdf: 'Pasirinkti PDF',
-  readingPdf: 'Skaitomas jūsų PDF… tai gali užtrukti kelias minutes.',
-  pdfScanned: 'Iš PDF pridėta patiekalų: {count}. Patikrinkite juos, tada atnaujinkite vertimus.',
-  pdfPagesSkipped: 'Nepavyko perskaityti šių puslapių: {pages}. Nufotografuokite juos arba pridėkite patiekalus ranka.',
-  importPdf: 'Importuoti PDF meniu',
-  importPdfHint: 'Maistas, gėrimai ir specialūs pasiūlymai taps atskirais meniu. Naudojamas vienas įkėlimas.',
-  importPdfDone: 'Pridėta patiekalų: {count} į: {names}. Patikrinkite kiekvieną meniu, tada atnaujinkite vertimus.',
-  error_invalid_pdf: 'Nepavyko atidaryti šio PDF. Jis gali būti sugadintas arba apsaugotas slaptažodžiu.',
-  error_pdf_too_long: 'Naudokite PDF iki {limit} puslapių arba padalykite jį į mažesnius failus.',
-  error_pdf_too_large: 'PDF per didelis. Naudokite iki {limit} MB failą.',
   error_default: 'Kažkas nepavyko. Bandykite dar kartą.',
 };

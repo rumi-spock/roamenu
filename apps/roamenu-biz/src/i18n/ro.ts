@@ -54,6 +54,7 @@ export const ro: Translation = {
   scan: 'Scanează meniul',
   takePhoto: 'Fă o fotografie',
   chooseFromLibrary: 'Alege din galerie',
+  scanSourceHint: 'Meniul este în PDF? Fă o captură de ecran pentru fiecare pagină, apoi alege capturile din galerie.',
   replaceOrAddTitle: 'Acest meniu are deja preparate',
   replaceOrAddMessage:
     'Le înlocuiești cu scanarea sau adaugi preparatele scanate la ele? În ambele cazuri se folosește o încărcare.',
@@ -183,15 +184,5 @@ export const ro: Translation = {
   error_language_change_limit_reached:
     'Ai folosit cele {limit} schimbări de limbă din această lună. Poți elimina în continuare limbi.',
   error_not_found: 'Nu a fost găsit. Este posibil să fi fost șters.',
-  choosePdf: 'Alege un PDF',
-  readingPdf: 'Se citește PDF-ul… poate dura câteva minute.',
-  pdfScanned: 'Am adăugat {count} preparate din PDF. Verifică-le, apoi sincronizează traducerile.',
-  pdfPagesSkipped: 'Nu am putut citi aceste pagini: {pages}. Fotografiază-le sau adaugă preparatele manual.',
-  importPdf: 'Importă un meniu PDF',
-  importPdfHint: 'Mâncarea, băuturile și specialitățile devin meniuri separate. Folosește o încărcare.',
-  importPdfDone: 'Am adăugat {count} preparate în: {names}. Verifică fiecare meniu, apoi sincronizează traducerile.',
-  error_invalid_pdf: 'Nu am putut deschide acest PDF. Poate fi deteriorat sau protejat cu parolă.',
-  error_pdf_too_long: 'Folosește un PDF de cel mult {limit} pagini sau împarte-l în fișiere mai mici.',
-  error_pdf_too_large: 'PDF-ul este prea mare. Folosește unul de cel mult {limit} MB.',
   error_default: 'Ceva nu a funcționat. Încearcă din nou.',
 };

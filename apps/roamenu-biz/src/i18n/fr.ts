@@ -54,6 +54,8 @@ export const fr: Translation = {
   scan: 'Scanner une carte',
   takePhoto: 'Prendre une photo',
   chooseFromLibrary: 'Choisir dans la photothèque',
+  scanSourceHint:
+    'Votre carte est en PDF ? Faites une capture d’écran de chaque page, puis choisissez-les dans votre galerie.',
   replaceOrAddTitle: 'Cette carte contient déjà des plats',
   replaceOrAddMessage:
     'Les remplacer par le scan, ou y ajouter les plats scannés ? Dans les deux cas, cela utilise un import.',
@@ -184,15 +186,5 @@ export const fr: Translation = {
   error_language_change_limit_reached:
     'Vous avez utilisé les {limit} changements de langue de ce mois. Vous pouvez toujours retirer des langues.',
   error_not_found: 'Introuvable. Il a peut-être été supprimé.',
-  choosePdf: 'Choisir un PDF',
-  readingPdf: 'Lecture de votre PDF… cela peut prendre quelques minutes.',
-  pdfScanned: '{count} plats ajoutés depuis le PDF. Vérifiez-les, puis mettez à jour les traductions.',
-  pdfPagesSkipped: 'Ces pages n’ont pas pu être lues : {pages}. Photographiez-les ou ajoutez leurs plats à la main.',
-  importPdf: 'Importer une carte en PDF',
-  importPdfHint: 'Les plats, les boissons et les suggestions deviennent des cartes séparées. Utilise un import.',
-  importPdfDone: '{count} plats ajoutés à : {names}. Vérifiez chaque carte, puis mettez à jour les traductions.',
-  error_invalid_pdf: 'Impossible d’ouvrir ce PDF. Il est peut-être endommagé ou protégé par un mot de passe.',
-  error_pdf_too_long: 'Utilisez un PDF de {limit} pages maximum, ou divisez-le en fichiers plus petits.',
-  error_pdf_too_large: 'Le PDF est trop volumineux. Utilisez-en un de {limit} Mo maximum.',
   error_default: 'Une erreur s’est produite. Veuillez réessayer.',
 };

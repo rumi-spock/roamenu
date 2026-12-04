@@ -3,7 +3,7 @@ import type { AiScanProviderConfig } from "@/services/ai-scan-provider";
 import { MenuScannerOutputLimitError, MenuScannerProviderError } from "@/services/menu-scanner";
 
 // One text-only request to Gemini or OpenAI that must answer with JSON matching a strict schema.
-// Used by Roamenu Biz translations and PDF menu grouping; image scans have their own scanners.
+// Used by Roamenu Biz translations and heading repair; image scans have their own scanners.
 
 type GeminiResponse = { candidates?: Array<{ finishReason?: string; content?: { parts?: Array<{ text?: string }> } }> };
 type OpenAiResponse = { choices?: Array<{ finish_reason?: string; message?: { content?: string | null } }> };

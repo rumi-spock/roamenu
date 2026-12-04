@@ -53,6 +53,8 @@ export const fi: Translation = {
   scan: 'Skannaa ruokalista',
   takePhoto: 'Ota kuva',
   chooseFromLibrary: 'Valitse kuvista',
+  scanSourceHint:
+    'Onko ruokalista PDF-tiedosto? Ota jokaisesta sivusta kuvakaappaus ja valitse kuvakaappaukset galleriasta.',
   replaceOrAddTitle: 'Tällä ruokalistalla on jo ruokia',
   replaceOrAddMessage:
     'Korvataanko ne skannauksella vai lisätäänkö skannatut ruoat niiden joukkoon? Kumpikin käyttää yhden latauksen.',
@@ -181,15 +183,5 @@ export const fi: Translation = {
   error_owns_restaurants: 'Poista ensin ravintolasi ja sitten tilisi.',
   error_language_change_limit_reached: 'Olet käyttänyt tämän kuun {limit} kielenvaihtoa. Kieliä voi edelleen poistaa.',
   error_not_found: 'Ei löytynyt. Se on ehkä poistettu.',
-  choosePdf: 'Valitse PDF',
-  readingPdf: 'Luetaan PDF-tiedostoasi… tämä voi kestää muutaman minuutin.',
-  pdfScanned: 'PDF:stä lisättiin {count} ruokaa. Tarkista ne ja päivitä sitten käännökset.',
-  pdfPagesSkipped: 'Näitä sivuja ei voitu lukea: {pages}. Valokuvaa ne tai lisää ruoat käsin.',
-  importPdf: 'Tuo PDF-ruokalista',
-  importPdfHint: 'Ruoat, juomat ja erikoisuudet tulevat omiksi ruokalistoikseen. Käyttää yhden latauksen.',
-  importPdfDone: 'Lisättiin {count} ruokaa: {names}. Tarkista jokainen ruokalista ja päivitä sitten käännökset.',
-  error_invalid_pdf: 'PDF-tiedostoa ei voitu avata. Se voi olla vioittunut tai salasanasuojattu.',
-  error_pdf_too_long: 'Käytä enintään {limit} sivun PDF-tiedostoa tai jaa se pienempiin tiedostoihin.',
-  error_pdf_too_large: 'PDF on liian suuri. Käytä enintään {limit} Mt:n tiedostoa.',
   error_default: 'Jokin meni vikaan. Yritä uudelleen.',
 };

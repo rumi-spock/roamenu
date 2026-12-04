@@ -54,6 +54,8 @@ export const nl: Translation = {
   scan: 'Menukaart scannen',
   takePhoto: 'Foto maken',
   chooseFromLibrary: 'Kiezen uit fotobibliotheek',
+  scanSourceHint:
+    'Menukaart als pdf? Maak van elke pagina een screenshot en kies de screenshots daarna uit je fotobibliotheek.',
   replaceOrAddTitle: 'Deze menukaart heeft al gerechten',
   replaceOrAddMessage: 'Vervangen door de scan, of de gescande gerechten toevoegen? Beide gebruiken één upload.',
   replace: 'Vervangen',
@@ -184,17 +186,5 @@ export const nl: Translation = {
   error_language_change_limit_reached:
     'Je hebt de {limit} taalwijzigingen van deze maand gebruikt. Talen verwijderen kan nog wel.',
   error_not_found: 'Niet gevonden. Mogelijk is het verwijderd.',
-  choosePdf: 'Kies een pdf',
-  readingPdf: 'Je pdf wordt gelezen… dit kan een paar minuten duren.',
-  pdfScanned: '{count} gerechten uit de pdf toegevoegd. Controleer ze en werk daarna de vertalingen bij.',
-  pdfPagesSkipped:
-    'Deze pagina’s konden niet worden gelezen: {pages}. Fotografeer ze of voeg de gerechten met de hand toe.',
-  importPdf: 'Pdf-menukaart importeren',
-  importPdfHint: 'Eten, drinken en specials worden aparte menukaarten. Kost één upload.',
-  importPdfDone:
-    '{count} gerechten toegevoegd aan: {names}. Controleer elke menukaart en werk daarna de vertalingen bij.',
-  error_invalid_pdf: 'Deze pdf kan niet worden geopend. Misschien is hij beschadigd of met een wachtwoord beveiligd.',
-  error_pdf_too_long: 'Gebruik een pdf van maximaal {limit} pagina’s, of splits hem in kleinere bestanden.',
-  error_pdf_too_large: 'De pdf is te groot. Gebruik er een van maximaal {limit} MB.',
   error_default: 'Er is iets misgegaan. Probeer het opnieuw.',
 };

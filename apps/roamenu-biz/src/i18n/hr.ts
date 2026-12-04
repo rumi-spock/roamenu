@@ -53,6 +53,7 @@ export const hr: Translation = {
   scan: 'Skeniraj jelovnik',
   takePhoto: 'Snimi fotografiju',
   chooseFromLibrary: 'Odaberi iz galerije',
+  scanSourceHint: 'Jelovnik je u PDF-u? Napravite snimku zaslona svake stranice, a zatim ih odaberite iz galerije.',
   replaceOrAddTitle: 'Ovaj jelovnik već ima jela',
   replaceOrAddMessage:
     'Zamijeniti ih skeniranim ili dodati skenirana jela postojećima? U oba slučaja troši se jedan prijenos.',
@@ -182,15 +183,5 @@ export const hr: Translation = {
   error_language_change_limit_reached:
     'Iskoristili ste {limit} promjene jezika za ovaj mjesec. Jezike i dalje možete uklanjati.',
   error_not_found: 'Nije pronađeno. Možda je izbrisano.',
-  choosePdf: 'Odaberi PDF',
-  readingPdf: 'Čitamo vaš PDF… to može potrajati nekoliko minuta.',
-  pdfScanned: 'Dodana jela iz PDF-a: {count}. Provjerite ih, a zatim ažurirajte prijevode.',
-  pdfPagesSkipped: 'Ove stranice nije bilo moguće pročitati: {pages}. Fotografirajte ih ili ručno dodajte jela.',
-  importPdf: 'Uvezi jelovnik iz PDF-a',
-  importPdfHint: 'Hrana, pića i posebne ponude postaju zasebni jelovnici. Koristi jedan prijenos.',
-  importPdfDone: 'Dodana jela: {count} u: {names}. Provjerite svaki jelovnik, a zatim ažurirajte prijevode.',
-  error_invalid_pdf: 'Ovaj PDF nije moguće otvoriti. Možda je oštećen ili zaštićen lozinkom.',
-  error_pdf_too_long: 'Upotrijebite PDF od najviše {limit} stranica ili ga podijelite na manje datoteke.',
-  error_pdf_too_large: 'PDF je prevelik. Upotrijebite datoteku od najviše {limit} MB.',
   error_default: 'Nešto nije u redu. Pokušajte ponovno.',
 };

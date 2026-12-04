@@ -3,10 +3,8 @@ import { useState } from 'react';
 import { Alert, StyleSheet, Text, TextInput, View } from 'react-native';
 import type { RestaurantDetails } from '../api';
 import { api } from '../config';
-import { pickMenuPdf } from '../documents';
-import { isPdfTooLarge, maxPdfMegabytes, menuNameFromFileName } from '../pdf';
 import { errorMessage, format, formatDate, text } from '../text';
-import { Button, ListRow, Loading, Message, Screen, SectionLabel, styles } from '../ui';
+import { Button, ListRow, Message, Screen, SectionLabel, styles } from '../ui';
 
 type Props = {
   details: RestaurantDetails;
@@ -50,8 +48,6 @@ export function RestaurantScreen({
   const [menuName, setMenuName] = useState('');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
-  const [importing, setImporting] = useState(false);
-  const [notice, setNotice] = useState('');
   const canChange = access.status === 'trial' || access.status === 'active';
   const source = languageOptions.find((option) => option.code === restaurant.sourceLanguage);
 
@@ -68,32 +64,6 @@ export function RestaurantScreen({
     setError('');
     onChanged();
     openMenu(result.menu.id);
-  };
-
-  /** New menus from a PDF: the website splits it into food, drinks, specials… when it holds several. */
-  const importPdf = async () => {
-    const picked = await pickMenuPdf();
-    if (!picked) return;
-    setError('');
-    setNotice('');
-    if (isPdfTooLarge(picked.size)) {
-      setError(errorMessage({ code: 'pdf_too_large', limit: maxPdfMegabytes }));
-      return;
-    }
-    setImporting(true);
-    const result = await api.importPdf(restaurant.id, picked.uri, menuNameFromFileName(picked.name));
-    setImporting(false);
-    if (!result.ok) {
-      setError(errorMessage(result));
-      return;
-    }
-    onChanged();
-    const notes = [
-      format(text.importPdfDone, { count: result.addedItems, names: result.menus.map((menu) => menu.name).join(', ') }),
-    ];
-    if (result.failedPages.length > 0)
-      notes.push(format(text.pdfPagesSkipped, { pages: result.failedPages.join(', ') }));
-    setNotice(notes.join(' '));
   };
 
   const move = async (index: number, direction: -1 | 1) => {
@@ -182,17 +152,7 @@ export function RestaurantScreen({
           />
         </View>
       ) : null}
-      {canChange ? (
-        <ListRow
-          icon="document"
-          title={text.importPdf}
-          hint={text.importPdfHint}
-          onPress={importing ? undefined : () => void importPdf()}
-        />
-      ) : null}
-      {importing ? <Loading label={text.readingPdf} /> : null}
       <Message kind="error">{error}</Message>
-      <Message kind="warning">{notice}</Message>
 
       <View style={local.settings}>
         <ListRow

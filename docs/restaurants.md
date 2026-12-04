@@ -86,7 +86,6 @@ Phase D (migration `0007`) added `menu_translations` (one row per entry and gues
 All routes require the bearer token and restaurant membership, except the public page. They are documented in [api.md](api.md#restaurants-roamenu-biz-).
 
 - **Scan** reuses the consumer app's menu scanner, with the restaurant's own language as the target, so it reads the menu as written and translates nothing. The scanner may add short descriptions from general knowledge of a dish; the owner sees and can change them before anything is published.
-- **PDF menus** (`pdf-menu.ts`) are read on the server with `unpdf` (pdf.js) and `@napi-rs/canvas`, without AI: each page's text layer, and a JPEG of the page. The usual scanner reads each picture, with the page's text as a hint for exact spelling and prices (`menuPromptVersion`), four pages at a time; pages merge as photographed pages do. Pages that fail are reported in `failedPages` rather than failing the whole PDF. Importing a PDF as new menus adds one small text-only call (`menu-grouper.ts`) that sorts the headings into menus (food, drinks, specials…); if it fails, the PDF becomes one menu. A PDF is one upload, up to 10 pages and 4 MB (the hosting platform's request limit).
 - **Sync** makes one text-only AI call per language (in chunks of 50 entries for long menus), six at a time, through the same Gemini or OpenAI settings as scans (`menu-translator.ts`, `translationPromptVersion`). It runs in the request (up to 300 seconds) rather than as a background job; a long menu in 31 languages takes about a minute.
 - **Publishing** copies the draft and the current translations. Anything out of date shows guests the original until the next sync.
 - **Guest languages** are set with `PATCH /api/restaurants/:id`. Each language added counts as one of the 2 language changes a month; removing is free.
@@ -184,9 +183,9 @@ Built in phase C: `apps/roamenu-biz`, with its pure logic tested in `apps/roamen
 
 - **Sign-in:** email and password, plus mock sign-in in development builds (`EXPO_PUBLIC_MOCK_AUTH=1`, with the website started with `ROAMENU_MOCK_AUTH=1`; the server refuses it in production).
 - **First run:** create the restaurant (name, the menu's language, currency); this starts the trial.
-- **Restaurant:** plan and usage, menus (add, open, reorder), import a PDF as new menus, guest languages, QR code, delete restaurant.
+- **Restaurant:** plan and usage, menus (add, open, reorder), guest languages, QR code, delete restaurant.
 - **Menu editor:**
-  - **Scan:** camera, library or a PDF (from Files, `expo-document-picker`), replacing or adding to the menu. Photos can add more pages to the same upload; a PDF is read whole.
+  - **Scan:** camera or library, replace or add to the menu, then more pages in the same upload. PDFs are not accepted: the scan dialog asks owners to screenshot each page instead. Reading PDFs on the server was tried and removed (2026-12-04): real menu PDFs are often over the 4 MB request limit, and their photo and cover pages cost a full scan each.
   - **Editing:** dishes under their headings; headings can be added, renamed, moved and deleted. Each change is saved at once.
   - **Translations:** a summary of what Sync would do and cost, the Sync button, and Publish, which offers to sync first.
 - **Dish:** name, number, price (typed as the owner writes it), description, allergens and contents, set menu, heading, order. Below are its translations in each guest language: the owner can write their own, confirm one that needs review, or go back to AI.
@@ -228,8 +227,6 @@ Open after phases A to F (2026-12-03), roughly in the order they're needed.
 - [ ] Run `eas init` in `apps/roamenu-biz` (creates the Expo project and adds its ID to `app.json`).
 - [ ] Run Roamenu Biz Dev on a phone with mock sign-in, then work through the whole flow: create a restaurant, scan a real menu (several pages), edit, sync, publish, open the QR code, change languages, delete.
   - Scans and Sync use the real AI keys, so they cost a little.
-  - Import a real PDF menu with food and drinks (restaurant screen), and scan a PDF into an existing menu. The PDF picker needs a fresh native build (`npx expo run:ios` / `run:android`).
-- [ ] Check the PDF reader on Vercel: `@napi-rs/canvas` ships a native binary per platform, so confirm a preview deployment renders pages.
 - [ ] Time Sync on a long menu (about 100 dishes into 31 languages). If it gets near the 300-second limit, move it to a background job that the app polls.
 
 **Sign-in**

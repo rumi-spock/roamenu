@@ -42,7 +42,7 @@ export function createOpenAiMenuScanner(apiKey: string | undefined, model = defa
           messages: [{
             role: "user",
             content: [
-              { type: "text", text: `${menuPrompt(input.language, imageBoundsEnabled, input.textHint)} For this OpenAI response, use object items. ${imageBoundsEnabled ? "Include the bounds field." : "Do not include the bounds field."} Do not use arrays for menu items. Exhaustively process the entire menu image: extract and translate every single dish and menu item that is visible. Do not summarize, sample, merge, skip, or truncate items. Continue until all visible sections and dishes have been included, even when the menu contains 30 or more items. The number of output items must match the number of distinct visible dishes.` },
+              { type: "text", text: `${menuPrompt(input.language, imageBoundsEnabled)} For this OpenAI response, use object items. ${imageBoundsEnabled ? "Include the bounds field." : "Do not include the bounds field."} Do not use arrays for menu items. Exhaustively process the entire menu image: extract and translate every single dish and menu item that is visible. Do not summarize, sample, merge, skip, or truncate items. Continue until all visible sections and dishes have been included, even when the menu contains 30 or more items. The number of output items must match the number of distinct visible dishes.` },
               { type: "image_url", image_url: { url: `data:${input.mimeType};base64,${input.dataBase64}`, detail: imageDetail() } },
             ],
           }],

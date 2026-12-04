@@ -54,6 +54,7 @@ export const ja: Translation = {
   scan: 'メニューをスキャン',
   takePhoto: '写真を撮る',
   chooseFromLibrary: 'ライブラリから選ぶ',
+  scanSourceHint: 'メニューがPDFの場合は、各ページのスクリーンショットを撮り、ライブラリから選んでください。',
   replaceOrAddTitle: 'このメニューにはすでに料理があります',
   replaceOrAddMessage:
     'スキャンした内容で置き換えますか、それとも料理を追加しますか？どちらもアップロードを1回使います。',
@@ -180,15 +181,5 @@ export const ja: Translation = {
   error_owns_restaurants: '先にレストランを削除してから、アカウントを削除してください。',
   error_language_change_limit_reached: '今月の言語変更{limit}回をすべて使いました。言語の削除は引き続きできます。',
   error_not_found: '見つかりません。削除された可能性があります。',
-  choosePdf: 'PDFを選ぶ',
-  readingPdf: 'PDFを読み取っています…数分かかることがあります。',
-  pdfScanned: 'PDFから{count}品を追加しました。確認してから翻訳を更新してください。',
-  pdfPagesSkipped: '次のページを読み取れませんでした：{pages}。撮影するか、料理を手動で追加してください。',
-  importPdf: 'PDFのメニューを取り込む',
-  importPdfHint: '料理、ドリンク、特別メニューは別々のメニューになります。アップロードを1回使います。',
-  importPdfDone: '{count}品を追加しました：{names}。各メニューを確認してから翻訳を更新してください。',
-  error_invalid_pdf: 'このPDFを開けませんでした。破損しているか、パスワードで保護されている可能性があります。',
-  error_pdf_too_long: '{limit}ページ以内のPDFを使うか、小さなファイルに分けてください。',
-  error_pdf_too_large: 'PDFが大きすぎます。{limit} MB以内のファイルを使ってください。',
   error_default: '問題が発生しました。もう一度お試しください。',
 };

@@ -53,6 +53,7 @@ export const sv: Translation = {
   scan: 'Skanna meny',
   takePhoto: 'Ta ett foto',
   chooseFromLibrary: 'Välj från bildbiblioteket',
+  scanSourceHint: 'Är menyn en PDF? Ta en skärmbild av varje sida och välj sedan skärmbilderna från ditt bibliotek.',
   replaceOrAddTitle: 'Den här menyn har redan rätter',
   replaceOrAddMessage:
     'Ersätta dem med skanningen, eller lägga till de skannade rätterna? Båda använder en uppladdning.',
@@ -182,15 +183,5 @@ export const sv: Translation = {
   error_owns_restaurants: 'Radera först din restaurang och sedan ditt konto.',
   error_language_change_limit_reached: 'Du har använt månadens {limit} språkbyten. Du kan fortfarande ta bort språk.',
   error_not_found: 'Hittades inte. Den kan ha raderats.',
-  choosePdf: 'Välj en pdf',
-  readingPdf: 'Läser din pdf… det kan ta några minuter.',
-  pdfScanned: 'Lade till {count} rätter från pdf:en. Kontrollera dem och uppdatera sedan översättningarna.',
-  pdfPagesSkipped: 'De här sidorna kunde inte läsas: {pages}. Fotografera dem eller lägg till rätterna för hand.',
-  importPdf: 'Importera en pdf-meny',
-  importPdfHint: 'Mat, dryck och specialiteter blir separata menyer. Använder en uppladdning.',
-  importPdfDone: 'Lade till {count} rätter i: {names}. Kontrollera varje meny och uppdatera sedan översättningarna.',
-  error_invalid_pdf: 'Pdf:en kunde inte öppnas. Den kan vara skadad eller lösenordsskyddad.',
-  error_pdf_too_long: 'Använd en pdf på högst {limit} sidor, eller dela upp den i mindre filer.',
-  error_pdf_too_large: 'Pdf:en är för stor. Använd en på högst {limit} MB.',
   error_default: 'Något gick fel. Försök igen.',
 };

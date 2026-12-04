@@ -5,7 +5,6 @@ import { getAccountAccess } from "@/services/account-subscription";
 import { AiScanConfigurationError } from "@/services/ai-scan-provider";
 import { AllProvidersFailedError, isScanTimeout } from "@/services/menu-scan-fallback";
 import { MenuScannerConfigurationError, MenuScannerOutputLimitError } from "@/services/menu-scanner";
-import { InvalidPdfError, PdfTooLongError } from "@/services/pdf-menu";
 import { ScanAllowanceError, UploadExpiredError } from "@/services/restaurant-scan";
 import { EditAllowanceError, TranslationFailedError } from "@/services/restaurant-translations";
 import { authenticateMobileRequest } from "@/services/mobile-auth-token";
@@ -87,10 +86,6 @@ export function restaurantErrorResponse(request: Request, error: unknown, event:
   if (error instanceof SubscriptionRequiredError) return apiError(request, 402, "subscription_required", "Subscribe to add a restaurant.");
   if (error instanceof ScanAllowanceError) {
     return apiError(request, 429, "scan_allowance_used", "No menu uploads left this month.", { limit: error.limit });
-  }
-  if (error instanceof InvalidPdfError) return apiError(request, 400, "invalid_pdf", "The PDF could not be read. It may be damaged or password-protected.");
-  if (error instanceof PdfTooLongError) {
-    return apiError(request, 400, "pdf_too_long", `Upload a PDF of up to ${error.limit} pages.`, { limit: error.limit, pages: error.pages });
   }
   if (error instanceof UploadExpiredError) return apiError(request, 409, "upload_expired", "This upload has ended. Start a new scan.");
   if (error instanceof EditAllowanceError) {

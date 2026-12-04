@@ -53,6 +53,7 @@ export const hu: Translation = {
   scan: 'Étlap szkennelése',
   takePhoto: 'Fénykép készítése',
   chooseFromLibrary: 'Választás a galériából',
+  scanSourceHint: 'PDF-ben van az étlap? Készítsen képernyőképet minden oldalról, majd válassza ki őket a galériából.',
   replaceOrAddTitle: 'Ezen az étlapon már vannak ételek',
   replaceOrAddMessage:
     'Lecseréli őket a szkenneléssel, vagy hozzáadja a beszkennelt ételeket? Mindkettő egy feltöltést használ.',
@@ -181,16 +182,5 @@ export const hu: Translation = {
   error_language_change_limit_reached:
     'Felhasználta a havi {limit} nyelvváltást. Nyelvet eltávolítani továbbra is lehet.',
   error_not_found: 'Nem található. Lehet, hogy törölték.',
-  choosePdf: 'PDF kiválasztása',
-  readingPdf: 'A PDF beolvasása… ez néhány percig is eltarthat.',
-  pdfScanned: '{count} étel hozzáadva a PDF-ből. Ellenőrizze őket, majd frissítse a fordításokat.',
-  pdfPagesSkipped:
-    'Ezeket az oldalakat nem sikerült beolvasni: {pages}. Fényképezze le őket, vagy adja hozzá kézzel az ételeket.',
-  importPdf: 'PDF-étlap importálása',
-  importPdfHint: 'Az ételek, italok és különlegességek külön étlapokra kerülnek. Egy feltöltést használ.',
-  importPdfDone: '{count} étel hozzáadva ide: {names}. Ellenőrizze az összes étlapot, majd frissítse a fordításokat.',
-  error_invalid_pdf: 'Ezt a PDF-et nem sikerült megnyitni. Lehet, hogy sérült vagy jelszóval védett.',
-  error_pdf_too_long: 'Legfeljebb {limit} oldalas PDF-et használjon, vagy ossza kisebb fájlokra.',
-  error_pdf_too_large: 'A PDF túl nagy. Legfeljebb {limit} MB-os fájlt használjon.',
   error_default: 'Hiba történt. Próbálja újra.',
 };

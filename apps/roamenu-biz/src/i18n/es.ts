@@ -54,6 +54,8 @@ export const es: Translation = {
   scan: 'Escanear carta',
   takePhoto: 'Hacer una foto',
   chooseFromLibrary: 'Elegir de la galería',
+  scanSourceHint:
+    '¿Tienes la carta en PDF? Haz una captura de pantalla de cada página y elige las capturas de tu galería.',
   replaceOrAddTitle: 'Esta carta ya tiene platos',
   replaceOrAddMessage:
     '¿Los sustituyes por el escaneo o añades a ellos los platos escaneados? En ambos casos se usa una subida.',
@@ -183,15 +185,5 @@ export const es: Translation = {
   error_language_change_limit_reached:
     'Has usado los {limit} cambios de idioma de este mes. Todavía puedes quitar idiomas.',
   error_not_found: 'No se ha encontrado. Puede que se haya eliminado.',
-  choosePdf: 'Elegir un PDF',
-  readingPdf: 'Leyendo tu PDF… puede tardar unos minutos.',
-  pdfScanned: 'Se han añadido {count} platos del PDF. Revísalos y luego sincroniza las traducciones.',
-  pdfPagesSkipped: 'No se pudieron leer estas páginas: {pages}. Fotografíalas o añade sus platos a mano.',
-  importPdf: 'Importar una carta en PDF',
-  importPdfHint: 'La comida, las bebidas y las sugerencias se convierten en cartas separadas. Usa una subida.',
-  importPdfDone: 'Se han añadido {count} platos a: {names}. Revisa cada carta y luego sincroniza las traducciones.',
-  error_invalid_pdf: 'No se pudo abrir este PDF. Puede estar dañado o protegido con contraseña.',
-  error_pdf_too_long: 'Usa un PDF de hasta {limit} páginas o divídelo en archivos más pequeños.',
-  error_pdf_too_large: 'El PDF es demasiado grande. Usa uno de hasta {limit} MB.',
   error_default: 'Algo ha salido mal. Inténtalo de nuevo.',
 };
