@@ -11,12 +11,16 @@ import { createOpenAiMenuScanner } from "@/services/openai-menu-scanner";
 import { AiScanConfigurationError, orderAiScanProviders, type AiScanProviderConfig } from "@/services/ai-scan-provider";
 import { AllProvidersFailedError, isScanTimeout, providerTimeoutMilliseconds, scanWithFallback } from "@/services/menu-scan-fallback";
 import { getMenuScanConfig } from "@/services/menu-scan-config";
+import { createHeadingTranslator, headingRepairPromptVersion, repairSectionHeadings } from "@/services/menu-heading-repair";
 
 export const runtime = "nodejs";
 // Every provider attempt, including a fallback, must finish within this; see scanDeadlineMargin.
 export const maxDuration = 300;
 // Leaves time to answer (and refund the quota) before the platform stops the function.
 const scanDeadlineMargin = 15_000;
+// The heading repair is a small text request; it is skipped when less time than this is left.
+const headingRepairMinimumMilliseconds = 5_000;
+const headingRepairMaximumMilliseconds = 20_000;
 
 const allowedMimeTypes = new Set(["image/jpeg", "image/png", "image/webp"]);
 
@@ -96,7 +100,21 @@ export async function POST(request: Request): Promise<NextResponse> {
       fallback: outcome.failures.length > 0,
       usage: outcome.usage,
     });
-    return corsJson(request, outcome.result);
+    // Section headings the AI left untranslated (seen on long menus) are translated in one small extra request.
+    let result = outcome.result;
+    const repairTimeLeft = startedAt + maxDuration * 1000 - scanDeadlineMargin - Date.now();
+    if (repairTimeLeft >= headingRepairMinimumMilliseconds) {
+      const timeoutMs = Math.min(repairTimeLeft, headingRepairMaximumMilliseconds);
+      try {
+        const repair = await repairSectionHeadings(result, language, createHeadingTranslator(outcome.provider, timeoutMs));
+        result = repair.result;
+        if (repair.repaired > 0) logEvent("menu_scan_headings_repaired", { requestId, provider: outcome.provider.provider, repaired: repair.repaired, promptVersion: headingRepairPromptVersion });
+      } catch (error) {
+        // The scan itself worked: answer with the headings as scanned.
+        logError("menu_scan_heading_repair_failed", error, { requestId, provider: outcome.provider.provider, promptVersion: headingRepairPromptVersion });
+      }
+    }
+    return corsJson(request, result);
   } catch (error) {
     const failures = error instanceof AllProvidersFailedError ? error.failures : [];
     logError("menu_scan_failed", error instanceof AllProvidersFailedError ? error.lastError : error, {

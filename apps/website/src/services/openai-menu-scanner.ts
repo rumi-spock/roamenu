@@ -7,10 +7,11 @@ const defaultRequestTimeoutMilliseconds = 180_000;
 const defaultImageDetail = "low";
 
 function openAiMenuResponseJsonSchema(includeBounds: boolean) {
-  const required = ["number", "priceMinor", "originalName", "translatedName", "pronunciation", "description", "tags", "section", "isSetMenu", "hasPhoto", ...(includeBounds ? ["bounds"] : [])];
+  const required = ["number", "priceMinor", "originalName", "translatedName", "pronunciation", "description", "tags", "section", "isSetMenu", "hasPhoto", "photoQuery", ...(includeBounds ? ["bounds"] : [])];
   const properties = {
     isSetMenu: { type: "boolean" },
     hasPhoto: { type: "boolean" },
+    photoQuery: { type: "string" },
     number: { anyOf: [{ type: "string" }, { type: "null" }] },
     priceMinor: { anyOf: [{ type: "integer" }, { type: "null" }] },
     originalName: { type: "string" }, translatedName: { type: "string" }, pronunciation: { anyOf: [{ type: "string" }, { type: "null" }] }, description: { type: "string" }, tags: dietaryTagsJsonSchema, section: { anyOf: [{ type: "integer" }, { type: "null" }] },

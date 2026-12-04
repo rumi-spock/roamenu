@@ -40,10 +40,12 @@ Rejected Google or Apple tokens return `provider_rejected`.
   - `language`: the language to translate into. Any language the app offers (`packages/contracts/src/languages.ts`) works; anything else scans into English.
 - **Providers:** when Gemini and OpenAI are both configured, scans alternate between them. A failed scan is not retried with the other provider unless `MENU_SCAN_PROVIDER_FALLBACK_ENABLED=1`; then the other is tried with the time that is left (at least 20 seconds), so the request still finishes within 300 seconds.
 - **Response:** `{ sourceLanguage, currency, currencyEvidence, sections, items }`.
-  - Each item: `{ id, number, priceMinor, originalName, translatedName, pronunciation, description, allergens, tags, section, bounds, isSetMenu?, hasPhoto? }`.
+  - Each item: `{ id, number, priceMinor, originalName, translatedName, pronunciation, description, allergens, tags, section, bounds, isSetMenu?, hasPhoto?, photoQuery? }`.
   - `tags` lists what the dish contains, as codes from `dietaryTags` in `packages/contracts/src/dietary.ts`: the 14 EU allergens, plus `meat`, `pork`, `beef`, `poultry` and `alcohol`. The AI picks them; the apps match food preferences against them. Data from before December 2026 has no `tags`.
   - `allergens` are names for the tags in the scan language, written by the server, for older app builds and the shared-menu page. Apps that know `tags` show the tags in their own language instead.
   - `isSetMenu: true` marks a set menu (one price for several courses). It comes before its dishes, which have `priceMinor: null` unless the menu prints a supplement. The field is left out for ordinary dishes, and data from before December 2026 doesn't have it.
+  - `sections` are the menu's headings in the scan language. When the AI leaves headings in a script the scan language doesn't use (for example 热菜篇 on an English scan), the server translates just those in one small text request to the same provider; if that fails, the headings stay as scanned (`menu-heading-repair.ts`).
+  - `photoQuery` is a short image-search phrase for the dish (for example `pizza diavola salame`), used by the photo button and link instead of the bare name. Without it (data from before December 2026), they search for the name plus its section heading (`dishPhotoQuery` in `packages/contracts`).
   - `bounds` is the dish's position on the photo, as fractions of its width and height, or `null`.
   - `currency` is only set when the menu visibly shows it; `currencyEvidence` is the symbol or code that proves it.
 
