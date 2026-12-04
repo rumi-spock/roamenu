@@ -21,6 +21,12 @@ export const ko: Translation = {
   displayName: '이름',
   switchToRegister: '처음이신가요? 계정을 만드세요',
   switchToSignIn: '계정이 있으신가요? 로그인하세요',
+  forgotPassword: '비밀번호를 잊으셨나요?',
+  resetPasswordIntro: '이메일을 입력하면 새 비밀번호를 설정할 수 있는 링크를 보내 드립니다.',
+  sendResetLink: '링크 보내기',
+  resetLinkSent:
+    '이 이메일을 사용하는 계정이 있으면 새 비밀번호를 설정할 수 있는 링크를 보냈습니다. 받은편지함과 스팸함을 확인하세요.',
+  backToSignIn: '로그인으로 돌아가기',
   emailRequired: '이메일 주소를 입력하세요.',
   passwordTooShort: '12자 이상의 비밀번호를 사용하세요.',
   nameLength: '2~80자의 이름을 입력하세요.',

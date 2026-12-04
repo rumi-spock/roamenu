@@ -21,6 +21,12 @@ export const bg: Translation = {
   displayName: 'Вашето име',
   switchToRegister: 'Нови сте? Създайте профил',
   switchToSignIn: 'Имате профил? Влезте',
+  forgotPassword: 'Забравена парола?',
+  resetPasswordIntro: 'Въведете имейла си и ще ви изпратим връзка за избор на нова парола.',
+  sendResetLink: 'Изпрати връзка',
+  resetLinkSent:
+    'Ако има профил с този имейл, изпратихме му връзка за избор на нова парола. Проверете входящата поща и спама.',
+  backToSignIn: 'Назад към вход',
   emailRequired: 'Въведете имейл адреса си.',
   passwordTooShort: 'Използвайте парола с поне 12 знака.',
   nameLength: 'Въведете име от 2 до 80 знака.',

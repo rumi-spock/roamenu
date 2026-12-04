@@ -6,7 +6,7 @@ import { useEffect, useState } from 'react';
 import type { ApiResult, SignIn } from './api';
 import { clearAuthToken, loadAuthToken, saveAuthToken } from './auth-storage';
 import { api, appleSignInEnabled, mockUserName } from './config';
-import { errorMessage, formProblemMessage } from './text';
+import { errorMessage, formProblemMessage, textLanguage } from './text';
 
 // The signed-in owner: email, Apple (iOS release builds) and mock sign-in. Google needs its client IDs
 // registered for this app first (docs/restaurants.md).
@@ -83,6 +83,24 @@ export function useSession() {
     );
   };
 
+  /** Emails a reset link in the app's language. Returns true once the request was accepted. */
+  const requestPasswordReset = async (rawEmail: string): Promise<boolean> => {
+    setError('');
+    const email = rawEmail.trim().toLowerCase();
+    if (!email.includes('@')) {
+      setError(formProblemMessage('emailRequired'));
+      return false;
+    }
+    setBusy(true);
+    try {
+      const result = await api.requestPasswordReset(email, textLanguage());
+      if (!result.ok) setError(errorMessage(result));
+      return result.ok;
+    } finally {
+      setBusy(false);
+    }
+  };
+
   const signInWithApple = async () => {
     setError('');
     let credential: AppleAuthentication.AppleAuthenticationCredential;
@@ -126,9 +144,11 @@ export function useSession() {
     ready,
     profile,
     error,
+    clearError: () => setError(''),
     busy,
     appleAvailable,
     signInWithPassword,
+    requestPasswordReset,
     signInWithApple,
     signInAsMockUser,
     signOut,

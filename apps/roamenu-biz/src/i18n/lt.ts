@@ -21,6 +21,12 @@ export const lt: Translation = {
   displayName: 'Jūsų vardas',
   switchToRegister: 'Esate naujas? Sukurkite paskyrą',
   switchToSignIn: 'Jau turite paskyrą? Prisijunkite',
+  forgotPassword: 'Pamiršote slaptažodį?',
+  resetPasswordIntro: 'Įveskite el. pašto adresą ir atsiųsime nuorodą naujam slaptažodžiui pasirinkti.',
+  sendResetLink: 'Siųsti nuorodą',
+  resetLinkSent:
+    'Jei yra paskyra su šiuo el. pašto adresu, išsiuntėme nuorodą naujam slaptažodžiui pasirinkti. Patikrinkite gautus laiškus ir šlamštą.',
+  backToSignIn: 'Atgal į prisijungimą',
   emailRequired: 'Įveskite el. pašto adresą.',
   passwordTooShort: 'Naudokite bent 12 simbolių slaptažodį.',
   nameLength: 'Įveskite 2–80 simbolių vardą.',

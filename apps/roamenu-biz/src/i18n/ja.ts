@@ -21,6 +21,12 @@ export const ja: Translation = {
   displayName: 'お名前',
   switchToRegister: '初めての方はアカウントを作成',
   switchToSignIn: 'アカウントをお持ちの方はログイン',
+  forgotPassword: 'パスワードをお忘れですか？',
+  resetPasswordIntro: 'メールアドレスを入力すると、新しいパスワードを設定するためのリンクをお送りします。',
+  sendResetLink: 'リンクを送信',
+  resetLinkSent:
+    'このメールアドレスのアカウントがある場合は、新しいパスワードを設定するリンクを送信しました。受信トレイと迷惑メールを確認してください。',
+  backToSignIn: 'ログインに戻る',
   emailRequired: 'メールアドレスを入力してください。',
   passwordTooShort: '12文字以上のパスワードを使用してください。',
   nameLength: '2〜80文字の名前を入力してください。',

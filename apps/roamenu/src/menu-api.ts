@@ -116,6 +116,21 @@ export class MenuApi {
     );
   }
 
+  /** Asks for a password reset email. The answer is the same whether or not the email has an account. */
+  async requestPasswordReset(email: string, language: string): Promise<ApiFailure & { sent?: boolean }> {
+    try {
+      const response = await fetch(`${this.baseUrl}/api/mobile-auth/password/reset-request`, {
+        method: 'POST',
+        headers: { ...this.headers(), 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, language }),
+      });
+      const data = await readJson<ErrorBody>(response);
+      return response.ok ? { sent: true } : failure(data, 'Unable to send the reset email.');
+    } catch (error) {
+      return networkFailure(error);
+    }
+  }
+
   private headers(): Record<string, string> {
     return {
       Accept: 'application/json',

@@ -21,6 +21,12 @@ export const et: Translation = {
   displayName: 'Teie nimi',
   switchToRegister: 'Uus kasutaja? Looge konto',
   switchToSignIn: 'Konto on olemas? Logige sisse',
+  forgotPassword: 'Unustasid parooli?',
+  resetPasswordIntro: 'Sisesta oma e-posti aadress ja saadame lingi uue parooli valimiseks.',
+  sendResetLink: 'Saada link',
+  resetLinkSent:
+    'Kui selle e-posti aadressiga konto on olemas, saatsime sinna lingi uue parooli valimiseks. Vaata postkasti ja rämpsposti.',
+  backToSignIn: 'Tagasi sisselogimisse',
   emailRequired: 'Sisestage oma e-posti aadress.',
   passwordTooShort: 'Kasutage vähemalt 12 tähemärgist parooli.',
   nameLength: 'Sisestage 2–80 tähemärgi pikkune nimi.',

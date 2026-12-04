@@ -21,6 +21,12 @@ export const hr: Translation = {
   displayName: 'Vaše ime',
   switchToRegister: 'Novi ste? Izradite račun',
   switchToSignIn: 'Imate račun? Prijavite se',
+  forgotPassword: 'Zaboravili ste lozinku?',
+  resetPasswordIntro: 'Unesite e-adresu i poslat ćemo vam poveznicu za odabir nove lozinke.',
+  sendResetLink: 'Pošalji poveznicu',
+  resetLinkSent:
+    'Ako postoji račun s ovom e-adresom, poslali smo poveznicu za odabir nove lozinke. Provjerite pristiglu poštu i neželjenu poštu.',
+  backToSignIn: 'Natrag na prijavu',
   emailRequired: 'Unesite adresu e-pošte.',
   passwordTooShort: 'Upotrijebite lozinku od najmanje 12 znakova.',
   nameLength: 'Unesite ime od 2 do 80 znakova.',

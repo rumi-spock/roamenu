@@ -21,6 +21,12 @@ export const hu: Translation = {
   displayName: 'Az Ön neve',
   switchToRegister: 'Új itt? Hozzon létre fiókot',
   switchToSignIn: 'Van már fiókja? Jelentkezzen be',
+  forgotPassword: 'Elfelejtette a jelszavát?',
+  resetPasswordIntro: 'Adja meg e-mail-címét, és küldünk egy linket az új jelszó megadásához.',
+  sendResetLink: 'Link küldése',
+  resetLinkSent:
+    'Ha tartozik fiók ehhez a címhez, elküldtük rá az új jelszó megadásához szükséges linket. Nézze meg a beérkezett üzeneteket és a spamet is.',
+  backToSignIn: 'Vissza a bejelentkezéshez',
   emailRequired: 'Adja meg az e-mail-címét.',
   passwordTooShort: 'Legalább 12 karakteres jelszót használjon.',
   nameLength: '2–80 karakteres nevet adjon meg.',

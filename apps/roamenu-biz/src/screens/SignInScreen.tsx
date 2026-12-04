@@ -27,7 +27,15 @@ export function SignInScreen({ session, appLanguage }: { session: Session; appLa
   const [choosingLanguage, setChoosingLanguage] = useState(false);
   const [form, setForm] = useState({ email: '', password: '', displayName: '', confirmation: '' });
   const update = (key: keyof typeof form) => (value: string) => setForm((current) => ({ ...current, [key]: value }));
+  // "Forgot password?": only the email field, which asks the website to email a reset link.
+  const [resetting, setResetting] = useState(false);
+  const [resetSent, setResetSent] = useState(false);
   const registering = mode === 'register';
+  const showResetForm = (show: boolean) => {
+    setResetting(show);
+    setResetSent(false);
+    session.clearError();
+  };
   const current = languageOptions.find((option) => option.code === appLanguage.language);
   const steps = [text.scan, text.sync, text.qrCode];
 
@@ -63,75 +71,102 @@ export function SignInScreen({ session, appLanguage }: { session: Session; appLa
             ))}
           </View>
 
-          <View style={local.form}>
-            {session.appleAvailable ? (
-              // Apple draws and translates its own button; App Review expects it unchanged.
-              <AppleAuthentication.AppleAuthenticationButton
-                buttonType={
-                  registering
-                    ? AppleAuthentication.AppleAuthenticationButtonType.SIGN_UP
-                    : AppleAuthentication.AppleAuthenticationButtonType.SIGN_IN
-                }
-                buttonStyle={AppleAuthentication.AppleAuthenticationButtonStyle.BLACK}
-                cornerRadius={16}
-                style={local.appleButton}
-                onPress={() => void session.signInWithApple()}
-              />
-            ) : null}
-            {registering ? (
+          {resetting ? (
+            <View style={local.form}>
+              <Text style={local.intro}>{text.resetPasswordIntro}</Text>
               <TextInput
                 style={styles.input}
-                placeholder={text.displayName}
+                placeholder={text.email}
                 placeholderTextColor="#94A3B8"
-                autoComplete="name"
-                value={form.displayName}
-                onChangeText={update('displayName')}
+                autoCapitalize="none"
+                autoComplete="email"
+                keyboardType="email-address"
+                value={form.email}
+                onChangeText={update('email')}
               />
-            ) : null}
-            <TextInput
-              style={styles.input}
-              placeholder={text.email}
-              placeholderTextColor="#94A3B8"
-              autoCapitalize="none"
-              autoComplete="email"
-              keyboardType="email-address"
-              value={form.email}
-              onChangeText={update('email')}
-            />
-            <TextInput
-              style={styles.input}
-              placeholder={text.password}
-              placeholderTextColor="#94A3B8"
-              secureTextEntry
-              autoComplete={registering ? 'new-password' : 'current-password'}
-              value={form.password}
-              onChangeText={update('password')}
-            />
-            {registering ? (
+              {resetSent ? <Message>{text.resetLinkSent}</Message> : null}
+              <Message kind="error">{session.error}</Message>
+              <Button
+                label={text.sendResetLink}
+                busy={session.busy}
+                onPress={() => void session.requestPasswordReset(form.email).then(setResetSent)}
+              />
+              <Button kind="link" label={text.backToSignIn} onPress={() => showResetForm(false)} />
+            </View>
+          ) : (
+            <View style={local.form}>
+              {session.appleAvailable ? (
+                // Apple draws and translates its own button; App Review expects it unchanged.
+                <AppleAuthentication.AppleAuthenticationButton
+                  buttonType={
+                    registering
+                      ? AppleAuthentication.AppleAuthenticationButtonType.SIGN_UP
+                      : AppleAuthentication.AppleAuthenticationButtonType.SIGN_IN
+                  }
+                  buttonStyle={AppleAuthentication.AppleAuthenticationButtonStyle.BLACK}
+                  cornerRadius={16}
+                  style={local.appleButton}
+                  onPress={() => void session.signInWithApple()}
+                />
+              ) : null}
+              {registering ? (
+                <TextInput
+                  style={styles.input}
+                  placeholder={text.displayName}
+                  placeholderTextColor="#94A3B8"
+                  autoComplete="name"
+                  value={form.displayName}
+                  onChangeText={update('displayName')}
+                />
+              ) : null}
               <TextInput
                 style={styles.input}
-                placeholder={text.confirmPassword}
+                placeholder={text.email}
+                placeholderTextColor="#94A3B8"
+                autoCapitalize="none"
+                autoComplete="email"
+                keyboardType="email-address"
+                value={form.email}
+                onChangeText={update('email')}
+              />
+              <TextInput
+                style={styles.input}
+                placeholder={text.password}
                 placeholderTextColor="#94A3B8"
                 secureTextEntry
-                value={form.confirmation}
-                onChangeText={update('confirmation')}
+                autoComplete={registering ? 'new-password' : 'current-password'}
+                value={form.password}
+                onChangeText={update('password')}
               />
-            ) : null}
-            <Message kind="error">{session.error}</Message>
-            <Button
-              label={registering ? text.register : text.signIn}
-              busy={session.busy}
-              onPress={() => void session.signInWithPassword(mode, form)}
-            />
-            <Button
-              kind="link"
-              label={registering ? text.switchToSignIn : text.switchToRegister}
-              onPress={() => setMode(registering ? 'signIn' : 'register')}
-            />
-            {mockAuthEnabled ? (
-              <Button kind="secondary" label={text.mockSignIn} onPress={() => void session.signInAsMockUser()} />
-            ) : null}
-          </View>
+              {registering ? (
+                <TextInput
+                  style={styles.input}
+                  placeholder={text.confirmPassword}
+                  placeholderTextColor="#94A3B8"
+                  secureTextEntry
+                  value={form.confirmation}
+                  onChangeText={update('confirmation')}
+                />
+              ) : null}
+              <Message kind="error">{session.error}</Message>
+              <Button
+                label={registering ? text.register : text.signIn}
+                busy={session.busy}
+                onPress={() => void session.signInWithPassword(mode, form)}
+              />
+              <Button
+                kind="link"
+                label={registering ? text.switchToSignIn : text.switchToRegister}
+                onPress={() => setMode(registering ? 'signIn' : 'register')}
+              />
+              {registering ? null : (
+                <Button kind="link" label={text.forgotPassword} onPress={() => showResetForm(true)} />
+              )}
+              {mockAuthEnabled ? (
+                <Button kind="secondary" label={text.mockSignIn} onPress={() => void session.signInAsMockUser()} />
+              ) : null}
+            </View>
+          )}
         </ScrollView>
       </KeyboardAvoidingView>
       {choosingLanguage ? (
@@ -171,5 +206,6 @@ const local = StyleSheet.create({
   stepNumber: { color: colors.teal, fontSize: 13, fontVariant: ['tabular-nums'], fontWeight: '700' },
   stepTitle: { color: colors.ink, flex: 1, fontSize: 15, fontWeight: '600' },
   form: { gap: 12 },
+  intro: { color: colors.ink, fontSize: 15, lineHeight: 21 },
   appleButton: { height: 56, width: '100%' },
 });

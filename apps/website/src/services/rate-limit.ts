@@ -16,7 +16,11 @@ export const rateLimitRules = {
   passwordRegistration: { namespace: "auth-register-client", limit: 30, windowMs: 60 * minuteMilliseconds },
   passwordLoginClient: { namespace: "auth-login-client", limit: 50, windowMs: 15 * minuteMilliseconds },
   passwordLoginEmail: { namespace: "auth-login-email", limit: 10, windowMs: 15 * minuteMilliseconds },
-  socialLogin: { namespace: "auth-social-client", limit: 60, windowMs: 15 * minuteMilliseconds },
+  // Reset emails: few per address, so nobody can flood an inbox; the network limit stops sweeps across addresses.
+  passwordResetRequestClient: { namespace: "auth-reset-request-client", limit: 20, windowMs: 60 * minuteMilliseconds },
+  passwordResetRequestEmail: { namespace: "auth-reset-request-email", limit: 3, windowMs: 60 * minuteMilliseconds },
+  passwordResetClient: { namespace: "auth-reset-client", limit: 30, windowMs: 15 * minuteMilliseconds },
+  socialLogin:{ namespace: "auth-social-client", limit: 60, windowMs: 15 * minuteMilliseconds },
   menuShareCreation: { namespace: "menu-share-create-user", limit: 50, windowMs: dailyWindowMilliseconds },
   // Roamenu Biz edits, including draft saves. Owners never come near this; it stops runaway clients.
   restaurantChanges: { namespace: "restaurant-change-user", limit: 2_000, windowMs: dailyWindowMilliseconds },

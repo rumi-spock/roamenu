@@ -21,6 +21,12 @@ export const lv: Translation = {
   displayName: 'Jūsu vārds',
   switchToRegister: 'Esat jauns? Izveidojiet kontu',
   switchToSignIn: 'Jums ir konts? Pierakstieties',
+  forgotPassword: 'Aizmirsāt paroli?',
+  resetPasswordIntro: 'Ievadiet e-pasta adresi, un mēs nosūtīsim saiti jaunas paroles izvēlei.',
+  sendResetLink: 'Sūtīt saiti',
+  resetLinkSent:
+    'Ja ir konts ar šo e-pastu, mēs uz to nosūtījām saiti jaunas paroles izvēlei. Pārbaudiet iesūtni un mēstuļu mapi.',
+  backToSignIn: 'Atpakaļ uz pieteikšanos',
   emailRequired: 'Ievadiet savu e-pasta adresi.',
   passwordTooShort: 'Izmantojiet paroli ar vismaz 12 rakstzīmēm.',
   nameLength: 'Ievadiet vārdu ar 2–80 rakstzīmēm.',

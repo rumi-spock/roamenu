@@ -91,21 +91,35 @@ export async function createPasswordAccount(email: string, password: string): Pr
   return { userId: account.userId, email: account.email };
 }
 
-export async function authenticatePasswordAccount(email: string, password: string): Promise<{ userId: string; email: string } | null> {
+export async function findPasswordAccount(email: string): Promise<PasswordAccount | null> {
   const normalisedEmail = normaliseEmail(email);
   const databaseUrl = getDatabaseUrl();
-  let account: PasswordAccount | undefined;
+  if (!databaseUrl) return memoryAccounts.get(normalisedEmail) ?? null;
+  const rows = await getDatabaseClient(databaseUrl)<Array<{ user_id: string; email: string; password_hash: string }>>`
+    SELECT user_id, email, password_hash FROM password_accounts WHERE email = ${normalisedEmail} LIMIT 1
+  `;
+  const row = rows[0];
+  return row ? { userId: row.user_id, email: row.email, passwordHash: row.password_hash } : null;
+}
 
-  if (databaseUrl) {
-    const sql = getDatabaseClient(databaseUrl);
-    const rows = await sql<Array<{ user_id: string; email: string; password_hash: string }>>`
-      SELECT user_id, email, password_hash FROM password_accounts WHERE email = ${normalisedEmail} LIMIT 1
-    `;
-    const row = rows[0];
-    account = row ? { userId: row.user_id, email: row.email, passwordHash: row.password_hash } : undefined;
-  } else {
-    account = memoryAccounts.get(normalisedEmail);
+/** Replaces an account's password hash (password reset). Returns false when the account no longer exists. */
+export async function setPasswordHash(userId: string, passwordHash: string, transaction: DatabaseTransaction | null): Promise<boolean> {
+  if (transaction) {
+    const rows = await transaction`UPDATE password_accounts SET password_hash = ${passwordHash} WHERE user_id = ${userId} RETURNING user_id`;
+    return rows.length > 0;
   }
+  for (const [email, account] of memoryAccounts) {
+    if (account.userId === userId) {
+      memoryAccounts.set(email, { ...account, passwordHash });
+      return true;
+    }
+  }
+  return false;
+}
+
+export async function authenticatePasswordAccount(email: string, password: string): Promise<{ userId: string; email: string } | null> {
+  const databaseUrl = getDatabaseUrl();
+  const account = await findPasswordAccount(email);
 
   if (!account) {
     await verifyPassword(password, await getDummyHash());

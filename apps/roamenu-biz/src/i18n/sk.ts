@@ -21,6 +21,12 @@ export const sk: Translation = {
   displayName: 'Vaše meno',
   switchToRegister: 'Ste tu nový? Vytvorte si účet',
   switchToSignIn: 'Máte účet? Prihláste sa',
+  forgotPassword: 'Zabudli ste heslo?',
+  resetPasswordIntro: 'Zadajte e-mail a pošleme vám odkaz na zvolenie nového hesla.',
+  sendResetLink: 'Poslať odkaz',
+  resetLinkSent:
+    'Ak existuje účet s týmto e-mailom, poslali sme naň odkaz na zvolenie nového hesla. Skontrolujte doručenú poštu aj spam.',
+  backToSignIn: 'Späť na prihlásenie',
   emailRequired: 'Zadajte svoju e-mailovú adresu.',
   passwordTooShort: 'Použite heslo s aspoň 12 znakmi.',
   nameLength: 'Zadajte meno s 2 až 80 znakmi.',

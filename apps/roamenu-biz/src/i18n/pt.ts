@@ -21,6 +21,12 @@ export const pt: Translation = {
   displayName: 'O seu nome',
   switchToRegister: 'É novo? Crie uma conta',
   switchToSignIn: 'Já tem conta? Inicie sessão',
+  forgotPassword: 'Esqueceu-se da palavra-passe?',
+  resetPasswordIntro: 'Introduza o seu email e enviamos-lhe uma ligação para escolher uma nova palavra-passe.',
+  sendResetLink: 'Enviar ligação',
+  resetLinkSent:
+    'Se existir uma conta com este email, enviámos-lhe uma ligação para escolher uma nova palavra-passe. Verifique a caixa de entrada e o spam.',
+  backToSignIn: 'Voltar ao início de sessão',
   emailRequired: 'Introduza o seu email.',
   passwordTooShort: 'Use uma palavra-passe com pelo menos 12 caracteres.',
   nameLength: 'Introduza um nome com 2 a 80 caracteres.',

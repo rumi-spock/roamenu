@@ -7,6 +7,7 @@ import { deleteExpiredMenuShares } from "@/services/menu-share-store";
 import { deleteRestaurantsOwnedBy } from "@/services/restaurant-store";
 import { tokenLifetimeSeconds } from "@/services/mobile-auth-token";
 import { deleteStaleRateLimits } from "@/services/rate-limit";
+import { deleteExpiredPasswordResetTokens } from "@/services/password-reset";
 import { deleteExpiredTokenRevocations } from "@/services/token-revocation-store";
 
 export const runtime = "nodejs";
@@ -28,6 +29,7 @@ export async function GET(request: Request): Promise<NextResponse> {
       menuShares: await deleteExpiredMenuShares(),
       rateLimits: await deleteStaleRateLimits(),
       tokenRevocations: await deleteExpiredTokenRevocations(tokenLifetimeSeconds),
+      passwordResetTokens: await deleteExpiredPasswordResetTokens(),
       // Roamenu Biz: restaurants whose trial or subscription ended 60 days ago (offline for the last 30).
       lapsedRestaurants: await deleteRestaurantsOwnedBy(await lapsedOwners(restaurantLimits.deleteAfterDays)),
     };

@@ -21,6 +21,12 @@ export const nl: Translation = {
   displayName: 'Je naam',
   switchToRegister: 'Nieuw hier? Maak een account',
   switchToSignIn: 'Heb je een account? Log in',
+  forgotPassword: 'Wachtwoord vergeten?',
+  resetPasswordIntro: 'Vul je e-mailadres in en we sturen je een link om een nieuw wachtwoord te kiezen.',
+  sendResetLink: 'Link versturen',
+  resetLinkSent:
+    'Als er een account met dit e-mailadres is, hebben we een link gestuurd om een nieuw wachtwoord te kiezen. Kijk in je inbox en je spammap.',
+  backToSignIn: 'Terug naar inloggen',
   emailRequired: 'Vul je e-mailadres in.',
   passwordTooShort: 'Gebruik een wachtwoord van minstens 12 tekens.',
   nameLength: 'Vul een naam in van 2 tot 80 tekens.',
