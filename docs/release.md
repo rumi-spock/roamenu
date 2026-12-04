@@ -2,7 +2,7 @@
 
 The website and the app are released together. From Phase 2 onwards, Apple sign-in needs a nonce that older app builds don't send.
 
-The order matters: migrate the database, deploy the website, check it, then build and release the app.
+The order matters: deploy the website (which migrates its database), check it, then build and release the app.
 
 ## One-time: point Vercel at this repository
 
@@ -30,12 +30,10 @@ Until Phase 5, Vercel deployed the separate `roamenu-website` repository. The we
   - `MENU_SHARE_TTL_HOURS` is removed if it was set for testing, so the 7-day default applies.
   - `MENU_SCAN_DAILY_GLOBAL_REQUESTS` suits the AI budget.
   - `CORS_ALLOWED_ORIGINS` is set only if a browser client needs the API.
-- [ ] **Migrate the production database before deploying.** The website doesn't create tables itself:
-  ```sh
-  cd apps/website
-  DATABASE_URL='<production URL from Vercel>' npm run db:migrate
-  ```
-  It is safe to run more than once. Run it again whenever a deployment adds a migration (`src/db/migrations.ts`).
+- [ ] **Database migrations run on every deployment.** Vercel runs the website's `vercel-build` script, which runs `npm run db:migrate` against that environment's `DATABASE_URL` and then builds. If a migration fails, the build fails and the previous deployment stays live; the build log says why. A preview without `DATABASE_URL` skips migrations; production without it fails.
+  - The Vercel project's **Build Command** must be left at its default (Settings → Build and Deployment), or `vercel-build` is not used. Node.js must be 22 or newer, since the migration script loads TypeScript directly.
+  - Migrations run before the new code goes live, so the old deployment briefly runs against the new schema: keep migrations additive (new tables and columns), and remove old ones in a later release.
+  - To migrate by hand (for example a database outside Vercel): `cd apps/website && DATABASE_URL='<url>' npm run db:migrate`. It is safe to run more than once.
 - [ ] **Deploy** by merging to `main`.
 - [ ] **Check health:** `GET /api/health` returns `{"ok":true,"problems":[]}`. Otherwise `problems` names what to fix: `auth_secret`, `database_url`, `database_unreachable` or `migrations_pending`.
 - [ ] **Check the cron job:** Vercel → the project → Settings → Cron Jobs lists `/api/cron/cleanup` (daily at 03:00 UTC). After its first run, the logs show `cleanup_completed`.
