@@ -13,7 +13,7 @@ Where to set them:
 | Variable | Local | Production | Purpose |
 |---|---|---|---|
 | `AUTH_SECRET` ✱ | any value | unique random, at least 32 characters (`openssl rand -base64 48`) | Signs sign-in tokens. Changing it signs everyone out |
-| `DATABASE_URL` ✱ (or `POSTGRES_URL`) | optional: data is kept in memory without it | Roamenu's own Postgres database | Storage. Run `npm run db:migrate` after setting it |
+| `DATABASE_URL` ✱ (or `POSTGRES_URL`) | optional: data is kept in memory without it | Roamenu's own Postgres database | Storage. Vercel deployments migrate it before each build (`vercel-build`); elsewhere run `npm run db:migrate` after setting it |
 | `CRON_SECRET` | optional | random (`openssl rand -base64 32`) | Authorises the daily clean-up |
 | `ROAMENU_ENVIRONMENT` | `development` | `production` (Vercel production also counts as production) | Turns on the production checks |
 | `GEMINI_ENABLED`, `GEMINI_API_KEY`, `GEMINI_MODEL` | key needed for real scans | set | Main AI provider; model defaults to `gemini-3.5-flash-lite` |
