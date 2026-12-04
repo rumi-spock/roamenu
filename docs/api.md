@@ -29,7 +29,7 @@ Rejected Google or Apple tokens return `provider_rejected`.
 |---|---|---|
 | `GET /api/profile` | | `{ profile }`: `{ userId, displayName, foodPreferences: [{ id, label }] }`, or `null` |
 | `PUT /api/profile` | `{ displayName, foodPreferences }` | `{ profile }`. Invalid name: `invalid_display_name` |
-| `DELETE /api/profile` | | `{ success: true }`. Deletes the profile, password login and share links, and revokes existing tokens |
+| `DELETE /api/profile` | | `{ success: true }`. Deletes the profile, password login, share links and Roamenu Biz subscription record, and revokes existing tokens. While the account owns a restaurant: `409 owns_restaurants` with `restaurants` (the count); delete the restaurants first |
 
 ## Menu scanning 🔒
 
@@ -40,10 +40,12 @@ Rejected Google or Apple tokens return `provider_rejected`.
   - `language`: the language to translate into. Any language the app offers (`packages/contracts/src/languages.ts`) works; anything else scans into English.
 - **Providers:** when Gemini and OpenAI are both configured, scans alternate between them. A failed scan is not retried with the other provider unless `MENU_SCAN_PROVIDER_FALLBACK_ENABLED=1`; then the other is tried with the time that is left (at least 20 seconds), so the request still finishes within 300 seconds.
 - **Response:** `{ sourceLanguage, currency, currencyEvidence, sections, items }`.
-  - Each item: `{ id, number, priceMinor, originalName, translatedName, pronunciation, description, allergens, tags, section, bounds, isSetMenu?, hasPhoto? }`.
+  - Each item: `{ id, number, priceMinor, originalName, translatedName, pronunciation, description, allergens, tags, section, bounds, isSetMenu?, hasPhoto?, photoQuery? }`.
   - `tags` lists what the dish contains, as codes from `dietaryTags` in `packages/contracts/src/dietary.ts`: the 14 EU allergens, plus `meat`, `pork`, `beef`, `poultry` and `alcohol`. The AI picks them; the apps match food preferences against them. Data from before December 2026 has no `tags`.
   - `allergens` are names for the tags in the scan language, written by the server, for older app builds and the shared-menu page. Apps that know `tags` show the tags in their own language instead.
   - `isSetMenu: true` marks a set menu (one price for several courses). It comes before its dishes, which have `priceMinor: null` unless the menu prints a supplement. The field is left out for ordinary dishes, and data from before December 2026 doesn't have it.
+  - `sections` are the menu's headings in the scan language. When the AI leaves headings in a script the scan language doesn't use (for example 热菜篇 on an English scan), the server translates just those in one small text request to the same provider; if that fails, the headings stay as scanned (`menu-heading-repair.ts`).
+  - `photoQuery` is a short image-search phrase for the dish (for example `pizza diavola salame`), used by the photo button and link instead of the bare name. Without it (data from before December 2026), they search for the name plus its section heading (`dishPhotoQuery` in `packages/contracts`).
   - `bounds` is the dish's position on the photo, as fractions of its width and height, or `null`.
   - `currency` is only set when the menu visibly shows it; `currencyEvidence` is the symbol or code that proves it.
 
@@ -69,6 +71,47 @@ Failed scans don't count towards the user's limit.
 | `POST /api/menu-shares` 🔒 | Body: `{ sourceLanguage, currency, sections, items }` (items without `bounds`). Returns `201 { shareId }`. At most 512 KB (`menu_too_large`). Over 500 items, or otherwise invalid: `invalid_menu`. 50 per user per day (`rate_limited`) |
 | `GET /api/menu-shares/:shareId` | `{ menu }`, or `not_found` once expired (7 days) |
 | `GET /menu/:shareId` | The web page for a shared link: the whole menu, grouped by heading, with prices in the viewer's locale and an "Open in Roamenu" button. Expired or unknown links show a friendly page with status `404`. Never indexed by search engines |
+| `GET /r/:restaurantId` | A restaurant's public menu (Roamenu Biz), opened from its QR code; `/r/:restaurantId/:slug` is the readable form. `?lang=` and `?menu=` pick the language and menu. Unknown restaurants, and those whose subscription ended over 30 days ago, show "Menu not available" with status `404`. Indexed by search engines. See [restaurants.md](restaurants.md#guest-page) |
+
+## Restaurants (Roamenu Biz) 🔒
+
+Used by the Roamenu Biz owner app; see [restaurants.md](restaurants.md). Types are in `packages/contracts/src/restaurant.ts`. A restaurant of another account answers `404 not_found`, as if it didn't exist.
+
+Routes marked ✎ change something, so they need a trial or subscription (`402 subscription_required`, with the account's `access`) and count toward the change limit. Reading and deleting a restaurant work without a subscription.
+
+| Route | Body | Response |
+|---|---|---|
+| `GET /api/restaurants` | | `{ restaurants, access }` |
+| `POST /api/restaurants` ✎ | `{ name, sourceLanguage, currency?, guestLanguages? }` | `201 { restaurant, access }`. The account's first restaurant starts its one-month trial; an account gets one trial, ever. Without `guestLanguages`, every language the plan allows. One restaurant per account (`409 restaurant_limit_reached`) |
+| `GET /api/restaurants/:id` | | `{ restaurant, menus, access, usage }`. `usage`: `{ periodEndsAt, uploadsUsed, uploadsLimit, editsUsed, editsLimit, languageChangesUsed, languageChangesLimit }` for the trial or billing month (from the store's last renewal) |
+| `PATCH /api/restaurants/:id` ✎ | any of `{ name, currency, guestLanguages }` | `{ restaurant }`. `sourceLanguage` can't change. More guest languages than the plan allows: `language_limit_reached` with `limit`. Each language added counts as a language change (2 a month; removing is free): `429 language_change_limit_reached` with `limit` and `remaining`. After a downgrade, guests, Sync and publishing use only the first languages the plan allows, until the owner chooses |
+| `DELETE /api/restaurants/:id` | | `{ success: true }`. Deletes its menus and drafts too |
+| `GET /api/restaurants/:id/menus` | | `{ menus }`, in order |
+| `POST /api/restaurants/:id/menus` ✎ | `{ name }` | `201 { menu }`, empty, after the others. At most 20 (`409 menu_limit_reached`) |
+| `PUT /api/restaurants/:id/menus` ✎ | `{ menuIds }` | `{ menus }`. Sets the order; must list every menu once |
+| `PATCH /api/restaurants/:id/menus/:menuId` ✎ | `{ name }` | `{ menu }` |
+| `DELETE /api/restaurants/:id/menus/:menuId` ✎ | | `{ success: true }` |
+| `GET /api/restaurants/:id/menus/:menuId/draft` | | `{ menu, draft }` |
+| `PUT /api/restaurants/:id/menus/:menuId/draft` ✎ | `{ sections: [{ id, name }], items: [{ id, sectionId, number, priceMinor, name, description, tags, isSetMenu? }] }` | `{ menu, draft }`. The whole draft, in the restaurant's language and in display order. IDs (letters, digits, `-`, `_`; up to 64; not starting with `_`, which is reserved) must be unique across sections and items and stay the same across saves, because translations are stored by ID. Invalid: `invalid_menu`. At most 512 KB |
+| `POST /api/restaurants/:id/menus/:menuId/scan` ✎ | Multipart: `menu` (one page: JPEG, PNG or WebP; or a PDF), `uploadId?`, `mode?` (`replace` or `append`) | `{ menu, draft, uploadId, pagesLeft, addedItems, usage }`. Reads the page in the restaurant's own language into the draft: a new upload replaces the menu (or adds to it with `append`) and uses one upload (`429 scan_allowance_used`, with `limit`, when none are left). Send `uploadId` to add up to 10 pages to the same upload within an hour, for free (`409 upload_expired` after that). Failed scans give the upload back. A PDF (up to 10 pages and 4 MB) is a whole upload by itself: every page is scanned at once, `uploadId` is ignored, `pagesLeft` is 0, and the answer adds `failedPages` (page numbers that couldn't be read; when none could, the scan error is returned). Scan errors as in [Menu scanning](#menu-scanning-) |
+| `POST /api/restaurants/:id/import` ✎ | Multipart: `menu` (a PDF, up to 10 pages and 4 MB), `name?` (the menu's name if the PDF holds one menu; the app sends the file name) | `{ menus, addedItems, failedPages, usage }`. Creates new menus from the PDF, one per menu it holds (food, drinks, a set menu…), as drafts to check. Uses one upload. When the restaurant has no room for them all, or the AI can't tell them apart, everything goes into one menu; `409 menu_limit_reached` when it has no room at all. Takes up to a few minutes |
+| `GET /api/restaurants/:id/menus/:menuId/translations` | | `{ languages, entries, toTranslate, editsNeeded, needsReview }`: every translation by entry ID (`_menu` for the menu name) and language, with `origin` (`ai` or `owner`) and `state` (`current`, `outdated`, or `needs_review` for the owner's own translation of older text) |
+| `PUT /api/restaurants/:id/menus/:menuId/translations/:entryId/:language` ✎ | `{ name, description?, pronunciation? }` | `{ translation }`. The owner's translation, which Sync never replaces. Saving it unchanged confirms one that needs review. Uses nothing |
+| `DELETE /api/restaurants/:id/menus/:menuId/translations/:entryId/:language` ✎ | | `{ success: true }`. Back to AI: the next Sync translates it again, for free |
+| `POST /api/restaurants/:id/menus/:menuId/sync` ✎ | | `{ translatedLanguages, failedLanguages, charged, edits, usage }`. Translates whatever is out of date into the guest languages. Each changed dish, heading or menu name is one edit; a change bigger than the edits left uses one upload instead (`429 edit_allowance_used`, with `needed` and `remaining`, when neither is enough). Dishes a scan added, new guest languages and retries of failed languages are free. All languages failed: `502 translation_failed`, and nothing is used. Takes up to a few minutes for a long menu |
+| `POST /api/restaurants/:id/menus/:menuId/publish` ✎ | | `{ menu, publishedAt }`. Guests see the draft as it is now, until the next publish. A draft without dishes: `invalid_menu` | Includes the current translations; anything out of date shows guests the original
+
+`access` is `{ status, plan, guestLanguageLimit, endsAt, periodStartsAt }`. `status` is `none` (no trial yet), `trial`, `active`, `grace` (ended under 30 days ago: guest pages stay online, nothing can change) or `offline` (guest pages offline; the restaurant is deleted 60 days after the end).
+
+## Roamenu Biz subscriptions
+
+Bought in the app through the App Store or Google Play with RevenueCat; our user ID is RevenueCat's app user ID. The server never takes the app's word for a purchase: it reads the subscriber from RevenueCat's API (`GET /v1/subscribers/:id`) and records the product paid furthest ahead (refunds end it at once). Products: `roamenu_biz_10_monthly`, `roamenu_biz_20_monthly`, `roamenu_biz_all_monthly` (`subscriptionProducts` in `packages/contracts`).
+
+| Route | Notes |
+|---|---|
+| `POST /api/webhooks/revenuecat` | Called by RevenueCat with `Authorization: <REVENUECAT_WEBHOOK_AUTH>` (`401` otherwise). Reads back every account the event names (including both sides of a transfer). `503` until `REVENUECAT_SECRET_API_KEY` is set, `500` on failure, so RevenueCat retries |
+| `POST /api/account/subscription/refresh` 🔒 | `{ access, usage }`. The app calls it after a purchase or restore, so the plan works before the webhook arrives. `503 service_unavailable` until the store is set up |
+| `POST /api/account/subscription/mock` 🔒 | Development only (`ROAMENU_MOCK_AUTH=1`, never in production): `{ plan }` gives a month of that plan, `{ plan: null }` ends it. Otherwise `404` |
 
 ## Other routes
 
@@ -76,7 +119,7 @@ Failed scans don't count towards the user's limit.
 |---|---|
 | `GET /api/health` | `{ ok, problems }`. `problems` can include `auth_secret`, `database_url`, `database_unreachable` and `migrations_pending`. Returns `503` when any are present |
 | `GET /api/mobile/translations/:language` | Text packs for older app builds (see `apps/website/src/services/mobile-page-translation-packs.ts`) |
-| `GET /api/cron/cleanup` | Called daily by Vercel Cron with `Authorization: Bearer <CRON_SECRET>`; deletes expired shares, old rate-limit records and token revocations |
+| `GET /api/cron/cleanup` | Called daily by Vercel Cron with `Authorization: Bearer <CRON_SECRET>`; deletes expired shares, old rate-limit records, token revocations, and Roamenu Biz restaurants whose trial or subscription ended 60 days ago |
 
 ## Error codes
 
@@ -97,13 +140,27 @@ Defined in `packages/contracts/src/api.ts`. The app's translations live in `apps
 | `mobile_app_required` | Scanning called without `X-Client: mobile` |
 | `invalid_image`, `image_too_large` | Upload problems |
 | `menu_too_large` | Too large to scan in one go, or to share |
-| `invalid_menu` | A shared menu failed validation |
+| `invalid_menu` | A shared menu or a Roamenu Biz draft failed validation |
 | `invalid_language` | A malformed language code |
 | `not_found` | Unknown or expired share, or a disabled route |
 | `service_unavailable` | Not configured (for example, no AI provider) |
 | `scan_failed` | The AI provider failed |
 | `scan_timed_out` | The AI provider did not finish in time, usually a very long menu |
 | `server_error` | Anything unexpected; details are in the logs |
+| `invalid_restaurant` | A restaurant or menu name, language, currency or order failed validation |
+| `subscription_required` | Roamenu Biz: the trial or subscription has ended, or the account had its trial already |
+| `restaurant_limit_reached` | Roamenu Biz: one restaurant per account |
+| `menu_limit_reached` | Roamenu Biz: 20 menus per restaurant |
+| `language_limit_reached` | Roamenu Biz: more guest languages than the plan allows; includes `limit` |
+| `owns_restaurants` | Account deletion while the account owns a restaurant |
+| `scan_allowance_used` | Roamenu Biz: no menu uploads left this month; includes `limit` |
+| `edit_allowance_used` | Roamenu Biz: not enough edits or uploads left to translate the changes; includes `needed` and `remaining` |
+| `upload_expired` | Roamenu Biz: adding a page to an upload that ended (over an hour old, 10 pages, or another scan started) |
+| `translation_failed` | Roamenu Biz: every language failed to translate; nothing was used |
+| `language_change_limit_reached` | Roamenu Biz: this month's language changes are used; includes `limit` and `remaining` |
+| `invalid_pdf` | Roamenu Biz: not a PDF, or a damaged or password-protected one |
+| `pdf_too_long` | Roamenu Biz: more pages than one upload allows; includes `limit` and `pages` |
+| `pdf_too_large` | Roamenu Biz: the PDF is over the upload size limit; includes `limit` (in MB) |
 
 ## Rate limits
 
@@ -115,5 +172,6 @@ Defined in `packages/contracts/src/api.ts`. The app's translations live in `apps
 | Email sign-ins | 50 per 15 minutes per network, and 10 per 15 minutes per email address |
 | Google and Apple sign-ins | 60 per 15 minutes per network |
 | Share links | 50 per user per day |
+| Roamenu Biz changes | 2,000 per user per day, including draft saves |
 
 Scans have no per-network limit, because diners on restaurant, hotel or mobile networks share public IP addresses. Network limits use the client IP address, which is hashed before it is stored.

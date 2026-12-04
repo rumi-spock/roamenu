@@ -12,7 +12,7 @@ import {
   translateMenuSection,
   type MenuItem,
 } from '../src/menu-domain';
-import { dishImageSearchUrl, preferenceCategories, type PreferenceCategory } from '@roamenu/contracts';
+import { dishImageSearchUrl, dishPhotoQuery, preferenceCategories, type PreferenceCategory } from '@roamenu/contracts';
 import { dietaryLabels } from '@roamenu/shared-utils/dietary-labels';
 import { extractSharedMenuId } from '../src/shared-menu-link';
 
@@ -189,5 +189,18 @@ describe('dish photo links', () => {
       'https://www.google.com/search?tbm=isch&q=%E8%B1%9A%E9%AA%A8%E3%83%A9%E3%83%BC%E3%83%A1%E3%83%B3&hl=es',
     );
     expect(dishImageSearchUrl(' Fish & chips ')).toBe('https://www.google.com/search?tbm=isch&q=Fish%20%26%20chips');
+  });
+
+  it("searches for the scan's photo phrase, or else the name with its section heading", () => {
+    const sections = ['Pizzas', 'Drinks'];
+    expect(
+      dishPhotoQuery({ originalName: 'Diavola', photoQuery: ' pizza diavola salame ', section: 0 }, sections),
+    ).toBe('pizza diavola salame');
+    expect(dishPhotoQuery({ originalName: 'Diavola', section: 0 }, sections)).toBe('Diavola Pizzas');
+    expect(dishPhotoQuery({ originalName: 'Diavola', photoQuery: '  ', section: 0 }, sections)).toBe('Diavola Pizzas');
+    // No heading, an unknown index, or a heading the name already contains add nothing.
+    expect(dishPhotoQuery({ originalName: 'Regina', section: null }, sections)).toBe('Regina');
+    expect(dishPhotoQuery({ originalName: 'Regina', section: 7 }, sections)).toBe('Regina');
+    expect(dishPhotoQuery({ originalName: 'Pizzas del día', section: 0 }, sections)).toBe('Pizzas del día');
   });
 });

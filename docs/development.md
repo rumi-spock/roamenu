@@ -52,9 +52,12 @@ npx expo start --clear          # daily development once the build is installed
 
 **Does a local build replace the installed app?**
 - Expo Go is a separate app and is never affected.
-- A local build uses the same app ID (`com.roamenu.app`) as Expo cloud builds, so it replaces them.
-- On Android you must uninstall the existing copy first, because Expo's builds use a different signing key. That clears the app's data.
-- To keep both side by side, give development builds their own app ID (for example `com.roamenu.app.dev`), as in the app-variants guide below.
+- Debug builds (`npx expo run:ios`, `npx expo run:android`, and EAS's `development` profile) are a separate app, **Roamenu Dev** (`com.roamenu.app.dev`). They install beside the released app and keep their own sign-in and data.
+  - Set in the Debug configuration of `ios/Roamenu.xcodeproj` (`PRODUCT_BUNDLE_IDENTIFIER`, `ROAMENU_DISPLAY_NAME`) and by `applicationIdSuffix '.dev'` plus `src/debug*/res/values/strings.xml` on Android.
+  - Google and Apple sign-in don't work in Roamenu Dev, because their tokens are tied to `com.roamenu.app`. Use email sign-in, or mock sign-in against a local server.
+  - On iOS, Roamenu Dev is signed with `ios/Roamenu/RoamenuDev.entitlements`, which leaves out Sign in with Apple, so Xcode can sign it with the team's wildcard profile and no App ID needs registering. The app hides the Apple button in debug builds (`appleSignInEnabled` in `src/config.ts`).
+  - Both apps register the `roamenu://` link scheme, so the phone may open shared links in either one.
+- Release builds (`--configuration Release`, `--variant release`, EAS `preview` and `production`) are `com.roamenu.app` and replace the installed store or TestFlight app. On Android you must uninstall the existing copy first, because Expo's builds use a different signing key. That clears the app's data.
 
 **Connecting to production or a preview deployment**
 - The server comes from `EXPO_PUBLIC_API_URL`, read from `.env` files when the JavaScript is bundled. This works the same in Expo Go and development builds.
@@ -84,6 +87,21 @@ keytool -genkeypair -v -keystore apps/roamenu/android/app/debug.keystore -storep
 
 **After pulling changes to native code** (`ios/`, `android/`, `app.json` or a new native package): run `cd apps/roamenu/ios && pod install`, then rebuild with `npx expo run:ios --device`.
 
+**Roamenu Biz (`apps/roamenu-biz`) development and release apps.** Like the consumer app, a development build installs beside the released one:
+- `app.config.ts` picks the app from `APP_VARIANT`. Only `APP_VARIANT=release`, set by the `preview` and `production` profiles in `eas.json`, gives **Roamenu Biz** (`com.roamenu.biz`, link scheme `roamenu-biz://`).
+- Everything else, including `npx expo run:ios`, `npx expo run:android` and the EAS `development` profile, gives **Roamenu Biz Dev** (`com.roamenu.biz.dev`, `roamenu-biz-dev://`).
+- This app has no committed native folders: Expo generates them from the config. After switching variants locally, regenerate them with `npx expo prebuild --clean`.
+- Google and Apple sign-in will be tied to the release ID, so use email sign-in in Roamenu Biz Dev.
+- `ios/` and `android/` are ignored by git. If a build fails with "The sandbox is not in sync with the Podfile.lock", or `pod install` stopped part-way, regenerate them: `npx expo prebuild --clean --platform ios`.
+- `react-native-purchases` (RevenueCat) is pinned to 11.1.1: from 12.0.0 it needs a `PurchasesHybridCommon` 21.x pod that isn't published on CocoaPods yet (checked 2026-12-03), so `pod install` fails. Before upgrading, check that the version in its `RNPurchases.podspec` is listed by `pod trunk info PurchasesHybridCommon`.
+
+**Running Roamenu Biz locally with mock sign-in.**
+1. Start the website with mock sign-in on: `ROAMENU_MOCK_AUTH=1 npm run website` (or set it in `apps/website/.env.local`).
+2. Copy `apps/roamenu-biz/.env.example` to `.env.local`, which has `EXPO_PUBLIC_MOCK_AUTH=1`.
+3. Run `npx expo run:ios` (or `run:android`) in `apps/roamenu-biz`. Roamenu Biz Dev shows "Sign in as a test user".
+- Release builds never show the button, and the server refuses mock sign-in when `NODE_ENV` is `production`, whatever the settings say. A test checks this.
+- Scanning and Sync call the AI providers configured for the website (`GEMINI_API_KEY`, `OPENAI_API_KEY`), so they cost money even locally.
+
 ## Checks
 
 Run everything from the root with `npm run check`, or per project:
@@ -91,7 +109,7 @@ Run everything from the root with `npm run check`, or per project:
 | Project | Commands |
 |---|---|
 | `apps/roamenu` | `npm run type-check`, `npm run lint`, `npm run format:check` (`npm run format` fixes formatting), `npm test` |
-| `apps/restaurant-owner` | `npm run type-check`, `npm run lint`, `npm run format:check` |
+| `apps/roamenu-biz` | `npm run type-check`, `npm run lint`, `npm run format:check`, `npm test` |
 | `apps/website` | `npm run type-check`, `npm run lint`, `npm test`, `npm run build` |
 
 `.github/workflows/ci.yml` runs the same checks on every pull request and on pushes to `main`. In CI, the website's tests also run against a real Postgres database.

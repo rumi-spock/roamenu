@@ -10,7 +10,7 @@ The product name is provisional.
 |---|---|
 | `apps/roamenu` | The consumer app (Expo / React Native, iOS and Android) |
 | `apps/website` | The website and API (Next.js on Vercel): sign-in, profiles, menu scanning, share links, shared-menu pages, legal pages |
-| `apps/restaurant-owner` | An early app for restaurant owners (configuration only so far) |
+| `apps/roamenu-biz` | Roamenu Biz, the app for restaurant owners: their menus, translated for guests (see `docs/restaurants.md`) |
 | `packages/contracts` | Types, validation, language lists and error codes shared by the website and apps |
 | `packages/shared-utils` | App text in 32 languages, language options and brand colours |
 | `docs/` | Architecture, API, environment, development and release guides, and the roadmap |

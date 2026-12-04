@@ -134,6 +134,22 @@ describe("menu scan bounds", () => {
     expect(shared.items[1]).not.toHaveProperty("isSetMenu");
   });
 
+  it("asks for a photo search phrase and keeps it in shares", () => {
+    expect(menuResponseJsonSchema().properties.items.items.required).toContain("photoQuery");
+    expect(menuPrompt("en")).toContain("PHOTO SEARCH RULE");
+    const result = normaliseMenuPayload({
+      items: [
+        { originalName: "Diavola", translatedName: "Diavola", photoQuery: " pizza diavola salame ", section: 0 },
+        { originalName: "Regina", translatedName: "Regina", photoQuery: "", section: 0 },
+      ],
+    });
+    expect(result.items[0].photoQuery).toBe("pizza diavola salame");
+    expect(result.items[1]).not.toHaveProperty("photoQuery");
+    const shared = normaliseMenu({ ...menu, items: [{ ...menu.items[0], photoQuery: "x".repeat(500) }, { ...menu.items[0], id: "2", photoQuery: 3 }] });
+    expect(shared.items[0].photoQuery).toHaveLength(120);
+    expect(shared.items[1]).not.toHaveProperty("photoQuery");
+  });
+
   it("asks for tags from the fixed list and writes allergen names from them", () => {
     expect(menuResponseJsonSchema().properties.items.items.required).toContain("tags");
     expect(menuResponseJsonSchema().properties.items.items.required).not.toContain("allergens");

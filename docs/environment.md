@@ -23,7 +23,7 @@ Where to set them:
 | `MENU_SCAN_ENABLED` | `1` | `1` | Set to `0` to switch scanning off immediately |
 | `MENU_SCAN_DAILY_USER_REQUESTS` | 15 | 15 | Successful scans per user per day |
 | `MENU_SCAN_DAILY_GLOBAL_REQUESTS` | 2000 | to suit the budget | Successful scans per day across all users |
-| `MENU_SCAN_MAX_UPLOAD_BYTES` | 4194304 | at most 4 MB | Vercel rejects bodies over 4.5 MB |
+| `MENU_SCAN_MAX_UPLOAD_BYTES` | 4194304 | at most 4 MB | Vercel rejects bodies over 4.5 MB. Also limits Roamenu Biz PDF uploads; the app checks 4 MB before uploading (`apps/roamenu-biz/src/pdf.ts`) |
 | `MENU_SCAN_MAX_OUTPUT_TOKENS` | 8192 | 8192 | AI output budget per scan |
 | `MENU_SCAN_IMAGE_BOUNDS_ENABLED` | `1` | `1` | Ask the AI for dish positions (the app's "On image" view); `0` saves output tokens |
 | `MENU_SHARE_TTL_HOURS` | 168 | 168 | How long share links last |
@@ -32,7 +32,10 @@ Where to set them:
 | `NEXT_PUBLIC_ROAMENU_APP_SCHEME` | `roamenu` | `roamenu` | Deep-link scheme used by the "Open in app" button |
 | `NEXT_PUBLIC_IOS_APP_STORE_URL`, `NEXT_PUBLIC_ANDROID_PLAY_STORE_URL` | empty | the store pages, once published | Install links on shared-menu pages |
 | `CORS_ALLOWED_ORIGINS` | e.g. `http://localhost:8081` for Expo web | usually empty | Browser origins allowed to call the API |
-| `ROAMENU_MOCK_AUTH` | `1` if wanted | never | Enables `/api/mobile-auth/mock` |
+| `ROAMENU_MOCK_AUTH` | `1` if wanted | never | Enables `/api/mobile-auth/mock` and `/api/account/subscription/mock` (test plans for Roamenu Biz). Both are refused when `NODE_ENV` is `production`, whatever this says |
+| `REVENUECAT_SECRET_API_KEY` | optional | RevenueCat secret API key (Project settings > API keys) | Roamenu Biz: the server reads subscriptions from RevenueCat. Without it, the webhook answers `503` (RevenueCat retries) and purchases aren't recorded |
+| `REVENUECAT_WEBHOOK_AUTH` | optional | random (`openssl rand -base64 32`), also entered in RevenueCat's webhook settings as the authorization header | Authorises `POST /api/webhooks/revenuecat` |
+| `REVENUECAT_ALLOW_SANDBOX` | ignored (sandbox always counts) | `1` while a version is in App Review or tested through TestFlight against production, otherwise `0` | Whether sandbox purchases count in production |
 | `ROAMENU_DEBUG` | `1` if wanted | ignored | Extra debug logging |
 
 Vercel sets `VERCEL_ENV` itself.
@@ -48,6 +51,13 @@ Vercel sets `VERCEL_ENV` itself.
 
 In development, Expo reads `.env.development.local` before `.env.local`. Release builds read `.env.production.local`.
 
-## Restaurant-owner app (`apps/restaurant-owner`)
+## Roamenu Biz app (`apps/roamenu-biz`)
 
-`EXPO_PUBLIC_API_URL` and `EXPO_PUBLIC_PUBLIC_SITE_URL`, as in the consumer app. The app doesn't use them yet.
+Roamenu Biz. Copy `.env.example` to `.env.local` for development; builds take their values from `eas.json`.
+
+| Variable | Local | Builds (`eas.json`) | Purpose |
+|---|---|---|---|
+| `EXPO_PUBLIC_API_URL` | `http://<your computer's address>:3001` | `https://roamenu.vercel.app` | The API. The app shows a setup message when it is missing |
+| `EXPO_PUBLIC_PUBLIC_SITE_URL` | same as the API, or production | `https://roamenu.com` (the default in `src/config.ts` when unset) | Where guests open menus; QR codes point here, and printed codes last, so keep it on the real domain |
+| `EXPO_PUBLIC_MOCK_AUTH`, `EXPO_PUBLIC_MOCK_USER_NAME` | `1` to show "Sign in as a test user" and test plans | not set | Development builds only; needs `ROAMENU_MOCK_AUTH=1` on the website |
+| `EXPO_PUBLIC_REVENUECAT_IOS_KEY`, `EXPO_PUBLIC_REVENUECAT_ANDROID_KEY` | optional (a RevenueCat Test Store key works in development builds) | the public app-specific SDK keys from RevenueCat | Store subscriptions. Without them the subscription screen says subscriptions aren't available. Never ship a Test Store key: release builds stop on purpose when they find one |

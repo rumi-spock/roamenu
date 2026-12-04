@@ -3,6 +3,7 @@ import { corsJson, corsOptions } from "@/lib/cors";
 import { getRequestId, logError } from "@/lib/observability";
 import { deleteUserAccount } from "@/services/account-deletion";
 import { authenticateMobileRequest } from "@/services/mobile-auth-token";
+import { countOwnedRestaurants } from "@/services/restaurant-store";
 import { getUserProfile, InvalidProfileError, saveUserProfile } from "@/services/user-profile-store";
 
 async function getUserId(request: Request): Promise<string | null> {
@@ -45,6 +46,10 @@ export async function DELETE(request: Request): Promise<Response> {
   if (!userId) return authenticationRequired(request);
 
   try {
+    const ownedRestaurants = await countOwnedRestaurants(userId);
+    if (ownedRestaurants > 0) {
+      return apiError(request, 409, "owns_restaurants", "Delete your restaurants in Roamenu Biz before deleting your account.", { restaurants: ownedRestaurants });
+    }
     await deleteUserAccount(userId);
     return corsJson(request, { success: true });
   } catch (error: unknown) {

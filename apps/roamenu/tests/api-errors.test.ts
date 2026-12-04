@@ -19,6 +19,7 @@ const specificCodes = [
   'image_too_large',
   'menu_too_large',
   'not_found',
+  'owns_restaurants',
   'service_unavailable',
   networkErrorCode,
 ];

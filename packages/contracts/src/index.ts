@@ -4,3 +4,4 @@ export * from './api';
 export * from './dietary';
 export * from './languages';
 export * from './menu';
+export * from './restaurant';

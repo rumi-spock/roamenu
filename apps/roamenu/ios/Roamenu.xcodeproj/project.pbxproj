@@ -384,7 +384,7 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CLANG_ENABLE_MODULES = YES;
-				CODE_SIGN_ENTITLEMENTS = Roamenu/Roamenu.entitlements;
+				CODE_SIGN_ENTITLEMENTS = Roamenu/RoamenuDev.entitlements;
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
@@ -408,7 +408,8 @@
 					"-lc++",
 				);
 				OTHER_SWIFT_FLAGS = "$(inherited) -D EXPO_CONFIGURATION_DEBUG";
-				PRODUCT_BUNDLE_IDENTIFIER = com.roamenu.app;
+				ROAMENU_DISPLAY_NAME = "Roamenu Dev";
+				PRODUCT_BUNDLE_IDENTIFIER = com.roamenu.app.dev;
 				PRODUCT_NAME = Roamenu;
 				PROVISIONING_PROFILE_SPECIFIER = "";
 				SWIFT_OBJC_BRIDGING_HEADER = "Roamenu/Roamenu-Bridging-Header.h";
@@ -444,6 +445,7 @@
 					"-lc++",
 				);
 				OTHER_SWIFT_FLAGS = "$(inherited) -D EXPO_CONFIGURATION_RELEASE";
+				ROAMENU_DISPLAY_NAME = Roamenu;
 				PRODUCT_BUNDLE_IDENTIFIER = com.roamenu.app;
 				PRODUCT_NAME = Roamenu;
 				PROVISIONING_PROFILE_SPECIFIER = "";

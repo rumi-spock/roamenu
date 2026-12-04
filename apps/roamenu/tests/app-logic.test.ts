@@ -103,6 +103,16 @@ describe('saved scans', () => {
     expect(scan?.items[1]).not.toHaveProperty('isSetMenu');
   });
 
+  it('keeps the photo search phrase, which older scans lack', () => {
+    const items = [
+      { originalName: 'Diavola', translatedName: 'Diavola', photoQuery: 'pizza diavola salame' },
+      { originalName: 'Regina', translatedName: 'Regina' },
+    ];
+    const scan = parseSavedScan(JSON.stringify({ version: 3, items, pages: [] }));
+    expect(scan?.items[0].photoQuery).toBe('pizza diavola salame');
+    expect(scan?.items[1]).not.toHaveProperty('photoQuery');
+  });
+
   it('ignores missing, corrupt, or empty scans', () => {
     expect(parseSavedScan(null)).toBeNull();
     expect(parseSavedScan('{not json')).toBeNull();

@@ -55,7 +55,7 @@ Until Phase 5, Vercel deployed the separate `roamenu-website` repository. The we
 - [ ] Builds use the committed `ios/` and `android/` folders. A change in `app.json` needs the matching native change; there is no prebuild step.
 - [ ] Testers must install the new build. Builds from before Phase 1 lack secure storage, and builds from before Phase 2 can't use Apple sign-in.
 
-## Restaurant-owner app
+## Roamenu Biz app
 
 - Not released yet.
-- Run `eas init` in `apps/restaurant-owner` once. It creates the project in your Expo account and adds the project ID to `app.json`.
+- Run `eas init` in `apps/roamenu-biz` once. It creates the project in your Expo account and adds the project ID to `app.json`.

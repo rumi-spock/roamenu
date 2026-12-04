@@ -54,7 +54,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        app: [roamenu, restaurant-owner]
+        app: [roamenu, roamenu-biz]
     defaults:
       run:
         working-directory: apps/${{ matrix.app }}
@@ -69,5 +69,4 @@ jobs:
       - run: npm run type-check
       - run: npm run lint
       - run: npm run format:check
-      - if: matrix.app == 'roamenu'
-        run: npm test
+      - run: npm test
