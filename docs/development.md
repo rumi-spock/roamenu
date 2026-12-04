@@ -55,6 +55,7 @@ npx expo start --clear          # daily development once the build is installed
 - Debug builds (`npx expo run:ios`, `npx expo run:android`, and EAS's `development` profile) are a separate app, **Roamenu Dev** (`com.roamenu.app.dev`). They install beside the released app and keep their own sign-in and data.
   - Set in the Debug configuration of `ios/Roamenu.xcodeproj` (`PRODUCT_BUNDLE_IDENTIFIER`, `ROAMENU_DISPLAY_NAME`) and by `applicationIdSuffix '.dev'` plus `src/debug*/res/values/strings.xml` on Android.
   - Google and Apple sign-in don't work in Roamenu Dev, because their tokens are tied to `com.roamenu.app`. Use email sign-in, or mock sign-in against a local server.
+  - On iOS, Roamenu Dev is signed with `ios/Roamenu/RoamenuDev.entitlements`, which leaves out Sign in with Apple, so Xcode can sign it with the team's wildcard profile and no App ID needs registering. The app hides the Apple button in debug builds (`appleSignInEnabled` in `src/config.ts`).
   - Both apps register the `roamenu://` link scheme, so the phone may open shared links in either one.
 - Release builds (`--configuration Release`, `--variant release`, EAS `preview` and `production`) are `com.roamenu.app` and replace the installed store or TestFlight app. On Android you must uninstall the existing copy first, because Expo's builds use a different signing key. That clears the app's data.
 

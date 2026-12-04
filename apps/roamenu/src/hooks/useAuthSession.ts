@@ -7,7 +7,7 @@ import { useEffect, useEffectEvent, useState } from 'react';
 import { Platform } from 'react-native';
 import { apiErrorMessage } from '../api-errors';
 import { validatePasswordForm, type PasswordAuthMode, type PasswordForm } from '../auth-form';
-import { api, googleConfig, mockAuthEnabled, mockUserName } from '../config';
+import { api, appleSignInEnabled, googleConfig, mockAuthEnabled, mockUserName } from '../config';
 import { clearAuthToken, loadAuthToken, saveAuthToken, type SignInResult, type UserProfile } from '../menu-api';
 import type { AppText } from '@roamenu/shared-utils/app-text';
 
@@ -52,11 +52,14 @@ export function useAuthSession(language: SharedLanguage, text: AppText, onSigned
       .finally(() => {
         if (active) setReady(true);
       });
-    void AppleAuthentication.isAvailableAsync()
-      .then((available) => {
-        if (active) setAppleAvailable(available);
-      })
-      .catch(() => undefined);
+    // Roamenu Dev can't use Sign in with Apple, so it never offers the button.
+    if (appleSignInEnabled) {
+      void AppleAuthentication.isAvailableAsync()
+        .then((available) => {
+          if (active) setAppleAvailable(available);
+        })
+        .catch(() => undefined);
+    }
     return () => {
       active = false;
     };
