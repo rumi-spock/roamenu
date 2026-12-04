@@ -215,7 +215,8 @@ export const styles = StyleSheet.create({
   originalRow: { alignItems: 'center', flexDirection: 'row', gap: 4 },
   originalName: { color: colors.muted, flexShrink: 1, fontSize: 14 },
   pronunciation: { fontStyle: 'italic' },
-  speakerButton: { alignItems: 'center', height: 24, justifyContent: 'center', width: 22 },
+  // The speaker drawing fills only the middle half of its square, so it is drawn larger than the photo icon.
+  speakerButton: { alignItems: 'center', height: 26, justifyContent: 'center', width: 28 },
   dishDescription: { color: colors.inkSoft, fontSize: 14.5, lineHeight: 21, marginTop: 2 },
   warning: { color: colors.danger, fontSize: 14, fontWeight: '700', marginTop: 2 },
   chips: { alignItems: 'center', flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 6 },

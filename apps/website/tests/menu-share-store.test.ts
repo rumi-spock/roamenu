@@ -106,6 +106,12 @@ describe("menu scan bounds", () => {
     expect(menuResponseJsonSchema().properties.sections.items.required).toEqual(["originalName", "translatedName"]);
   });
 
+  it("asks for printed descriptions to be translated, keeping only originalName in the menu's language", () => {
+    expect(menuPrompt("en")).toContain("DESCRIPTION RULE: description MUST be written entirely in English");
+    expect(menuPrompt("es")).toContain("translate every part of it into Spanish");
+    expect(menuPrompt("en")).toContain("originalName is the only field that keeps the menu's original language");
+  });
+
   it("returns translated section headings", () => {
     const result = normaliseMenuPayload({
       sourceLanguage: "ja",

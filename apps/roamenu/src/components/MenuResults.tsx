@@ -240,7 +240,7 @@ function SpeakButton({ name, text, speak }: { name: string; text: AppText; speak
       accessibilityLabel={formatAppText(text.speak, { name })}
       hitSlop={8}
     >
-      <Icon name="speaker" size={20} color={colors.teal} />
+      <Icon name="speaker" size={26} color={colors.teal} />
     </TouchableOpacity>
   );
 }
@@ -331,7 +331,7 @@ const MenuItemRow = memo(function MenuItemRow({
               accessibilityLabel={`${text.photos}: ${item.originalName}`}
               hitSlop={8}
             >
-              <Icon name="dishSearch" size={20} color={colors.teal} />
+              <Icon name="dishSearch" size={24} color={colors.teal} />
             </TouchableOpacity>
           )}
         </View>
