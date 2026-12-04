@@ -13,6 +13,9 @@ export const translationPackRequestVersion = '3';
 export const translationFetchCache: RequestCache = process.env.NODE_ENV === 'production' ? 'default' : 'no-store';
 // Development builds only: release builds never offer it, and the server refuses it in production anyway.
 export const mockAuthEnabled = typeof __DEV__ !== 'undefined' && __DEV__ && process.env.EXPO_PUBLIC_MOCK_AUTH === '1';
+// Debug builds are Roamenu Dev (com.roamenu.app.dev), signed without the Sign in with Apple capability
+// (ios/Roamenu/RoamenuDev.entitlements), because Apple sign-in is tied to the release ID.
+export const appleSignInEnabled = Platform.OS === 'ios' && !(typeof __DEV__ !== 'undefined' && __DEV__);
 export const mockUserName = process.env.EXPO_PUBLIC_MOCK_USER_NAME?.trim() || 'Local User';
 export const maxScanPages = 5;
 
