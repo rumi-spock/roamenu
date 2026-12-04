@@ -157,6 +157,7 @@ export const da: Translation = {
   error_invalid_email: 'Indtast en gyldig e-mailadresse.',
   error_invalid_password: 'Brug en adgangskode på mindst 12 tegn.',
   error_invalid_display_name: 'Indtast et navn på 2-80 tegn.',
+  error_provider_rejected: 'Login mislykkedes. Prøv igen.',
   error_rate_limited: 'For mange forsøg. Prøv igen senere.',
   error_subscription_required: 'Din prøveperiode eller dit abonnement er udløbet. Forny for at lave ændringer.',
   error_restaurant_limit_reached: 'Hvert abonnement dækker én restaurant.',

@@ -159,6 +159,7 @@ export const lt: Translation = {
   error_invalid_email: 'Įveskite galiojantį el. pašto adresą.',
   error_invalid_password: 'Naudokite bent 12 simbolių slaptažodį.',
   error_invalid_display_name: 'Įveskite 2–80 simbolių vardą.',
+  error_provider_rejected: 'Nepavyko prisijungti. Bandykite dar kartą.',
   error_rate_limited: 'Per daug bandymų. Bandykite vėliau.',
   error_subscription_required:
     'Jūsų bandomasis laikotarpis arba prenumerata baigėsi. Atnaujinkite, kad galėtumėte daryti pakeitimus.',

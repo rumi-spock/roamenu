@@ -158,6 +158,7 @@ export const sk: Translation = {
   error_invalid_email: 'Zadajte platnú e-mailovú adresu.',
   error_invalid_password: 'Použite heslo s aspoň 12 znakmi.',
   error_invalid_display_name: 'Zadajte meno s 2 až 80 znakmi.',
+  error_provider_rejected: 'Prihlásenie sa nepodarilo. Skúste to znova.',
   error_rate_limited: 'Príliš veľa pokusov. Skúste to neskôr.',
   error_subscription_required:
     'Vaša skúšobná verzia alebo predplatné sa skončili. Obnovte ich, aby ste mohli robiť zmeny.',

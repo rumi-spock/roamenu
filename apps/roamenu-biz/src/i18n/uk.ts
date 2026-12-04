@@ -161,6 +161,7 @@ export const uk: Translation = {
   error_invalid_email: 'Введіть дійсну адресу електронної пошти.',
   error_invalid_password: 'Використайте пароль щонайменше з 12 символів.',
   error_invalid_display_name: 'Введіть ім’я від 2 до 80 символів.',
+  error_provider_rejected: 'Не вдалося увійти. Спробуйте ще раз.',
   error_rate_limited: 'Забагато спроб. Спробуйте пізніше.',
   error_subscription_required: 'Ваш пробний період або підписка закінчилися. Поновіть, щоб вносити зміни.',
   error_restaurant_limit_reached: 'Кожна підписка охоплює один ресторан.',

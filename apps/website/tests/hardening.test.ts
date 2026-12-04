@@ -9,6 +9,7 @@ import { POST as register } from "../src/app/api/mobile-auth/password/register/r
 import { PUT as saveProfile } from "../src/app/api/profile/route";
 import { apiErrorCodes } from "../src/lib/api-error";
 import { logDebug } from "../src/lib/observability";
+import { appleAudiences, defaultAppleAudiences } from "../src/services/apple-audience";
 import { appleNonceMatches } from "../src/services/apple-nonce";
 import { createGeminiMenuScanner } from "../src/services/menu-scanner";
 import { createMobileAuthToken } from "../src/services/mobile-auth-token";
@@ -104,6 +105,15 @@ describe("password hashing", () => {
     await expect(authenticatePasswordAccount(`${randomUUID()}@example.com`, password)).resolves.toBeNull();
     // A real scrypt run takes tens of milliseconds; returning immediately would reveal the account doesn't exist.
     expect(performance.now() - started).toBeGreaterThan(5);
+  });
+});
+
+describe("Apple sign-in audiences", () => {
+  it("accept both apps by default, or the IDs set in APPLE_CLIENT_ID", () => {
+    expect(appleAudiences(undefined)).toEqual(defaultAppleAudiences);
+    expect(appleAudiences(" ")).toEqual(["com.roamenu.app", "com.roamenu.biz"]);
+    expect(appleAudiences("com.roamenu.app")).toEqual(["com.roamenu.app"]);
+    expect(appleAudiences("com.roamenu.app, com.roamenu.biz,")).toEqual(["com.roamenu.app", "com.roamenu.biz"]);
   });
 });
 

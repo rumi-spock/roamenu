@@ -159,6 +159,7 @@ export const pl: Translation = {
   error_invalid_email: 'Wpisz prawidłowy adres e-mail.',
   error_invalid_password: 'Użyj hasła o długości co najmniej 12 znaków.',
   error_invalid_display_name: 'Wpisz imię o długości od 2 do 80 znaków.',
+  error_provider_rejected: 'Nie udało się zalogować. Spróbuj ponownie.',
   error_rate_limited: 'Zbyt wiele prób. Spróbuj później.',
   error_subscription_required: 'Okres próbny lub subskrypcja wygasły. Odnów, aby wprowadzać zmiany.',
   error_restaurant_limit_reached: 'Każda subskrypcja obejmuje jedną restaurację.',

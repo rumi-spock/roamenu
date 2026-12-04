@@ -158,6 +158,7 @@ export const ja: Translation = {
   error_invalid_email: '有効なメールアドレスを入力してください。',
   error_invalid_password: '12文字以上のパスワードを使用してください。',
   error_invalid_display_name: '2〜80文字の名前を入力してください。',
+  error_provider_rejected: 'サインインできませんでした。もう一度お試しください。',
   error_rate_limited: '試行回数が多すぎます。あとでもう一度お試しください。',
   error_subscription_required: 'トライアルまたはサブスクリプションが終了しました。変更するには更新してください。',
   error_restaurant_limit_reached: '各サブスクリプションの対象は1店舗です。',

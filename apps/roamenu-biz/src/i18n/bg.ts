@@ -159,6 +159,7 @@ export const bg: Translation = {
   error_invalid_email: 'Въведете валиден имейл адрес.',
   error_invalid_password: 'Използвайте парола с поне 12 знака.',
   error_invalid_display_name: 'Въведете име от 2 до 80 знака.',
+  error_provider_rejected: 'Влизането не беше успешно. Опитайте отново.',
   error_rate_limited: 'Твърде много опити. Опитайте по-късно.',
   error_subscription_required: 'Пробният период или абонаментът ви изтече. Подновете, за да правите промени.',
   error_restaurant_limit_reached: 'Всеки абонамент покрива един ресторант.',

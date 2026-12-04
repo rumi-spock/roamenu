@@ -28,7 +28,7 @@ Where to set them:
 | `MENU_SCAN_IMAGE_BOUNDS_ENABLED` | `1` | `1` | Ask the AI for dish positions (the app's "On image" view); `0` saves output tokens |
 | `MENU_SHARE_TTL_HOURS` | 168 | 168 | How long share links last |
 | `GOOGLE_WEB_CLIENT_ID`, `GOOGLE_IOS_CLIENT_ID`, `GOOGLE_ANDROID_CLIENT_ID` | as in the app | same | Google tokens must be issued to one of these |
-| `APPLE_CLIENT_ID` | optional | optional | Expected audience of Apple tokens; defaults to `com.roamenu.app` |
+| `APPLE_CLIENT_ID` | optional | optional | App IDs whose Apple tokens are accepted, separated by commas; defaults to `com.roamenu.app,com.roamenu.biz`. If set, it must list both apps |
 | `NEXT_PUBLIC_ROAMENU_APP_SCHEME` | `roamenu` | `roamenu` | Deep-link scheme used by the "Open in app" button |
 | `NEXT_PUBLIC_IOS_APP_STORE_URL`, `NEXT_PUBLIC_ANDROID_PLAY_STORE_URL` | empty | the store pages, once published | Install links on shared-menu pages |
 | `CORS_ALLOWED_ORIGINS` | e.g. `http://localhost:8081` for Expo web | usually empty | Browser origins allowed to call the API |

@@ -159,6 +159,7 @@ export const sl: Translation = {
   error_invalid_email: 'Vnesite veljaven e-poštni naslov.',
   error_invalid_password: 'Uporabite geslo z vsaj 12 znaki.',
   error_invalid_display_name: 'Vnesite ime z 2 do 80 znaki.',
+  error_provider_rejected: 'Prijava ni uspela. Poskusite znova.',
   error_rate_limited: 'Preveč poskusov. Poskusite pozneje.',
   error_subscription_required: 'Preizkusno obdobje ali naročnina je potekla. Obnovite jo, da boste lahko urejali.',
   error_restaurant_limit_reached: 'Vsaka naročnina vključuje eno restavracijo.',

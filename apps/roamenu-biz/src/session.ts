@@ -1,12 +1,14 @@
 import type { UserProfile } from '@roamenu/contracts';
 import { validatePasswordForm, type PasswordAuthMode, type PasswordForm } from '@roamenu/shared-utils/auth-form';
+import * as AppleAuthentication from 'expo-apple-authentication';
+import * as Crypto from 'expo-crypto';
 import { useEffect, useState } from 'react';
 import type { ApiResult, SignIn } from './api';
 import { clearAuthToken, loadAuthToken, saveAuthToken } from './auth-storage';
-import { api, mockUserName } from './config';
+import { api, appleSignInEnabled, mockUserName } from './config';
 import { errorMessage, formProblemMessage } from './text';
 
-// The signed-in owner. Email and mock sign-in for now; Google and Apple need their client IDs
+// The signed-in owner: email, Apple (iOS release builds) and mock sign-in. Google needs its client IDs
 // registered for this app first (docs/restaurants.md).
 
 export function useSession() {
@@ -14,6 +16,7 @@ export function useSession() {
   const [profile, setProfile] = useState<UserProfile | null>(null);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+  const [appleAvailable, setAppleAvailable] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -33,6 +36,13 @@ export function useSession() {
       .finally(() => {
         if (active) setReady(true);
       });
+    if (appleSignInEnabled) {
+      void AppleAuthentication.isAvailableAsync()
+        .then((available) => {
+          if (active) setAppleAvailable(available);
+        })
+        .catch(() => undefined);
+    }
     return () => {
       active = false;
     };
@@ -73,6 +83,37 @@ export function useSession() {
     );
   };
 
+  const signInWithApple = async () => {
+    setError('');
+    let credential: AppleAuthentication.AppleAuthenticationCredential;
+    // Apple puts the hashed nonce in the identity token; the server checks it against the raw value.
+    const rawNonce = Crypto.randomUUID();
+    try {
+      const hashedNonce = await Crypto.digestStringAsync(Crypto.CryptoDigestAlgorithm.SHA256, rawNonce);
+      credential = await AppleAuthentication.signInAsync({
+        requestedScopes: [
+          AppleAuthentication.AppleAuthenticationScope.FULL_NAME,
+          AppleAuthentication.AppleAuthenticationScope.EMAIL,
+        ],
+        nonce: hashedNonce,
+      });
+    } catch (appleError) {
+      if ((appleError as { code?: string }).code !== 'ERR_REQUEST_CANCELED') {
+        console.warn('Apple sign-in failed', appleError);
+        setError(errorMessage({ code: 'provider_rejected' }));
+      }
+      return;
+    }
+    if (!credential.identityToken) {
+      setError(errorMessage({ code: 'provider_rejected' }));
+      return;
+    }
+    // Apple gives the name only on the first sign-in; the server keeps the saved one after that.
+    const identityToken = credential.identityToken;
+    const name = [credential.fullName?.givenName, credential.fullName?.familyName].filter(Boolean).join(' ').trim();
+    await run(() => api.appleLogin(identityToken, rawNonce, name || undefined));
+  };
+
   const signInAsMockUser = () => run(() => api.mockLogin(mockUserName));
 
   const signOut = async () => {
@@ -81,7 +122,17 @@ export function useSession() {
     setProfile(null);
   };
 
-  return { ready, profile, error, busy, signInWithPassword, signInAsMockUser, signOut };
+  return {
+    ready,
+    profile,
+    error,
+    busy,
+    appleAvailable,
+    signInWithPassword,
+    signInWithApple,
+    signInAsMockUser,
+    signOut,
+  };
 }
 
 export type Session = ReturnType<typeof useSession>;

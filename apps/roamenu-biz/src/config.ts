@@ -1,3 +1,5 @@
+import Constants from 'expo-constants';
+import { Platform } from 'react-native';
 import { BizApi } from './api';
 
 const trimUrl = (value: string) => value.replace(/\/+$/, '');
@@ -14,6 +16,12 @@ export const publicSiteUrl = trimUrl(process.env.EXPO_PUBLIC_PUBLIC_SITE_URL?.tr
  */
 export const mockAuthEnabled = typeof __DEV__ !== 'undefined' && __DEV__ && process.env.EXPO_PUBLIC_MOCK_AUTH === '1';
 export const mockUserName = process.env.EXPO_PUBLIC_MOCK_USER_NAME?.trim() || 'Local Owner';
+
+/**
+ * Sign in with Apple: iOS release builds only (Roamenu Biz, com.roamenu.biz). Roamenu Biz Dev is built without the
+ * capability, so the button would only fail there (app.config.ts sets `extra.appleSignIn`).
+ */
+export const appleSignInEnabled = Platform.OS === 'ios' && Constants.expoConfig?.extra?.appleSignIn === true;
 
 export const api = new BizApi(apiUrl ?? 'http://api-url-not-set.invalid');
 

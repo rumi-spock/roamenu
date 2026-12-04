@@ -157,6 +157,7 @@ export const ar: Translation = {
   error_invalid_email: 'أدخل بريدًا إلكترونيًا صالحًا.',
   error_invalid_password: 'استخدم كلمة مرور من 12 حرفًا على الأقل.',
   error_invalid_display_name: 'أدخل اسمًا من 2 إلى 80 حرفًا.',
+  error_provider_rejected: 'تعذّر تسجيل الدخول. حاول مرة أخرى.',
   error_rate_limited: 'محاولات كثيرة جدًا. حاول لاحقًا.',
   error_subscription_required: 'انتهت تجربتك أو اشتراكك. جدّد لإجراء تغييرات.',
   error_restaurant_limit_reached: 'يشمل كل اشتراك مطعمًا واحدًا.',

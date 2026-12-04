@@ -159,6 +159,7 @@ export const it: Translation = {
   error_invalid_email: 'Inserisci un indirizzo email valido.',
   error_invalid_password: 'Usa una password di almeno 12 caratteri.',
   error_invalid_display_name: 'Inserisci un nome di 2–80 caratteri.',
+  error_provider_rejected: 'Accesso non riuscito. Riprova.',
   error_rate_limited: 'Troppi tentativi. Riprova più tardi.',
   error_subscription_required: 'La tua prova o il tuo abbonamento sono scaduti. Rinnova per apportare modifiche.',
   error_restaurant_limit_reached: 'Ogni abbonamento copre un ristorante.',

@@ -160,6 +160,7 @@ export const sv: Translation = {
   error_invalid_email: 'Ange en giltig e-postadress.',
   error_invalid_password: 'Använd ett lösenord på minst 12 tecken.',
   error_invalid_display_name: 'Ange ett namn på 2–80 tecken.',
+  error_provider_rejected: 'Inloggningen misslyckades. Försök igen.',
   error_rate_limited: 'För många försök. Försök igen senare.',
   error_subscription_required: 'Din provperiod eller prenumeration har gått ut. Förnya för att göra ändringar.',
   error_restaurant_limit_reached: 'Varje prenumeration gäller en restaurang.',

@@ -162,6 +162,7 @@ export const ca: Translation = {
   error_invalid_email: 'Escriu una adreça electrònica vàlida.',
   error_invalid_password: 'Fes servir una contrasenya d’almenys 12 caràcters.',
   error_invalid_display_name: 'Escriu un nom de 2 a 80 caràcters.',
+  error_provider_rejected: 'No s’ha pogut iniciar la sessió. Torna-ho a provar.',
   error_rate_limited: 'Massa intents. Torna-ho a provar més tard.',
   error_subscription_required: 'La teva prova o subscripció ha acabat. Renova-la per fer canvis.',
   error_restaurant_limit_reached: 'Cada subscripció inclou un restaurant.',

@@ -4,19 +4,16 @@ import { apiError } from "@/lib/api-error";
 import { corsJson, corsOptions } from "@/lib/cors";
 import { getRequestId, logError, logEvent } from "@/lib/observability";
 import { getClientIdentifier } from "@/lib/request-security";
+import { appleAudiences } from "@/services/apple-audience";
 import { appleNonceMatches } from "@/services/apple-nonce";
 import { createMobileAuthToken } from "@/services/mobile-auth-token";
 import { allowRequest, rateLimitRules } from "@/services/rate-limit";
-import { saveUserProfile } from "@/services/user-profile-store";
+import { getUserProfile, saveUserProfile } from "@/services/user-profile-store";
 
 export const runtime = "nodejs";
 
 const appleIssuer = "https://appleid.apple.com";
 const appleKeys = createRemoteJWKSet(new URL("https://appleid.apple.com/auth/keys"));
-
-function configuredAppleClientId(): string {
-  return process.env.APPLE_CLIENT_ID?.trim() || "com.roamenu.app";
-}
 
 export async function POST(request: Request): Promise<NextResponse> {
   const requestId = getRequestId(request);
@@ -46,7 +43,7 @@ export async function POST(request: Request): Promise<NextResponse> {
   try {
     const { payload } = await jwtVerify(identityToken, appleKeys, {
       issuer: appleIssuer,
-      audience: configuredAppleClientId(),
+      audience: appleAudiences(),
     });
     if (!appleNonceMatches(nonce, payload.nonce)) {
       logEvent("mobile_auth_failure", { provider: "apple", reason: "nonce_mismatch", requestId });
@@ -55,7 +52,10 @@ export async function POST(request: Request): Promise<NextResponse> {
     if (typeof payload.sub !== "string") return apiError(request, 401, "provider_rejected", "Apple account information is incomplete.");
     const email = typeof payload.email === "string" ? payload.email : null;
     const userId = `apple-${payload.sub}`;
-    const safeDisplayName = displayName.length >= 2 && displayName.length <= 80 ? displayName : email?.split("@")[0] || "Apple user";
+    // Apple sends the name only on the first sign-in, so later sign-ins keep the saved one.
+    const safeDisplayName = displayName.length >= 2 && displayName.length <= 80
+      ? displayName
+      : (await getUserProfile(userId))?.displayName || email?.split("@")[0] || "Apple user";
     const profile = await saveUserProfile(userId, safeDisplayName);
     const token = createMobileAuthToken({ id: userId, name: profile.displayName, email });
     return corsJson(request, { token, accessToken: token, profile });

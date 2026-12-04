@@ -158,6 +158,7 @@ export const sr: Translation = {
   error_invalid_email: 'Unesite ispravnu imejl adresu.',
   error_invalid_password: 'Koristite lozinku od najmanje 12 znakova.',
   error_invalid_display_name: 'Unesite ime od 2 do 80 znakova.',
+  error_provider_rejected: 'Prijava nije uspela. Pokušajte ponovo.',
   error_rate_limited: 'Previše pokušaja. Pokušajte kasnije.',
   error_subscription_required: 'Probni period ili pretplata su istekli. Obnovite ih da biste pravili izmene.',
   error_restaurant_limit_reached: 'Svaka pretplata obuhvata jedan restoran.',

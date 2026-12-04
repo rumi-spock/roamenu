@@ -160,6 +160,7 @@ export const en = {
   error_invalid_email: 'Enter a valid email address.',
   error_invalid_password: 'Use a password of at least 12 characters.',
   error_invalid_display_name: 'Enter a name of 2 to 80 characters.',
+  error_provider_rejected: 'Sign-in didn’t work. Please try again.',
   error_rate_limited: 'Too many attempts. Try again later.',
   error_subscription_required: 'Your trial or subscription has ended. Renew to make changes.',
   error_restaurant_limit_reached: 'Each subscription covers one restaurant.',

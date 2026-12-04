@@ -161,6 +161,7 @@ export const tr: Translation = {
   error_invalid_email: 'Geçerli bir e-posta adresi girin.',
   error_invalid_password: 'En az 12 karakterlik bir şifre kullanın.',
   error_invalid_display_name: '2 ile 80 karakter arasında bir ad girin.',
+  error_provider_rejected: 'Giriş yapılamadı. Lütfen tekrar deneyin.',
   error_rate_limited: 'Çok fazla deneme. Daha sonra tekrar deneyin.',
   error_subscription_required: 'Denemeniz veya aboneliğiniz sona erdi. Değişiklik yapmak için yenileyin.',
   error_restaurant_limit_reached: 'Her abonelik bir restoranı kapsar.',
