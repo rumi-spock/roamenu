@@ -128,6 +128,11 @@ export class BizApi {
     return this.signIn('/api/mobile-auth/password/register', { email, password, displayName });
   }
 
+  /** `nonce` is the raw value; Apple must have been given its SHA-256. */
+  appleLogin(identityToken: string, nonce: string, displayName?: string) {
+    return this.signIn('/api/mobile-auth/apple', { identityToken, nonce, ...(displayName ? { displayName } : {}) });
+  }
+
   mockLogin(displayName: string) {
     return this.signIn('/api/mobile-auth/mock', { displayName });
   }

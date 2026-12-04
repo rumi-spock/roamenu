@@ -155,6 +155,7 @@ export const zhCN: Translation = {
   error_invalid_email: '请输入有效的电子邮箱地址。',
   error_invalid_password: '请使用至少 12 个字符的密码。',
   error_invalid_display_name: '请输入 2 到 80 个字符的名字。',
+  error_provider_rejected: '登录失败，请重试。',
   error_rate_limited: '尝试次数过多，请稍后再试。',
   error_subscription_required: '你的试用或订阅已结束。续订后才能修改。',
   error_restaurant_limit_reached: '每个订阅包含一家餐厅。',

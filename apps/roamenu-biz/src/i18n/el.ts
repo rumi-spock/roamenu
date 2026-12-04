@@ -163,6 +163,7 @@ export const el: Translation = {
   error_invalid_email: 'Εισαγάγετε έγκυρο email.',
   error_invalid_password: 'Χρησιμοποιήστε κωδικό τουλάχιστον 12 χαρακτήρων.',
   error_invalid_display_name: 'Εισαγάγετε όνομα 2 έως 80 χαρακτήρων.',
+  error_provider_rejected: 'Η σύνδεση απέτυχε. Δοκιμάστε ξανά.',
   error_rate_limited: 'Πάρα πολλές προσπάθειες. Δοκιμάστε αργότερα.',
   error_subscription_required: 'Η δοκιμή ή η συνδρομή σας έληξε. Ανανεώστε για να κάνετε αλλαγές.',
   error_restaurant_limit_reached: 'Κάθε συνδρομή καλύπτει ένα εστιατόριο.',

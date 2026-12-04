@@ -161,6 +161,7 @@ export const nl: Translation = {
   error_invalid_email: 'Vul een geldig e-mailadres in.',
   error_invalid_password: 'Gebruik een wachtwoord van minstens 12 tekens.',
   error_invalid_display_name: 'Vul een naam in van 2 tot 80 tekens.',
+  error_provider_rejected: 'Inloggen is niet gelukt. Probeer het opnieuw.',
   error_rate_limited: 'Te veel pogingen. Probeer het later opnieuw.',
   error_subscription_required: 'Je proefperiode of abonnement is afgelopen. Verleng om wijzigingen te maken.',
   error_restaurant_limit_reached: 'Elk abonnement geldt voor één restaurant.',

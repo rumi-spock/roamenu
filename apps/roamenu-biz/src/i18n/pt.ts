@@ -159,6 +159,7 @@ export const pt: Translation = {
   error_invalid_email: 'Introduza um email válido.',
   error_invalid_password: 'Use uma palavra-passe com pelo menos 12 caracteres.',
   error_invalid_display_name: 'Introduza um nome com 2 a 80 caracteres.',
+  error_provider_rejected: 'Não foi possível iniciar sessão. Tente novamente.',
   error_rate_limited: 'Demasiadas tentativas. Tente mais tarde.',
   error_subscription_required: 'O seu período experimental ou subscrição terminou. Renove para fazer alterações.',
   error_restaurant_limit_reached: 'Cada subscrição inclui um restaurante.',

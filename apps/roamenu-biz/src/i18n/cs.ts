@@ -158,6 +158,7 @@ export const cs: Translation = {
   error_invalid_email: 'Zadejte platnou e-mailovou adresu.',
   error_invalid_password: 'Použijte heslo s alespoň 12 znaky.',
   error_invalid_display_name: 'Zadejte jméno o 2 až 80 znacích.',
+  error_provider_rejected: 'Přihlášení se nezdařilo. Zkuste to znovu.',
   error_rate_limited: 'Příliš mnoho pokusů. Zkuste to později.',
   error_subscription_required: 'Zkušební verze nebo předplatné skončilo. Obnovte ho, abyste mohli dělat změny.',
   error_restaurant_limit_reached: 'Každé předplatné zahrnuje jednu restauraci.',

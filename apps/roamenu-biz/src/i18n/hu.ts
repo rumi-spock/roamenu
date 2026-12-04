@@ -158,6 +158,7 @@ export const hu: Translation = {
   error_invalid_email: 'Adjon meg érvényes e-mail-címet.',
   error_invalid_password: 'Legalább 12 karakteres jelszót használjon.',
   error_invalid_display_name: '2–80 karakteres nevet adjon meg.',
+  error_provider_rejected: 'Nem sikerült bejelentkezni. Próbálja újra.',
   error_rate_limited: 'Túl sok próbálkozás. Próbálja újra később.',
   error_subscription_required: 'A próbaidőszak vagy az előfizetés lejárt. Módosításhoz újítsa meg.',
   error_restaurant_limit_reached: 'Minden előfizetés egy éttermet tartalmaz.',

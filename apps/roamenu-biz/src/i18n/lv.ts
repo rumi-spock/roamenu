@@ -160,6 +160,7 @@ export const lv: Translation = {
   error_invalid_email: 'Ievadiet derīgu e-pasta adresi.',
   error_invalid_password: 'Izmantojiet paroli ar vismaz 12 rakstzīmēm.',
   error_invalid_display_name: 'Ievadiet vārdu ar 2–80 rakstzīmēm.',
+  error_provider_rejected: 'Neizdevās pieteikties. Mēģiniet vēlreiz.',
   error_rate_limited: 'Pārāk daudz mēģinājumu. Mēģiniet vēlāk.',
   error_subscription_required: 'Izmēģinājums vai abonements ir beidzies. Atjaunojiet, lai veiktu izmaiņas.',
   error_restaurant_limit_reached: 'Katrs abonements attiecas uz vienu restorānu.',

@@ -162,6 +162,7 @@ export const de: Translation = {
   error_invalid_email: 'Gib eine gültige E-Mail-Adresse ein.',
   error_invalid_password: 'Verwende ein Passwort mit mindestens 12 Zeichen.',
   error_invalid_display_name: 'Gib einen Namen mit 2 bis 80 Zeichen ein.',
+  error_provider_rejected: 'Die Anmeldung hat nicht geklappt. Versuch es erneut.',
   error_rate_limited: 'Zu viele Versuche. Versuch es später erneut.',
   error_subscription_required: 'Dein Test oder Abo ist abgelaufen. Verlängere es, um Änderungen vorzunehmen.',
   error_restaurant_limit_reached: 'Jedes Abo gilt für ein Restaurant.',

@@ -157,6 +157,7 @@ export const nb: Translation = {
   error_invalid_email: 'Skriv inn en gyldig e-postadresse.',
   error_invalid_password: 'Bruk et passord på minst 12 tegn.',
   error_invalid_display_name: 'Skriv inn et navn på 2–80 tegn.',
+  error_provider_rejected: 'Innloggingen mislyktes. Prøv igjen.',
   error_rate_limited: 'For mange forsøk. Prøv igjen senere.',
   error_subscription_required: 'Prøveperioden eller abonnementet ditt er utløpt. Forny for å gjøre endringer.',
   error_restaurant_limit_reached: 'Hvert abonnement gjelder én restaurant.',

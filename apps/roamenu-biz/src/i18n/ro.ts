@@ -160,6 +160,7 @@ export const ro: Translation = {
   error_invalid_email: 'Introdu o adresă de e-mail validă.',
   error_invalid_password: 'Folosește o parolă de cel puțin 12 caractere.',
   error_invalid_display_name: 'Introdu un nume de 2–80 de caractere.',
+  error_provider_rejected: 'Autentificarea nu a reușit. Încearcă din nou.',
   error_rate_limited: 'Prea multe încercări. Încearcă mai târziu.',
   error_subscription_required: 'Perioada de probă sau abonamentul s-a încheiat. Reînnoiește pentru a face modificări.',
   error_restaurant_limit_reached: 'Fiecare abonament include un restaurant.',

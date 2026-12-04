@@ -1,3 +1,4 @@
+import * as AppleAuthentication from 'expo-apple-authentication';
 import type { PasswordAuthMode } from '@roamenu/shared-utils/auth-form';
 import { languageOptions } from '@roamenu/shared-utils/translations';
 import { useState } from 'react';
@@ -63,6 +64,20 @@ export function SignInScreen({ session, appLanguage }: { session: Session; appLa
           </View>
 
           <View style={local.form}>
+            {session.appleAvailable ? (
+              // Apple draws and translates its own button; App Review expects it unchanged.
+              <AppleAuthentication.AppleAuthenticationButton
+                buttonType={
+                  registering
+                    ? AppleAuthentication.AppleAuthenticationButtonType.SIGN_UP
+                    : AppleAuthentication.AppleAuthenticationButtonType.SIGN_IN
+                }
+                buttonStyle={AppleAuthentication.AppleAuthenticationButtonStyle.BLACK}
+                cornerRadius={16}
+                style={local.appleButton}
+                onPress={() => void session.signInWithApple()}
+              />
+            ) : null}
             {registering ? (
               <TextInput
                 style={styles.input}
@@ -156,4 +171,5 @@ const local = StyleSheet.create({
   stepNumber: { color: colors.teal, fontSize: 13, fontVariant: ['tabular-nums'], fontWeight: '700' },
   stepTitle: { color: colors.ink, flex: 1, fontSize: 15, fontWeight: '600' },
   form: { gap: 12 },
+  appleButton: { height: 56, width: '100%' },
 });

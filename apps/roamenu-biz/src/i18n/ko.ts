@@ -156,6 +156,7 @@ export const ko: Translation = {
   error_invalid_email: '올바른 이메일 주소를 입력하세요.',
   error_invalid_password: '12자 이상의 비밀번호를 사용하세요.',
   error_invalid_display_name: '2~80자의 이름을 입력하세요.',
+  error_provider_rejected: '로그인하지 못했습니다. 다시 시도해 주세요.',
   error_rate_limited: '시도 횟수가 너무 많습니다. 나중에 다시 시도하세요.',
   error_subscription_required: '체험 또는 구독이 끝났습니다. 변경하려면 갱신하세요.',
   error_restaurant_limit_reached: '구독 하나에 레스토랑 하나가 포함됩니다.',

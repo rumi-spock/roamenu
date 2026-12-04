@@ -159,6 +159,7 @@ export const fi: Translation = {
   error_invalid_email: 'Anna kelvollinen sähköpostiosoite.',
   error_invalid_password: 'Käytä vähintään 12 merkin salasanaa.',
   error_invalid_display_name: 'Anna 2–80 merkin nimi.',
+  error_provider_rejected: 'Kirjautuminen epäonnistui. Yritä uudelleen.',
   error_rate_limited: 'Liian monta yritystä. Yritä myöhemmin uudelleen.',
   error_subscription_required: 'Kokeilujaksosi tai tilauksesi on päättynyt. Uusi tilaus tehdäksesi muutoksia.',
   error_restaurant_limit_reached: 'Jokainen tilaus koskee yhtä ravintolaa.',

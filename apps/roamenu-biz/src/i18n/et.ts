@@ -159,6 +159,7 @@ export const et: Translation = {
   error_invalid_email: 'Sisestage kehtiv e-posti aadress.',
   error_invalid_password: 'Kasutage vähemalt 12 tähemärgist parooli.',
   error_invalid_display_name: 'Sisestage 2–80 tähemärgi pikkune nimi.',
+  error_provider_rejected: 'Sisselogimine ebaõnnestus. Proovige uuesti.',
   error_rate_limited: 'Liiga palju katseid. Proovige hiljem uuesti.',
   error_subscription_required: 'Prooviperiood või tellimus on lõppenud. Muudatuste tegemiseks uuendage.',
   error_restaurant_limit_reached: 'Iga tellimus hõlmab üht restorani.',
