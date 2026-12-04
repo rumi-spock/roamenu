@@ -21,6 +21,12 @@ export const sv: Translation = {
   displayName: 'Ditt namn',
   switchToRegister: 'Ny här? Skapa ett konto',
   switchToSignIn: 'Har du ett konto? Logga in',
+  forgotPassword: 'Glömt lösenordet?',
+  resetPasswordIntro: 'Ange din e-postadress så skickar vi en länk där du kan välja ett nytt lösenord.',
+  sendResetLink: 'Skicka länk',
+  resetLinkSent:
+    'Om det finns ett konto med den här adressen har vi skickat en länk för att välja ett nytt lösenord. Titta i inkorgen och skräpposten.',
+  backToSignIn: 'Tillbaka till inloggning',
   emailRequired: 'Ange din e-postadress.',
   passwordTooShort: 'Använd ett lösenord på minst 12 tecken.',
   nameLength: 'Ange ett namn på 2–80 tecken.',

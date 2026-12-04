@@ -22,6 +22,12 @@ export const en = {
   displayName: 'Your name',
   switchToRegister: 'New here? Create an account',
   switchToSignIn: 'Have an account? Sign in',
+  forgotPassword: 'Forgot password?',
+  resetPasswordIntro: 'Enter your email and we’ll send you a link to choose a new password.',
+  sendResetLink: 'Send reset link',
+  resetLinkSent:
+    'If an account uses this email, we’ve sent it a link to choose a new password. Check your inbox and spam folder.',
+  backToSignIn: 'Back to sign in',
   mockSignIn: 'Sign in as a test user (development only)',
   emailRequired: 'Enter your email address.',
   passwordTooShort: 'Use a password of at least 12 characters.',

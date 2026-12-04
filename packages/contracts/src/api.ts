@@ -8,6 +8,9 @@ export const apiErrorCodes = [
   'invalid_email',
   'invalid_password',
   'invalid_display_name',
+  // Password reset: the link is unknown, used or expired; the website can't send email right now.
+  'invalid_reset_link',
+  'email_unavailable',
   'rate_limited',
   'scan_limit_reached',
   'daily_capacity_reached',

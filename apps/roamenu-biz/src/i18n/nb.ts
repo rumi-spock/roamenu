@@ -21,6 +21,12 @@ export const nb: Translation = {
   displayName: 'Navnet ditt',
   switchToRegister: 'Ny her? Opprett en konto',
   switchToSignIn: 'Har du en konto? Logg inn',
+  forgotPassword: 'Glemt passordet?',
+  resetPasswordIntro: 'Skriv inn e-postadressen din, så sender vi deg en lenke for å velge et nytt passord.',
+  sendResetLink: 'Send lenke',
+  resetLinkSent:
+    'Hvis det finnes en konto med denne adressen, har vi sendt en lenke for å velge et nytt passord. Sjekk innboksen og søppelposten.',
+  backToSignIn: 'Tilbake til innlogging',
   emailRequired: 'Skriv inn e-postadressen din.',
   passwordTooShort: 'Bruk et passord på minst 12 tegn.',
   nameLength: 'Skriv inn et navn på 2–80 tegn.',

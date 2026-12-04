@@ -21,6 +21,12 @@ export const tr: Translation = {
   displayName: 'Adınız',
   switchToRegister: 'Yeni misiniz? Hesap oluşturun',
   switchToSignIn: 'Hesabınız var mı? Giriş yapın',
+  forgotPassword: 'Şifrenizi mi unuttunuz?',
+  resetPasswordIntro: 'E-posta adresinizi girin, yeni şifre seçmeniz için bir bağlantı gönderelim.',
+  sendResetLink: 'Bağlantı gönder',
+  resetLinkSent:
+    'Bu e-postayla bir hesap varsa yeni şifre seçmek için bir bağlantı gönderdik. Gelen kutunuzu ve spam klasörünü kontrol edin.',
+  backToSignIn: 'Girişe dön',
   emailRequired: 'E-posta adresinizi girin.',
   passwordTooShort: 'En az 12 karakterlik bir şifre kullanın.',
   nameLength: '2 ile 80 karakter arasında bir ad girin.',

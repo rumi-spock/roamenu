@@ -21,6 +21,12 @@ export const es: Translation = {
   displayName: 'Tu nombre',
   switchToRegister: '¿Eres nuevo? Crea una cuenta',
   switchToSignIn: '¿Ya tienes cuenta? Inicia sesión',
+  forgotPassword: '¿Has olvidado la contraseña?',
+  resetPasswordIntro: 'Escribe tu correo y te enviaremos un enlace para elegir una contraseña nueva.',
+  sendResetLink: 'Enviar enlace',
+  resetLinkSent:
+    'Si hay una cuenta con este correo, le hemos enviado un enlace para elegir una contraseña nueva. Revisa la bandeja de entrada y el spam.',
+  backToSignIn: 'Volver a iniciar sesión',
   emailRequired: 'Introduce tu correo electrónico.',
   passwordTooShort: 'Usa una contraseña de al menos 12 caracteres.',
   nameLength: 'Introduce un nombre de 2 a 80 caracteres.',

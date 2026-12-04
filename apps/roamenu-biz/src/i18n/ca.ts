@@ -21,6 +21,12 @@ export const ca: Translation = {
   displayName: 'El teu nom',
   switchToRegister: 'Ets nou? Crea un compte',
   switchToSignIn: 'Ja tens compte? Inicia la sessió',
+  forgotPassword: 'Has oblidat la contrasenya?',
+  resetPasswordIntro: 'Escriu el teu correu i t’enviarem un enllaç per triar una contrasenya nova.',
+  sendResetLink: 'Envia l’enllaç',
+  resetLinkSent:
+    'Si hi ha un compte amb aquest correu, li hem enviat un enllaç per triar una contrasenya nova. Revisa la safata d’entrada i el correu brossa.',
+  backToSignIn: 'Torna a l’inici de sessió',
   emailRequired: 'Escriu la teva adreça electrònica.',
   passwordTooShort: 'Fes servir una contrasenya d’almenys 12 caràcters.',
   nameLength: 'Escriu un nom de 2 a 80 caràcters.',

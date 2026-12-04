@@ -21,6 +21,12 @@ export const ro: Translation = {
   displayName: 'Numele tău',
   switchToRegister: 'Ești nou aici? Creează un cont',
   switchToSignIn: 'Ai deja cont? Conectează-te',
+  forgotPassword: 'Ai uitat parola?',
+  resetPasswordIntro: 'Introdu adresa de e-mail și îți trimitem un link pentru a alege o parolă nouă.',
+  sendResetLink: 'Trimite linkul',
+  resetLinkSent:
+    'Dacă există un cont cu această adresă, i-am trimis un link pentru a alege o parolă nouă. Verifică inboxul și folderul spam.',
+  backToSignIn: 'Înapoi la autentificare',
   emailRequired: 'Introdu adresa de e-mail.',
   passwordTooShort: 'Folosește o parolă de cel puțin 12 caractere.',
   nameLength: 'Introdu un nume de 2–80 de caractere.',

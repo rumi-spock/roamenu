@@ -21,6 +21,12 @@ export const fi: Translation = {
   displayName: 'Nimesi',
   switchToRegister: 'Uusi käyttäjä? Luo tili',
   switchToSignIn: 'Onko sinulla tili? Kirjaudu sisään',
+  forgotPassword: 'Unohditko salasanan?',
+  resetPasswordIntro: 'Anna sähköpostiosoitteesi, niin lähetämme linkin uuden salasanan valitsemiseen.',
+  sendResetLink: 'Lähetä linkki',
+  resetLinkSent:
+    'Jos tällä osoitteella on tili, lähetimme siihen linkin uuden salasanan valitsemiseen. Tarkista saapuneet viestit ja roskaposti.',
+  backToSignIn: 'Takaisin kirjautumiseen',
   emailRequired: 'Anna sähköpostiosoitteesi.',
   passwordTooShort: 'Käytä vähintään 12 merkin salasanaa.',
   nameLength: 'Anna 2–80 merkin nimi.',

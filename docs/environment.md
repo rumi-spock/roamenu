@@ -36,6 +36,9 @@ Where to set them:
 | `REVENUECAT_SECRET_API_KEY` | optional | RevenueCat secret API key (Project settings > API keys) | Roamenu Biz: the server reads subscriptions from RevenueCat. Without it, the webhook answers `503` (RevenueCat retries) and purchases aren't recorded |
 | `REVENUECAT_WEBHOOK_AUTH` | optional | random (`openssl rand -base64 32`), also entered in RevenueCat's webhook settings as the authorization header | Authorises `POST /api/webhooks/revenuecat` |
 | `REVENUECAT_ALLOW_SANDBOX` | ignored (sandbox always counts) | `1` while a version is in App Review or tested through TestFlight against production, otherwise `0` | Whether sandbox purchases count in production |
+| `RESEND_API_KEY` | optional: without it, reset emails are printed in the website's console | Resend API key (resend.com > API Keys, "Sending access") | Sends password reset emails. Without it (or `EMAIL_FROM`), production answers `email_unavailable` |
+| `EMAIL_FROM` | optional | e.g. `Roamenu <no-reply@roamenu.com>`; the domain must be verified in Resend | Sender of the reset emails |
+| `ROAMENU_SITE_URL` | not needed (uses the request's address) | optional | Address used in email links. On Vercel it defaults to the production domain (`VERCEL_PROJECT_PRODUCTION_URL`) or the branch address on previews (`VERCEL_BRANCH_URL`); never the request's Host header |
 | `ROAMENU_DEBUG` | `1` if wanted | ignored | Extra debug logging |
 
 Vercel sets `VERCEL_ENV` itself.

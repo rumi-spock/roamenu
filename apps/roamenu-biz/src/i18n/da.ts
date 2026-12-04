@@ -21,6 +21,12 @@ export const da: Translation = {
   displayName: 'Dit navn',
   switchToRegister: 'Ny her? Opret en konto',
   switchToSignIn: 'Har du en konto? Log ind',
+  forgotPassword: 'Glemt adgangskoden?',
+  resetPasswordIntro: 'Skriv din e-mail, så sender vi et link, hvor du kan vælge en ny adgangskode.',
+  sendResetLink: 'Send link',
+  resetLinkSent:
+    'Hvis der findes en konto med denne e-mail, har vi sendt et link til at vælge en ny adgangskode. Tjek indbakken og spam.',
+  backToSignIn: 'Tilbage til login',
   emailRequired: 'Indtast din e-mailadresse.',
   passwordTooShort: 'Brug en adgangskode på mindst 12 tegn.',
   nameLength: 'Indtast et navn på 2-80 tegn.',

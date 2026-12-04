@@ -21,6 +21,12 @@ export const pl: Translation = {
   displayName: 'Twoje imię',
   switchToRegister: 'Jesteś tu pierwszy raz? Utwórz konto',
   switchToSignIn: 'Masz konto? Zaloguj się',
+  forgotPassword: 'Nie pamiętasz hasła?',
+  resetPasswordIntro: 'Wpisz swój e-mail, a wyślemy link do ustawienia nowego hasła.',
+  sendResetLink: 'Wyślij link',
+  resetLinkSent:
+    'Jeśli istnieje konto z tym adresem, wysłaliśmy na nie link do ustawienia nowego hasła. Sprawdź skrzynkę odbiorczą i spam.',
+  backToSignIn: 'Wróć do logowania',
   emailRequired: 'Wpisz swój adres e-mail.',
   passwordTooShort: 'Użyj hasła o długości co najmniej 12 znaków.',
   nameLength: 'Wpisz imię o długości od 2 do 80 znaków.',
