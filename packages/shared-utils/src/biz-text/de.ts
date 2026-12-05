@@ -217,5 +217,23 @@ export const de: Translation = {
     'Diese Speisekarte wurde auf einem anderen Gerät geändert. Du siehst jetzt die neueste Fassung: Nimm deine Änderung bitte noch einmal vor.',
   error_forbidden: 'Diese Anfrage ist nicht erlaubt. Lade die Seite neu und versuch es noch einmal.',
   error_bot_detected: 'Wir konnten nicht prüfen, ob du ein Mensch bist. Lade die Seite neu und versuch es noch einmal.',
+  webSignInTitle: 'Verwalte die Speisekarten deines Restaurants',
+  continueWithApple: 'Mit Apple fortfahren',
+  continueWithGoogle: 'Mit Google fortfahren',
+  orUseEmail: 'oder mit deiner E-Mail-Adresse',
+  error_provider_unavailable: 'Diese Anmeldeart ist gerade nicht verfügbar. Nutze eine andere.',
+  error_cancelled: 'Die Anmeldung wurde abgebrochen.',
+  noRestaurantWeb:
+    'Du hast noch kein Restaurant. Füge es in der App Roamenu Biz hinzu, dann kannst du seine Speisekarten auch hier verwalten.',
+  appOnlyHint: 'Gastsprachen, QR-Code, Abo und Konto verwaltest du in der App Roamenu Biz.',
+  signOutEverywhere: 'Überall abmelden',
+  signOutEverywhereConfirm: 'In diesem und allen anderen Browsern sowie in den Apps auf allen Geräten abmelden?',
+  signOutEverywhereHint:
+    'Nutze das, wenn du glaubst, dass jemand anderes dein Konto benutzt hat. Ändere danach dein Passwort.',
+  choosePhotos: 'Fotos oder Screenshots hochladen',
+  choosePhotosHint:
+    'Wähle bis zu {pages} Seiten einer Speisekarte: Sie zählen als ein Upload. Ist die Speisekarte ein PDF, mach von jeder Seite einen Screenshot.',
+  scanningPage: 'Seite {page} von {pages} wird gelesen… das kann eine Minute dauern.',
+  scanAdded: '{count} Gerichte hinzugefügt. Prüfe sie und aktualisiere dann die Übersetzungen.',
   error_default: 'Etwas ist schiefgelaufen. Bitte versuch es erneut.',
 };

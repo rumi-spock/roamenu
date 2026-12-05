@@ -207,6 +207,23 @@ export const en = {
   error_draft_changed: 'This menu was changed on another device. The latest version is shown: make your change again.',
   error_forbidden: 'This request isn’t allowed. Reload the page and try again.',
   error_bot_detected: 'We couldn’t check that you’re a person. Reload the page and try again.',
+  webSignInTitle: 'Manage your restaurant’s menus',
+  continueWithApple: 'Continue with Apple',
+  continueWithGoogle: 'Continue with Google',
+  orUseEmail: 'or use your email',
+  error_provider_unavailable: 'This way of signing in isn’t available right now. Use another one.',
+  error_cancelled: 'Sign-in was cancelled.',
+  noRestaurantWeb:
+    'You don’t have a restaurant yet. Add it in the Roamenu Biz app, then you can manage its menus here too.',
+  appOnlyHint: 'Guest languages, the QR code, your subscription and your account are managed in the Roamenu Biz app.',
+  signOutEverywhere: 'Sign out everywhere',
+  signOutEverywhereConfirm: 'Sign out on this and every other browser, and in the apps on every device?',
+  signOutEverywhereHint: 'Use this if you think someone else has used your account. Then change your password.',
+  choosePhotos: 'Upload photos or screenshots',
+  choosePhotosHint:
+    'Choose up to {pages} pages of one menu: they count as one upload. For a PDF menu, take a screenshot of each page.',
+  scanningPage: 'Reading page {page} of {pages}… this can take a minute.',
+  scanAdded: 'Added {count} dishes. Check them, then sync translations.',
   error_default: 'Something went wrong. Please try again.',
 };
 

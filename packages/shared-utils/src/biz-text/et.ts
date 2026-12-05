@@ -206,5 +206,22 @@ export const et: Translation = {
   error_draft_changed: 'Seda menüüd muudeti teises seadmes. Näete uusimat versiooni: tehke oma muudatus uuesti.',
   error_forbidden: 'See päring pole lubatud. Laadige leht uuesti ja proovige uuesti.',
   error_bot_detected: 'Me ei saanud kontrollida, et olete inimene. Laadige leht uuesti ja proovige uuesti.',
+  webSignInTitle: 'Halda oma restorani menüüsid',
+  continueWithApple: 'Jätka Apple’iga',
+  continueWithGoogle: 'Jätka Google’iga',
+  orUseEmail: 'või kasuta e-posti',
+  error_provider_unavailable: 'See sisselogimisviis pole praegu saadaval. Kasutage mõnda teist.',
+  error_cancelled: 'Sisselogimine katkestati.',
+  noRestaurantWeb:
+    'Teil pole veel restorani. Lisage see rakenduses Roamenu Biz, siis saate selle menüüsid hallata ka siin.',
+  appOnlyHint: 'Külaliste keeli, QR-koodi, tellimust ja kontot hallatakse rakenduses Roamenu Biz.',
+  signOutEverywhere: 'Logi kõikjal välja',
+  signOutEverywhereConfirm: 'Kas logida välja selles ja kõigis teistes brauserites ning rakendustes kõigis seadmetes?',
+  signOutEverywhereHint: 'Kasutage seda, kui arvate, et keegi teine on teie kontot kasutanud. Seejärel muutke parooli.',
+  choosePhotos: 'Laadi üles fotod või ekraanipildid',
+  choosePhotosHint:
+    'Valige kuni {pages} lehte ühest menüüst: need lähevad arvesse ühe üleslaadimisena. Kui menüü on PDF, tehke igast lehest ekraanipilt.',
+  scanningPage: 'Loen lehte {page}/{pages}… see võib võtta minuti.',
+  scanAdded: 'Lisati roogi: {count}. Kontrollige need üle ja sünkroonige siis tõlked.',
   error_default: 'Midagi läks valesti. Proovige uuesti.',
 };

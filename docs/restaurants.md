@@ -182,6 +182,8 @@ Until then, development builds can try every plan with the test subscriptions on
 
 Built in phase C: `apps/roamenu-biz`, with its pure logic tested in `apps/roamenu-biz/tests`.
 
+Owners can also manage their menus on the website (`/owner`): see [web-owner-pages.md](web-owner-pages.md) for what it covers and how it is protected.
+
 - **Sign-in:** email and password; Sign in with Apple on iOS in release builds (Roamenu Biz, not Roamenu Biz Dev); mock sign-in in development builds (`EXPO_PUBLIC_MOCK_AUTH=1`, with the website started with `ROAMENU_MOCK_AUTH=1`; the server refuses it in production).
 - **First run:** create the restaurant (name, the menu's language, currency); this starts the trial.
 - **Restaurant:** plan and usage, menus (add, open, reorder), import a PDF as new menus, guest languages, QR code, delete restaurant.

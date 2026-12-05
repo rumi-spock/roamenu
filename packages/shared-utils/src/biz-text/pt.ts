@@ -206,5 +206,23 @@ export const pt: Translation = {
     'Este menu foi alterado noutro dispositivo. Vê a versão mais recente: faça a sua alteração novamente.',
   error_forbidden: 'Este pedido não é permitido. Recarregue a página e tente novamente.',
   error_bot_detected: 'Não conseguimos confirmar que é uma pessoa. Recarregue a página e tente novamente.',
+  webSignInTitle: 'Gira os menus do seu restaurante',
+  continueWithApple: 'Continuar com a Apple',
+  continueWithGoogle: 'Continuar com o Google',
+  orUseEmail: 'ou use o seu email',
+  error_provider_unavailable: 'Esta forma de iniciar sessão não está disponível agora. Use outra.',
+  error_cancelled: 'O início de sessão foi cancelado.',
+  noRestaurantWeb:
+    'Ainda não tem um restaurante. Adicione-o na app Roamenu Biz e depois pode gerir os menus também aqui.',
+  appOnlyHint: 'Os idiomas dos clientes, o código QR, a sua subscrição e a sua conta são geridos na app Roamenu Biz.',
+  signOutEverywhere: 'Terminar sessão em todo o lado',
+  signOutEverywhereConfirm:
+    'Terminar sessão neste e em todos os outros navegadores, e nas apps em todos os dispositivos?',
+  signOutEverywhereHint: 'Use isto se achar que outra pessoa usou a sua conta. Depois, altere a sua palavra-passe.',
+  choosePhotos: 'Carregar fotos ou capturas',
+  choosePhotosHint:
+    'Escolha até {pages} páginas de um menu: contam como um carregamento. Se o menu for um PDF, faça uma captura de cada página.',
+  scanningPage: 'A ler a página {page} de {pages}… pode demorar um minuto.',
+  scanAdded: 'Foram adicionados {count} pratos. Verifique-os e depois sincronize as traduções.',
   error_default: 'Algo correu mal. Tente novamente.',
 };

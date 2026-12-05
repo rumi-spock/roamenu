@@ -37,6 +37,7 @@ import { getUserProfile, saveUserProfile } from "../src/services/user-profile-st
 import { confirmEmailWithToken, createEmailVerificationToken, deleteExpiredEmailVerificationTokens, isEmailVerified } from "../src/services/email-verification";
 import { deleteOldRestaurantChanges, listRestaurantChanges, recordRestaurantChange } from "../src/services/restaurant-changes";
 import { createWebSession, deleteExpiredWebSessions, deleteWebSession, getWebSession } from "../src/services/web-session";
+import { POST as signOutEverywhere } from "../src/app/api/web-auth/sign-out-everywhere/route";
 import { revokeUserTokens } from "../src/services/token-revocation-store";
 
 // Runs only against an explicitly provided disposable database, such as the Postgres service in CI.
@@ -437,5 +438,22 @@ describe.skipIf(!databaseUrl)("Postgres-backed stores", () => {
     await expect(deleteOldRestaurantChanges()).resolves.toBeGreaterThanOrEqual(0);
     await deleteRestaurant(restaurant.id);
     await expect(listRestaurantChanges(restaurant.id)).resolves.toEqual([]);
+  });
+
+  it("signs out everywhere: every web session and every app token, in one transaction", async () => {
+    const userId = `google-${randomUUID()}`;
+    const laptop = await createWebSession(userId);
+    const office = await createWebSession(userId);
+    const appToken = createMobileAuthToken({ id: userId });
+    await new Promise((resolve) => setTimeout(resolve, 1100));
+    const response = await signOutEverywhere(new Request("http://localhost/api/web-auth/sign-out-everywhere", {
+      method: "POST",
+      headers: { Cookie: `roamenu_session=${laptop.token}`, "X-Roamenu-Client": "web", "Sec-Fetch-Site": "same-origin" },
+    }));
+    expect(response.status).toBe(200);
+    await expect(getWebSession(office.token)).resolves.toBeNull();
+    await expect(authenticateMobileRequest(new Request("http://localhost/", { headers: { Authorization: `Bearer ${appToken}` } }))).resolves.toBeNull();
+    const rows = await getDatabaseClient(databaseUrl ?? "")`SELECT 1 FROM web_sessions WHERE user_id = ${userId}`;
+    expect(rows).toHaveLength(0);
   });
 });

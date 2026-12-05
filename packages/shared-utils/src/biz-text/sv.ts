@@ -206,5 +206,22 @@ export const sv: Translation = {
   error_draft_changed: 'Den här menyn ändrades på en annan enhet. Den senaste versionen visas: gör din ändring igen.',
   error_forbidden: 'Den här begäran är inte tillåten. Ladda om sidan och försök igen.',
   error_bot_detected: 'Vi kunde inte kontrollera att du är en människa. Ladda om sidan och försök igen.',
+  webSignInTitle: 'Hantera restaurangens menyer',
+  continueWithApple: 'Fortsätt med Apple',
+  continueWithGoogle: 'Fortsätt med Google',
+  orUseEmail: 'eller använd din e-post',
+  error_provider_unavailable: 'Det här sättet att logga in är inte tillgängligt just nu. Använd ett annat.',
+  error_cancelled: 'Inloggningen avbröts.',
+  noRestaurantWeb:
+    'Du har ingen restaurang än. Lägg till den i appen Roamenu Biz, så kan du sedan hantera menyerna här också.',
+  appOnlyHint: 'Gästspråk, QR-koden, ditt abonnemang och ditt konto hanteras i appen Roamenu Biz.',
+  signOutEverywhere: 'Logga ut överallt',
+  signOutEverywhereConfirm: 'Logga ut i den här och alla andra webbläsare, och i apparna på alla enheter?',
+  signOutEverywhereHint: 'Använd det här om du tror att någon annan har använt ditt konto. Byt sedan lösenord.',
+  choosePhotos: 'Ladda upp foton eller skärmbilder',
+  choosePhotosHint:
+    'Välj upp till {pages} sidor av en meny: de räknas som en uppladdning. Är menyn en PDF tar du en skärmbild av varje sida.',
+  scanningPage: 'Läser sida {page} av {pages}… det kan ta en minut.',
+  scanAdded: '{count} rätter har lagts till. Kontrollera dem och synkronisera sedan översättningarna.',
   error_default: 'Något gick fel. Försök igen.',
 };

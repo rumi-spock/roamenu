@@ -2,6 +2,37 @@
 
 Restaurant owners can manage their menus on the website as well as in Roamenu Biz. Both use the same accounts, the same API routes and the same rules (plan, allowances, limits). This page describes how the website signs owners in and what protects it.
 
+## Pages
+
+All under `/owner` (`apps/website/src/app/owner`), not indexed by search engines:
+
+| Page | What owners do there |
+|---|---|
+| `/owner/sign-in` | Sign in or sign up (email and password, Google, Apple), or ask for a password reset link |
+| `/owner` | See the restaurant, its plan and this month's usage; open, add menus; open the guest page; sign out, or sign out everywhere |
+| `/owner/r/:restaurantId/menus/:menuId` | Edit the draft (dishes, headings, order), upload photos or screenshots of up to 10 pages as one upload, edit each dish's translations, sync translations, publish, rename or delete the menu |
+
+Left to the Roamenu Biz app for now: adding the restaurant, guest languages, the QR code, subscriptions and deleting the account. An owner without a restaurant is told to add it in the app.
+
+- **Interface text** is the Biz app's (`packages/shared-utils/src/biz-text`), so both are translated into the same 32 languages. The page follows the browser's language, or the one picked in the header (a `roamenu_owner_language` cookie).
+- **All reads and changes go through the same API routes as the app**, with the same plan checks, allowances and limits. The pages' server components only decide what to render; the API checks the session on every request.
+- **Photos** are shrunk in the browser to 2,400 pixels and sent as JPEG, as the apps do, so they stay under the 4 MB request limit. For a PDF menu, owners take a screenshot of each page.
+
+## Working on the owner pages locally
+
+- Start the website with `ROAMENU_MOCK_AUTH=1` and use "Sign in as a test user" (mock users have a confirmed email, so they can add a restaurant through the API). Without `DATABASE_URL`, everything is kept in memory; stores that both pages and API routes read keep it on `globalThis` (`src/services/memory-store.ts`), because Next.js loads separate copies of server modules for pages and routes.
+- Emails (confirmation, reset) are printed in the website's console when `RESEND_API_KEY` is unset.
+- BotID only runs in production builds, and its script is only served on Vercel: under `next start` locally the password sign-in waits for it and, after 20 seconds, shows "We couldn't check that you're a person". Use `next dev`, or Google/Apple, or a preview deployment.
+- Apple sign-in needs HTTPS and a registered domain: try it on a preview deployment.
+
+## Before launch
+
+- [ ] Set `GOOGLE_WEB_CLIENT_SECRET` and register `https://<site>/api/web-auth/google/callback` with the Google web client (and each preview address used for testing).
+- [ ] Create the Apple Services ID (same team as the apps), register the domain and `https://<site>/api/web-auth/apple/callback`, and set `APPLE_WEB_SERVICES_ID`.
+- [ ] Check on a preview deployment: BotID loads (no `web_auth_bot_check_failed` in the logs), the pages work under the CSP (no CSP errors in the browser console), and Google and Apple sign-in complete.
+- [ ] In the Vercel dashboard: turn on BotID Deep Analysis, and add Firewall rate-limit rules for `/api/web-auth/*` and `/api/restaurants/*` as an outer layer to the app's own limits.
+- [ ] Run `/security-review` on the branch.
+
 ## Security model
 
 ### Sign-in sessions

@@ -207,5 +207,23 @@ export const pl: Translation = {
     'To menu zostało zmienione na innym urządzeniu. Widzisz najnowszą wersję: wprowadź zmianę ponownie.',
   error_forbidden: 'To żądanie jest niedozwolone. Odśwież stronę i spróbuj ponownie.',
   error_bot_detected: 'Nie udało się sprawdzić, czy jesteś człowiekiem. Odśwież stronę i spróbuj ponownie.',
+  webSignInTitle: 'Zarządzaj menu swojej restauracji',
+  continueWithApple: 'Kontynuuj z Apple',
+  continueWithGoogle: 'Kontynuuj z Google',
+  orUseEmail: 'lub użyj adresu e-mail',
+  error_provider_unavailable: 'Ten sposób logowania jest teraz niedostępny. Użyj innego.',
+  error_cancelled: 'Logowanie zostało anulowane.',
+  noRestaurantWeb:
+    'Nie masz jeszcze restauracji. Dodaj ją w aplikacji Roamenu Biz, a potem zarządzaj jej menu także tutaj.',
+  appOnlyHint: 'Języki dla gości, kod QR, subskrypcją i kontem zarządzasz w aplikacji Roamenu Biz.',
+  signOutEverywhere: 'Wyloguj wszędzie',
+  signOutEverywhereConfirm:
+    'Wylogować się w tej i wszystkich innych przeglądarkach oraz w aplikacjach na wszystkich urządzeniach?',
+  signOutEverywhereHint: 'Użyj tego, jeśli myślisz, że ktoś inny korzystał z Twojego konta. Potem zmień hasło.',
+  choosePhotos: 'Prześlij zdjęcia lub zrzuty ekranu',
+  choosePhotosHint:
+    'Wybierz do {pages} stron jednego menu: liczą się jako jedno przesłanie. Jeśli menu jest w PDF, zrób zrzut ekranu każdej strony.',
+  scanningPage: 'Czytanie strony {page} z {pages}… to może potrwać minutę.',
+  scanAdded: 'Dodano dania: {count}. Sprawdź je, a potem zsynchronizuj tłumaczenia.',
   error_default: 'Coś poszło nie tak. Spróbuj ponownie.',
 };

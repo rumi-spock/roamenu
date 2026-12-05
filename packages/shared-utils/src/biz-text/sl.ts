@@ -208,5 +208,22 @@ export const sl: Translation = {
     'Ta jedilnik je bil spremenjen v drugi napravi. Prikazana je najnovejša različica: spremembo naredite znova.',
   error_forbidden: 'Ta zahteva ni dovoljena. Znova naložite stran in poskusite znova.',
   error_bot_detected: 'Nismo mogli preveriti, ali ste oseba. Znova naložite stran in poskusite znova.',
+  webSignInTitle: 'Upravljajte jedilnike svoje restavracije',
+  continueWithApple: 'Nadaljuj z Applom',
+  continueWithGoogle: 'Nadaljuj z Googlom',
+  orUseEmail: 'ali uporabite e-pošto',
+  error_provider_unavailable: 'Ta način prijave trenutno ni na voljo. Uporabite drugega.',
+  error_cancelled: 'Prijava je bila preklicana.',
+  noRestaurantWeb:
+    'Restavracije še nimate. Dodajte jo v aplikaciji Roamenu Biz, nato lahko njene jedilnike upravljate tudi tukaj.',
+  appOnlyHint: 'Jezike za goste, kodo QR, naročnino in račun upravljate v aplikaciji Roamenu Biz.',
+  signOutEverywhere: 'Odjava povsod',
+  signOutEverywhereConfirm: 'Se odjavim v tem in vseh drugih brskalnikih ter v aplikacijah na vseh napravah?',
+  signOutEverywhereHint: 'Uporabite to, če mislite, da je vaš račun uporabljal nekdo drug. Nato spremenite geslo.',
+  choosePhotos: 'Naloži fotografije ali posnetke zaslona',
+  choosePhotosHint:
+    'Izberite do {pages} strani enega jedilnika: štejejo kot eno nalaganje. Če je jedilnik PDF, zajemite posnetek zaslona vsake strani.',
+  scanningPage: 'Branje strani {page} od {pages}… to lahko traja minuto.',
+  scanAdded: 'Dodane jedi: {count}. Preverite jih in nato sinhronizirajte prevode.',
   error_default: 'Prišlo je do napake. Poskusite znova.',
 };

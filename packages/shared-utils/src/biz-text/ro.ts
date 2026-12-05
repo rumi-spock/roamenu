@@ -209,5 +209,24 @@ export const ro: Translation = {
     'Acest meniu a fost modificat pe alt dispozitiv. Vezi cea mai nouă versiune: fă din nou modificarea.',
   error_forbidden: 'Această cerere nu este permisă. Reîncarcă pagina și încearcă din nou.',
   error_bot_detected: 'Nu am putut verifica faptul că ești o persoană. Reîncarcă pagina și încearcă din nou.',
+  webSignInTitle: 'Gestionează meniurile restaurantului tău',
+  continueWithApple: 'Continuă cu Apple',
+  continueWithGoogle: 'Continuă cu Google',
+  orUseEmail: 'sau folosește adresa de email',
+  error_provider_unavailable: 'Această metodă de conectare nu este disponibilă acum. Folosește alta.',
+  error_cancelled: 'Conectarea a fost anulată.',
+  noRestaurantWeb:
+    'Nu ai încă un restaurant. Adaugă-l în aplicația Roamenu Biz, apoi îi poți gestiona meniurile și aici.',
+  appOnlyHint: 'Limbile pentru clienți, codul QR, abonamentul și contul se gestionează în aplicația Roamenu Biz.',
+  signOutEverywhere: 'Deconectează-te peste tot',
+  signOutEverywhereConfirm:
+    'Te deconectezi din acest browser și din toate celelalte, precum și din aplicații pe toate dispozitivele?',
+  signOutEverywhereHint:
+    'Folosește această opțiune dacă bănuiești că altcineva ți-a folosit contul. Apoi schimbă-ți parola.',
+  choosePhotos: 'Încarcă fotografii sau capturi de ecran',
+  choosePhotosHint:
+    'Alege până la {pages} pagini ale unui meniu: contează ca o singură încărcare. Dacă meniul e un PDF, fă o captură de ecran pentru fiecare pagină.',
+  scanningPage: 'Se citește pagina {page} din {pages}… poate dura un minut.',
+  scanAdded: 'Am adăugat {count} preparate. Verifică-le, apoi sincronizează traducerile.',
   error_default: 'Ceva nu a funcționat. Încearcă din nou.',
 };

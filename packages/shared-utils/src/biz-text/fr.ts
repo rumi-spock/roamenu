@@ -210,5 +210,25 @@ export const fr: Translation = {
     'Cette carte a été modifiée sur un autre appareil. La version la plus récente s’affiche : refaites votre modification.',
   error_forbidden: 'Cette demande n’est pas autorisée. Rechargez la page et réessayez.',
   error_bot_detected: 'Nous n’avons pas pu vérifier que vous êtes une personne. Rechargez la page et réessayez.',
+  webSignInTitle: 'Gérez les cartes de votre restaurant',
+  continueWithApple: 'Continuer avec Apple',
+  continueWithGoogle: 'Continuer avec Google',
+  orUseEmail: 'ou utilisez votre e-mail',
+  error_provider_unavailable: 'Ce mode de connexion n’est pas disponible pour le moment. Utilisez-en un autre.',
+  error_cancelled: 'La connexion a été annulée.',
+  noRestaurantWeb:
+    'Vous n’avez pas encore de restaurant. Ajoutez-le dans l’app Roamenu Biz, puis vous pourrez aussi gérer ses cartes ici.',
+  appOnlyHint:
+    'Les langues des clients, le code QR, votre abonnement et votre compte se gèrent dans l’app Roamenu Biz.',
+  signOutEverywhere: 'Se déconnecter partout',
+  signOutEverywhereConfirm:
+    'Se déconnecter de ce navigateur et de tous les autres, ainsi que des apps sur tous les appareils ?',
+  signOutEverywhereHint:
+    'Utilisez cette option si vous pensez que quelqu’un d’autre a utilisé votre compte. Changez ensuite votre mot de passe.',
+  choosePhotos: 'Importer des photos ou des captures',
+  choosePhotosHint:
+    'Choisissez jusqu’à {pages} pages d’une même carte : elles comptent pour un seul import. Si la carte est un PDF, faites une capture d’écran de chaque page.',
+  scanningPage: 'Lecture de la page {page} sur {pages}… cela peut prendre une minute.',
+  scanAdded: '{count} plats ajoutés. Vérifiez-les, puis synchronisez les traductions.',
   error_default: 'Une erreur s’est produite. Réessayez.',
 };

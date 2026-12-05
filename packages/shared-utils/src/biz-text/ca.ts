@@ -210,5 +210,24 @@ export const ca: Translation = {
     'Aquesta carta s’ha canviat en un altre dispositiu. Veus la versió més recent: torna a fer el canvi.',
   error_forbidden: 'Aquesta acció no està permesa. Torna a carregar la pàgina i prova-ho de nou.',
   error_bot_detected: 'No hem pogut comprovar que ets una persona. Torna a carregar la pàgina i prova-ho de nou.',
+  webSignInTitle: 'Gestiona les cartes del teu restaurant',
+  continueWithApple: 'Continua amb Apple',
+  continueWithGoogle: 'Continua amb Google',
+  orUseEmail: 'o fes servir el teu correu',
+  error_provider_unavailable: 'Aquesta manera d’iniciar sessió no està disponible ara mateix. Fes-ne servir una altra.',
+  error_cancelled: 'S’ha cancel·lat l’inici de sessió.',
+  noRestaurantWeb:
+    'Encara no tens cap restaurant. Afegeix-lo a l’app Roamenu Biz i després en podràs gestionar les cartes també aquí.',
+  appOnlyHint: 'Els idiomes per als clients, el codi QR, la subscripció i el compte es gestionen a l’app Roamenu Biz.',
+  signOutEverywhere: 'Tanca la sessió a tot arreu',
+  signOutEverywhereConfirm:
+    'Vols tancar la sessió en aquest i en tots els altres navegadors, i a les apps de tots els dispositius?',
+  signOutEverywhereHint:
+    'Fes-ho servir si creus que algú altre ha fet servir el teu compte. Després, canvia la contrasenya.',
+  choosePhotos: 'Puja fotos o captures',
+  choosePhotosHint:
+    'Tria fins a {pages} pàgines d’una carta: compten com una sola pujada. Si la carta és un PDF, fes una captura de cada pàgina.',
+  scanningPage: 'Llegint la pàgina {page} de {pages}… pot trigar un minut.',
+  scanAdded: 'S’han afegit {count} plats. Revisa’ls i després sincronitza les traduccions.',
   error_default: 'Alguna cosa ha anat malament. Torna-ho a provar.',
 };

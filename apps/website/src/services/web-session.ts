@@ -1,6 +1,7 @@
 import { createHash, randomBytes } from "node:crypto";
 import { getDatabaseClient, getDatabaseUrl, type DatabaseTransaction } from "@/services/database-client";
 import { getTokensRevokedAfter } from "@/services/token-revocation-store";
+import { sharedMemory } from "@/services/memory-store";
 
 // Sign-ins for the website's owner pages. The browser keeps a random token in an HttpOnly cookie
 // (lib/web-session-cookie.ts); only its SHA-256 is stored here. A session ends after a quiet spell,
@@ -17,7 +18,7 @@ const touchIntervalSeconds = 5 * 60;
 export type WebSession = { userId: string; createdAt: number };
 
 type MemorySession = { userId: string; createdAt: number; lastSeenAt: number; expiresAt: number };
-const memorySessions = new Map<string, MemorySession>();
+const memorySessions = sharedMemory("web-sessions", () => new Map<string, MemorySession>());
 
 function hashToken(token: string): string {
   return createHash("sha256").update(token).digest("hex");

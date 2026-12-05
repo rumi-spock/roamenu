@@ -209,5 +209,22 @@ export const lt: Translation = {
     'Šis meniu buvo pakeistas kitame įrenginyje. Rodoma naujausia versija: atlikite pakeitimą dar kartą.',
   error_forbidden: 'Ši užklausa neleidžiama. Iš naujo įkelkite puslapį ir bandykite dar kartą.',
   error_bot_detected: 'Nepavyko patikrinti, kad esate žmogus. Iš naujo įkelkite puslapį ir bandykite dar kartą.',
+  webSignInTitle: 'Tvarkykite savo restorano meniu',
+  continueWithApple: 'Tęsti su „Apple“',
+  continueWithGoogle: 'Tęsti su „Google“',
+  orUseEmail: 'arba naudokite el. paštą',
+  error_provider_unavailable: 'Šis prisijungimo būdas dabar nepasiekiamas. Naudokite kitą.',
+  error_cancelled: 'Prisijungimas atšauktas.',
+  noRestaurantWeb:
+    'Dar neturite restorano. Pridėkite jį programėlėje „Roamenu Biz“, tada jo meniu galėsite tvarkyti ir čia.',
+  appOnlyHint: 'Svečių kalbos, QR kodas, prenumerata ir paskyra tvarkomi programėlėje „Roamenu Biz“.',
+  signOutEverywhere: 'Atsijungti visur',
+  signOutEverywhereConfirm: 'Atsijungti šioje ir visose kitose naršyklėse bei programėlėse visuose įrenginiuose?',
+  signOutEverywhereHint: 'Naudokite, jei manote, kad jūsų paskyra naudojosi kažkas kitas. Tada pakeiskite slaptažodį.',
+  choosePhotos: 'Įkelti nuotraukas ar ekrano kopijas',
+  choosePhotosHint:
+    'Pasirinkite iki {pages} vieno meniu puslapių: jie skaičiuojami kaip vienas įkėlimas. Jei meniu yra PDF, padarykite kiekvieno puslapio ekrano kopiją.',
+  scanningPage: 'Skaitomas {page} puslapis iš {pages}… tai gali užtrukti minutę.',
+  scanAdded: 'Pridėta patiekalų: {count}. Patikrinkite juos, tada sinchronizuokite vertimus.',
   error_default: 'Kažkas nepavyko. Bandykite dar kartą.',
 };

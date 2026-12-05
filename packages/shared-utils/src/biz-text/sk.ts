@@ -208,5 +208,23 @@ export const sk: Translation = {
     'Toto menu sa zmenilo na inom zariadení. Zobrazuje sa najnovšia verzia: urobte svoju zmenu znova.',
   error_forbidden: 'Táto požiadavka nie je povolená. Obnovte stránku a skúste to znova.',
   error_bot_detected: 'Nepodarilo sa overiť, že ste človek. Obnovte stránku a skúste to znova.',
+  webSignInTitle: 'Spravujte menu svojej reštaurácie',
+  continueWithApple: 'Pokračovať cez Apple',
+  continueWithGoogle: 'Pokračovať cez Google',
+  orUseEmail: 'alebo použite e-mail',
+  error_provider_unavailable: 'Tento spôsob prihlásenia teraz nie je dostupný. Použite iný.',
+  error_cancelled: 'Prihlásenie bolo zrušené.',
+  noRestaurantWeb:
+    'Zatiaľ nemáte reštauráciu. Pridajte ju v aplikácii Roamenu Biz a potom budete môcť jej menu spravovať aj tu.',
+  appOnlyHint: 'Jazyky pre hostí, QR kód, predplatné a účet sa spravujú v aplikácii Roamenu Biz.',
+  signOutEverywhere: 'Odhlásiť sa všade',
+  signOutEverywhereConfirm:
+    'Odhlásiť sa v tomto aj vo všetkých ostatných prehliadačoch a v aplikáciách na všetkých zariadeniach?',
+  signOutEverywhereHint: 'Použite to, ak si myslíte, že váš účet použil niekto iný. Potom si zmeňte heslo.',
+  choosePhotos: 'Nahrať fotky alebo snímky obrazovky',
+  choosePhotosHint:
+    'Vyberte až {pages} strán jedného menu: rátajú sa ako jedno nahranie. Ak je menu v PDF, urobte snímku obrazovky každej strany.',
+  scanningPage: 'Čítame stranu {page} z {pages}… môže to trvať minútu.',
+  scanAdded: 'Pridané jedlá: {count}. Skontrolujte ich a potom synchronizujte preklady.',
   error_default: 'Niečo sa pokazilo. Skúste to znova.',
 };

@@ -208,5 +208,22 @@ export const sr: Translation = {
     'Ovaj jelovnik je promenjen na drugom uređaju. Prikazana je najnovija verzija: ponovite svoju izmenu.',
   error_forbidden: 'Ovaj zahtev nije dozvoljen. Ponovo učitajte stranicu i pokušajte ponovo.',
   error_bot_detected: 'Nismo mogli da proverimo da ste osoba. Ponovo učitajte stranicu i pokušajte ponovo.',
+  webSignInTitle: 'Upravljajte jelovnicima svog restorana',
+  continueWithApple: 'Nastavi preko Apple naloga',
+  continueWithGoogle: 'Nastavi preko Google naloga',
+  orUseEmail: 'ili koristite e-poštu',
+  error_provider_unavailable: 'Ovaj način prijave trenutno nije dostupan. Koristite neki drugi.',
+  error_cancelled: 'Prijava je otkazana.',
+  noRestaurantWeb:
+    'Još nemate restoran. Dodajte ga u aplikaciji Roamenu Biz, a onda njegovim jelovnicima možete da upravljate i ovde.',
+  appOnlyHint: 'Jezicima za goste, QR kodom, pretplatom i nalogom upravlja se u aplikaciji Roamenu Biz.',
+  signOutEverywhere: 'Odjava svuda',
+  signOutEverywhereConfirm: 'Odjaviti se u ovom i svim ostalim pregledačima i u aplikacijama na svim uređajima?',
+  signOutEverywhereHint: 'Koristite ovo ako mislite da je neko drugi koristio vaš nalog. Zatim promenite lozinku.',
+  choosePhotos: 'Otpremi fotografije ili snimke ekrana',
+  choosePhotosHint:
+    'Izaberite do {pages} stranica jednog jelovnika: računaju se kao jedno otpremanje. Ako je jelovnik PDF, napravite snimak ekrana svake stranice.',
+  scanningPage: 'Čitanje stranice {page} od {pages}… ovo može da potraje minut.',
+  scanAdded: 'Dodata jela: {count}. Proverite ih, a zatim sinhronizujte prevode.',
   error_default: 'Nešto nije u redu. Pokušajte ponovo.',
 };

@@ -204,5 +204,22 @@ export const nb: Translation = {
     'Denne menyen ble endret på en annen enhet. Den nyeste versjonen vises: gjør endringen din på nytt.',
   error_forbidden: 'Denne forespørselen er ikke tillatt. Last inn siden på nytt og prøv igjen.',
   error_bot_detected: 'Vi kunne ikke bekrefte at du er et menneske. Last inn siden på nytt og prøv igjen.',
+  webSignInTitle: 'Administrer restaurantens menyer',
+  continueWithApple: 'Fortsett med Apple',
+  continueWithGoogle: 'Fortsett med Google',
+  orUseEmail: 'eller bruk e-posten din',
+  error_provider_unavailable: 'Denne måten å logge på er ikke tilgjengelig nå. Bruk en annen.',
+  error_cancelled: 'Påloggingen ble avbrutt.',
+  noRestaurantWeb:
+    'Du har ingen restaurant ennå. Legg den til i appen Roamenu Biz, så kan du administrere menyene her også.',
+  appOnlyHint: 'Gjestespråk, QR-koden, abonnementet og kontoen din administreres i appen Roamenu Biz.',
+  signOutEverywhere: 'Logg ut overalt',
+  signOutEverywhereConfirm: 'Logge ut i denne og alle andre nettlesere, og i appene på alle enheter?',
+  signOutEverywhereHint: 'Bruk dette hvis du tror noen andre har brukt kontoen din. Bytt deretter passord.',
+  choosePhotos: 'Last opp bilder eller skjermbilder',
+  choosePhotosHint:
+    'Velg opptil {pages} sider av én meny: de teller som én opplasting. Er menyen en PDF, tar du et skjermbilde av hver side.',
+  scanningPage: 'Leser side {page} av {pages}… dette kan ta et minutt.',
+  scanAdded: 'La til {count} retter. Sjekk dem, og synkroniser deretter oversettelsene.',
   error_default: 'Noe gikk galt. Prøv igjen.',
 };

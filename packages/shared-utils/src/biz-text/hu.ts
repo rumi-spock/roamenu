@@ -207,5 +207,23 @@ export const hu: Translation = {
     'Ezt az étlapot egy másik eszközön módosították. A legújabb változatot látod: végezd el újra a módosítást.',
   error_forbidden: 'Ez a kérés nem engedélyezett. Töltsd újra az oldalt, és próbáld újra.',
   error_bot_detected: 'Nem tudtuk ellenőrizni, hogy ember vagy. Töltsd újra az oldalt, és próbáld újra.',
+  webSignInTitle: 'Kezeld az éttermed étlapjait',
+  continueWithApple: 'Folytatás Apple-fiókkal',
+  continueWithGoogle: 'Folytatás Google-fiókkal',
+  orUseEmail: 'vagy használd az e-mail-címedet',
+  error_provider_unavailable: 'Ez a bejelentkezési mód most nem érhető el. Válassz másikat.',
+  error_cancelled: 'A bejelentkezés megszakadt.',
+  noRestaurantWeb: 'Még nincs éttermed. Add hozzá a Roamenu Biz alkalmazásban, utána itt is kezelheted az étlapjait.',
+  appOnlyHint: 'A vendégnyelveket, a QR-kódot, az előfizetést és a fiókot a Roamenu Biz alkalmazásban kezelheted.',
+  signOutEverywhere: 'Kijelentkezés mindenhol',
+  signOutEverywhereConfirm:
+    'Kijelentkezel ebben és minden más böngészőben, valamint az alkalmazásokból minden eszközön?',
+  signOutEverywhereHint:
+    'Használd, ha úgy gondolod, hogy valaki más használta a fiókodat. Utána változtasd meg a jelszavadat.',
+  choosePhotos: 'Fotók vagy képernyőképek feltöltése',
+  choosePhotosHint:
+    'Válassz ki legfeljebb {pages} oldalt egy étlapból: ezek egy feltöltésnek számítanak. Ha az étlap PDF, készíts képernyőképet minden oldalról.',
+  scanningPage: 'A(z) {page}/{pages}. oldal olvasása… ez egy percig is eltarthat.',
+  scanAdded: '{count} étel hozzáadva. Ellenőrizd őket, majd szinkronizáld a fordításokat.',
   error_default: 'Hiba történt. Próbálja újra.',
 };

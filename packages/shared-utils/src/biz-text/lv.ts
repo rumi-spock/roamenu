@@ -209,5 +209,22 @@ export const lv: Translation = {
   error_draft_changed: 'Šī ēdienkarte tika mainīta citā ierīcē. Redzama jaunākā versija: veiciet izmaiņas vēlreiz.',
   error_forbidden: 'Šis pieprasījums nav atļauts. Pārlādējiet lapu un mēģiniet vēlreiz.',
   error_bot_detected: 'Mēs nevarējām pārbaudīt, ka esat cilvēks. Pārlādējiet lapu un mēģiniet vēlreiz.',
+  webSignInTitle: 'Pārvaldiet sava restorāna ēdienkartes',
+  continueWithApple: 'Turpināt ar Apple',
+  continueWithGoogle: 'Turpināt ar Google',
+  orUseEmail: 'vai izmantojiet e-pastu',
+  error_provider_unavailable: 'Šis pierakstīšanās veids pašlaik nav pieejams. Izmantojiet citu.',
+  error_cancelled: 'Pierakstīšanās tika atcelta.',
+  noRestaurantWeb:
+    'Jums vēl nav restorāna. Pievienojiet to lietotnē Roamenu Biz, un tad tā ēdienkartes varēsiet pārvaldīt arī šeit.',
+  appOnlyHint: 'Viesu valodas, QR kods, abonements un konts tiek pārvaldīti lietotnē Roamenu Biz.',
+  signOutEverywhere: 'Izrakstīties visur',
+  signOutEverywhereConfirm: 'Izrakstīties šajā un visās citās pārlūkprogrammās, kā arī lietotnēs visās ierīcēs?',
+  signOutEverywhereHint: 'Izmantojiet šo, ja domājat, ka jūsu kontu ir izmantojis kāds cits. Pēc tam nomainiet paroli.',
+  choosePhotos: 'Augšupielādēt fotoattēlus vai ekrānuzņēmumus',
+  choosePhotosHint:
+    'Izvēlieties līdz {pages} vienas ēdienkartes lapām: tās skaitās kā viena augšupielāde. Ja ēdienkarte ir PDF, uzņemiet katras lapas ekrānuzņēmumu.',
+  scanningPage: 'Tiek lasīta {page}. lapa no {pages}… tas var aizņemt minūti.',
+  scanAdded: 'Pievienoti ēdieni: {count}. Pārbaudiet tos un pēc tam sinhronizējiet tulkojumus.',
   error_default: 'Kaut kas nogāja greizi. Mēģiniet vēlreiz.',
 };

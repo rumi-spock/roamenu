@@ -208,5 +208,24 @@ export const es: Translation = {
     'Esta carta se ha cambiado en otro dispositivo. Ves la versión más reciente: vuelve a hacer tu cambio.',
   error_forbidden: 'Esta acción no está permitida. Recarga la página e inténtalo de nuevo.',
   error_bot_detected: 'No hemos podido comprobar que eres una persona. Recarga la página e inténtalo de nuevo.',
+  webSignInTitle: 'Gestiona las cartas de tu restaurante',
+  continueWithApple: 'Continuar con Apple',
+  continueWithGoogle: 'Continuar con Google',
+  orUseEmail: 'o usa tu correo',
+  error_provider_unavailable: 'Esta forma de iniciar sesión no está disponible ahora. Usa otra.',
+  error_cancelled: 'Se ha cancelado el inicio de sesión.',
+  noRestaurantWeb:
+    'Todavía no tienes un restaurante. Añádelo en la app Roamenu Biz y luego podrás gestionar sus cartas también aquí.',
+  appOnlyHint:
+    'Los idiomas para clientes, el código QR, tu suscripción y tu cuenta se gestionan en la app Roamenu Biz.',
+  signOutEverywhere: 'Cerrar sesión en todas partes',
+  signOutEverywhereConfirm:
+    '¿Cerrar sesión en este y en todos los demás navegadores, y en las apps de todos los dispositivos?',
+  signOutEverywhereHint: 'Úsalo si crees que otra persona ha usado tu cuenta. Después, cambia tu contraseña.',
+  choosePhotos: 'Subir fotos o capturas',
+  choosePhotosHint:
+    'Elige hasta {pages} páginas de una carta: cuentan como una sola subida. Si la carta es un PDF, haz una captura de cada página.',
+  scanningPage: 'Leyendo la página {page} de {pages}… puede tardar un minuto.',
+  scanAdded: 'Se han añadido {count} platos. Revísalos y luego sincroniza las traducciones.',
   error_default: 'Algo ha salido mal. Inténtalo de nuevo.',
 };

@@ -207,5 +207,22 @@ export const tr: Translation = {
   error_draft_changed: 'Bu menü başka bir cihazda değiştirildi. En yeni sürüm gösteriliyor: değişikliğini tekrar yap.',
   error_forbidden: 'Bu isteğe izin verilmiyor. Sayfayı yenile ve tekrar dene.',
   error_bot_detected: 'Bir insan olduğunu doğrulayamadık. Sayfayı yenile ve tekrar dene.',
+  webSignInTitle: 'Restoranının menülerini yönet',
+  continueWithApple: 'Apple ile devam et',
+  continueWithGoogle: 'Google ile devam et',
+  orUseEmail: 'veya e-postanı kullan',
+  error_provider_unavailable: 'Bu giriş yöntemi şu anda kullanılamıyor. Başka birini kullan.',
+  error_cancelled: 'Giriş iptal edildi.',
+  noRestaurantWeb:
+    'Henüz bir restoranın yok. Roamenu Biz uygulamasında ekle, sonra menülerini burada da yönetebilirsin.',
+  appOnlyHint: 'Misafir dilleri, QR kodu, aboneliğin ve hesabın Roamenu Biz uygulamasında yönetilir.',
+  signOutEverywhere: 'Her yerden çıkış yap',
+  signOutEverywhereConfirm: 'Bu ve diğer tüm tarayıcılardan ve tüm cihazlardaki uygulamalardan çıkış yapılsın mı?',
+  signOutEverywhereHint: 'Hesabını başka birinin kullandığını düşünüyorsan bunu kullan. Ardından şifreni değiştir.',
+  choosePhotos: 'Fotoğraf veya ekran görüntüsü yükle',
+  choosePhotosHint:
+    'Bir menünün en fazla {pages} sayfasını seç: tek yükleme sayılır. Menü PDF ise her sayfanın ekran görüntüsünü al.',
+  scanningPage: '{pages} sayfanın {page}. sayfası okunuyor… bu bir dakika sürebilir.',
+  scanAdded: '{count} yemek eklendi. Kontrol et, sonra çevirileri eşitle.',
   error_default: 'Bir sorun oluştu. Lütfen tekrar deneyin.',
 };

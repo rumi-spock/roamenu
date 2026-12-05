@@ -207,5 +207,23 @@ export const fi: Translation = {
     'Tätä ruokalistaa muutettiin toisella laitteella. Näet uusimman version: tee muutoksesi uudelleen.',
   error_forbidden: 'Tätä pyyntöä ei sallita. Lataa sivu uudelleen ja yritä uudelleen.',
   error_bot_detected: 'Emme voineet varmistaa, että olet ihminen. Lataa sivu uudelleen ja yritä uudelleen.',
+  webSignInTitle: 'Hallitse ravintolasi ruokalistoja',
+  continueWithApple: 'Jatka Applella',
+  continueWithGoogle: 'Jatka Googlella',
+  orUseEmail: 'tai käytä sähköpostia',
+  error_provider_unavailable: 'Tämä kirjautumistapa ei ole nyt käytettävissä. Käytä toista.',
+  error_cancelled: 'Kirjautuminen peruttiin.',
+  noRestaurantWeb:
+    'Sinulla ei vielä ole ravintolaa. Lisää se Roamenu Biz -sovelluksessa, niin voit hallita sen ruokalistoja myös täällä.',
+  appOnlyHint: 'Vierailijoiden kieliä, QR-koodia, tilaustasi ja tiliäsi hallitaan Roamenu Biz -sovelluksessa.',
+  signOutEverywhere: 'Kirjaudu ulos kaikkialta',
+  signOutEverywhereConfirm:
+    'Kirjaudutaanko ulos tästä ja kaikista muista selaimista sekä sovelluksista kaikilla laitteilla?',
+  signOutEverywhereHint: 'Käytä tätä, jos epäilet jonkun muun käyttäneen tiliäsi. Vaihda sitten salasanasi.',
+  choosePhotos: 'Lataa kuvia tai kuvakaappauksia',
+  choosePhotosHint:
+    'Valitse enintään {pages} sivua yhdestä ruokalistasta: ne lasketaan yhdeksi lataukseksi. Jos ruokalista on PDF, ota jokaisesta sivusta kuvakaappaus.',
+  scanningPage: 'Luetaan sivua {page}/{pages}… tämä voi kestää minuutin.',
+  scanAdded: 'Lisättiin {count} ruokaa. Tarkista ne ja synkronoi sitten käännökset.',
   error_default: 'Jokin meni vikaan. Yritä uudelleen.',
 };

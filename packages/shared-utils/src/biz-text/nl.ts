@@ -213,5 +213,23 @@ export const nl: Translation = {
   error_forbidden: 'Dit verzoek is niet toegestaan. Laad de pagina opnieuw en probeer het nog eens.',
   error_bot_detected:
     'We konden niet vaststellen dat je een persoon bent. Laad de pagina opnieuw en probeer het nog eens.',
+  webSignInTitle: 'Beheer de menukaarten van je restaurant',
+  continueWithApple: 'Doorgaan met Apple',
+  continueWithGoogle: 'Doorgaan met Google',
+  orUseEmail: 'of gebruik je e-mailadres',
+  error_provider_unavailable: 'Deze manier van inloggen is nu niet beschikbaar. Gebruik een andere.',
+  error_cancelled: 'Het inloggen is geannuleerd.',
+  noRestaurantWeb:
+    'Je hebt nog geen restaurant. Voeg het toe in de app Roamenu Biz; daarna kun je de menukaarten ook hier beheren.',
+  appOnlyHint: 'Talen voor gasten, de QR-code, je abonnement en je account beheer je in de app Roamenu Biz.',
+  signOutEverywhere: 'Overal uitloggen',
+  signOutEverywhereConfirm: 'Uitloggen in deze en alle andere browsers, en in de apps op elk apparaat?',
+  signOutEverywhereHint:
+    'Gebruik dit als je denkt dat iemand anders je account heeft gebruikt. Wijzig daarna je wachtwoord.',
+  choosePhotos: 'Foto’s of screenshots uploaden',
+  choosePhotosHint:
+    'Kies tot {pages} pagina’s van één menukaart: die tellen als één upload. Is de menukaart een pdf? Maak dan van elke pagina een screenshot.',
+  scanningPage: 'Pagina {page} van {pages} wordt gelezen… dit kan een minuut duren.',
+  scanAdded: '{count} gerechten toegevoegd. Controleer ze en synchroniseer daarna de vertalingen.',
   error_default: 'Er is iets misgegaan. Probeer het opnieuw.',
 };

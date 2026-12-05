@@ -207,5 +207,22 @@ export const it: Translation = {
     'Questo menu è stato modificato su un altro dispositivo. Vedi la versione più recente: ripeti la modifica.',
   error_forbidden: 'Questa richiesta non è consentita. Ricarica la pagina e riprova.',
   error_bot_detected: 'Non siamo riusciti a verificare che tu sia una persona. Ricarica la pagina e riprova.',
+  webSignInTitle: 'Gestisci i menu del tuo ristorante',
+  continueWithApple: 'Continua con Apple',
+  continueWithGoogle: 'Continua con Google',
+  orUseEmail: 'oppure usa la tua email',
+  error_provider_unavailable: 'Questo metodo di accesso non è disponibile al momento. Usane un altro.',
+  error_cancelled: 'L’accesso è stato annullato.',
+  noRestaurantWeb:
+    'Non hai ancora un ristorante. Aggiungilo nell’app Roamenu Biz, poi potrai gestirne i menu anche qui.',
+  appOnlyHint: 'Le lingue per gli ospiti, il codice QR, l’abbonamento e l’account si gestiscono nell’app Roamenu Biz.',
+  signOutEverywhere: 'Esci ovunque',
+  signOutEverywhereConfirm: 'Uscire da questo e da tutti gli altri browser e dalle app su tutti i dispositivi?',
+  signOutEverywhereHint: 'Usalo se pensi che qualcun altro abbia usato il tuo account. Poi cambia la password.',
+  choosePhotos: 'Carica foto o screenshot',
+  choosePhotosHint:
+    'Scegli fino a {pages} pagine di un menu: contano come un solo caricamento. Se il menu è un PDF, fai uno screenshot di ogni pagina.',
+  scanningPage: 'Lettura della pagina {page} di {pages}… può richiedere un minuto.',
+  scanAdded: 'Aggiunti {count} piatti. Controllali, poi sincronizza le traduzioni.',
   error_default: 'Qualcosa è andato storto. Riprova.',
 };
