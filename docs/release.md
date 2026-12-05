@@ -25,7 +25,7 @@ Until Phase 5, Vercel deployed the separate `roamenu-website` repository. The we
 
 - [ ] **Production environment in Vercel** (see [environment.md](environment.md)):
   - `AUTH_SECRET` is a unique random value of at least 32 characters.
-  - `DATABASE_URL` points at a database used only by Roamenu production. Preview uses a separate one.
+  - `DATABASE_URL` points at a database used only by Roamenu production. Preview shares one with local development (`roamenu_local`), so never point Production at it, and expect test data there.
   - `CRON_SECRET` is set.
   - `MENU_SHARE_TTL_HOURS` is removed if it was set for testing, so the 7-day default applies.
   - `MENU_SCAN_DAILY_GLOBAL_REQUESTS` suits the AI budget.
