@@ -225,5 +225,10 @@ export const fi: Translation = {
     'Valitse enintään {pages} sivua yhdestä ruokalistasta: ne lasketaan yhdeksi lataukseksi. Jos ruokalista on PDF, ota jokaisesta sivusta kuvakaappaus.',
   scanningPage: 'Luetaan sivua {page}/{pages}… tämä voi kestää minuutin.',
   scanAdded: 'Lisättiin {count} ruokaa. Tarkista ne ja synkronoi sitten käännökset.',
+  yourMenu: 'Ruokalistasi',
+  chooseLanguage: 'Valitse kieli',
+  uploadMenuTitle: 'Lataa ruokalistasi',
+  uploadMenuHint:
+    'Kuvaa ruokalistasi tai valitse kuvakaappauksia, enintään 10 sivua. Luemme ruoat ja järjestämme ne ruokalistasi kategorioihin; voit muuttaa mitä tahansa jälkikäteen.',
   error_default: 'Jokin meni vikaan. Yritä uudelleen.',
 };

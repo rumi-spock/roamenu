@@ -227,5 +227,10 @@ export const es: Translation = {
     'Elige hasta {pages} páginas de una carta: cuentan como una sola subida. Si la carta es un PDF, haz una captura de cada página.',
   scanningPage: 'Leyendo la página {page} de {pages}… puede tardar un minuto.',
   scanAdded: 'Se han añadido {count} platos. Revísalos y luego sincroniza las traducciones.',
+  yourMenu: 'Tu carta',
+  chooseLanguage: 'Elige un idioma',
+  uploadMenuTitle: 'Sube tu carta',
+  uploadMenuHint:
+    'Haz fotos de tu carta o elige capturas, hasta 10 páginas. Leemos los platos y los ordenamos en las categorías de tu carta; después puedes cambiar lo que quieras.',
   error_default: 'Algo ha salido mal. Inténtalo de nuevo.',
 };

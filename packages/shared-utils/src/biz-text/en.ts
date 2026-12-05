@@ -224,6 +224,11 @@ export const en = {
     'Choose up to {pages} pages of one menu: they count as one upload. For a PDF menu, take a screenshot of each page.',
   scanningPage: 'Reading page {page} of {pages}… this can take a minute.',
   scanAdded: 'Added {count} dishes. Check them, then sync translations.',
+  yourMenu: 'Your menu',
+  chooseLanguage: 'Choose a language',
+  uploadMenuTitle: 'Upload your menu',
+  uploadMenuHint:
+    'Photograph your menu or choose screenshots, up to 10 pages. We read the dishes and sort them under your menu’s categories; you can change anything afterwards.',
   error_default: 'Something went wrong. Please try again.',
 };
 

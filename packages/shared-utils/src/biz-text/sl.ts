@@ -225,5 +225,10 @@ export const sl: Translation = {
     'Izberite do {pages} strani enega jedilnika: štejejo kot eno nalaganje. Če je jedilnik PDF, zajemite posnetek zaslona vsake strani.',
   scanningPage: 'Branje strani {page} od {pages}… to lahko traja minuto.',
   scanAdded: 'Dodane jedi: {count}. Preverite jih in nato sinhronizirajte prevode.',
+  yourMenu: 'Vaš jedilnik',
+  chooseLanguage: 'Izberite jezik',
+  uploadMenuTitle: 'Naložite svoj jedilnik',
+  uploadMenuHint:
+    'Fotografirajte jedilnik ali izberite posnetke zaslona, do 10 strani. Preberemo jedi in jih razvrstimo v kategorije vašega jedilnika; nato lahko spremenite karkoli.',
   error_default: 'Prišlo je do napake. Poskusite znova.',
 };

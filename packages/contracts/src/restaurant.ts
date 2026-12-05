@@ -312,6 +312,12 @@ export function readMenuTranslations(value: unknown): Partial<Record<MenuScanLan
 /** The translation entry for a menu's name. Draft IDs can't start with `_`, so it never clashes. */
 export const menuNameEntryId = '_menu';
 
+/**
+ * A restaurant has one menu, created with this name when it is first opened; the scan sorts dishes
+ * under the menu's own headings. Older restaurants may have several, each with its own name.
+ */
+export const defaultMenuName = 'Menu';
+
 export type MenuEntryKind = 'menu' | 'heading' | 'dish';
 
 /**

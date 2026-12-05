@@ -221,5 +221,10 @@ export const nb: Translation = {
     'Velg opptil {pages} sider av én meny: de teller som én opplasting. Er menyen en PDF, tar du et skjermbilde av hver side.',
   scanningPage: 'Leser side {page} av {pages}… dette kan ta et minutt.',
   scanAdded: 'La til {count} retter. Sjekk dem, og synkroniser deretter oversettelsene.',
+  yourMenu: 'Menyen din',
+  chooseLanguage: 'Velg et språk',
+  uploadMenuTitle: 'Last opp menyen din',
+  uploadMenuHint:
+    'Ta bilder av menyen eller velg skjermbilder, opptil 10 sider. Vi leser rettene og sorterer dem under menyens kategorier; etterpå kan du endre hva du vil.',
   error_default: 'Noe gikk galt. Prøv igjen.',
 };

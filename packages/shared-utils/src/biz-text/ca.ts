@@ -229,5 +229,10 @@ export const ca: Translation = {
     'Tria fins a {pages} pàgines d’una carta: compten com una sola pujada. Si la carta és un PDF, fes una captura de cada pàgina.',
   scanningPage: 'Llegint la pàgina {page} de {pages}… pot trigar un minut.',
   scanAdded: 'S’han afegit {count} plats. Revisa’ls i després sincronitza les traduccions.',
+  yourMenu: 'La teva carta',
+  chooseLanguage: 'Tria un idioma',
+  uploadMenuTitle: 'Puja la teva carta',
+  uploadMenuHint:
+    'Fes fotos de la carta o tria captures, fins a 10 pàgines. Llegim els plats i els ordenem a les categories de la carta; després pots canviar el que vulguis.',
   error_default: 'Alguna cosa ha anat malament. Torna-ho a provar.',
 };

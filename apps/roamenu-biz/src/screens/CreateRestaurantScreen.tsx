@@ -1,12 +1,11 @@
 import { isMenuScanLanguage, type MenuScanLanguage, type Restaurant } from '@roamenu/contracts';
 import { languageOptions } from '@roamenu/shared-utils/translations';
-import { useMemo, useState } from 'react';
-import { Pressable, Text, View } from 'react-native';
-import { LanguageFlag } from '../../LanguageFlag';
+import { useState } from 'react';
+import { LanguagePicker } from '../LanguagePicker';
 import { api } from '../config';
 import { errorMessage, text, textLanguage } from '../text';
-import { Button, Field, Message, Screen, styles } from '../ui';
-import { colors, Icon } from '../brand';
+import { Button, Field, ListRow, Message, Screen, styles } from '../ui';
+import { Text } from 'react-native';
 
 export function CreateRestaurantScreen({
   onCreated,
@@ -17,19 +16,15 @@ export function CreateRestaurantScreen({
 }) {
   const [name, setName] = useState('');
   const [language, setLanguage] = useState<MenuScanLanguage | null>(null);
-  const [search, setSearch] = useState('');
+  /** The searchable language list is open. */
+  const [picking, setPicking] = useState(false);
   const [currency, setCurrency] = useState('');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   /** Set when the account must confirm its email first; offers to send the link again. */
   const [needsEmail, setNeedsEmail] = useState(false);
   const [notice, setNotice] = useState('');
-  const matches = useMemo(() => {
-    const query = search.trim().toLocaleLowerCase();
-    return languageOptions.filter(
-      (option) => !query || option.label.toLocaleLowerCase().includes(query) || option.code.includes(query),
-    );
-  }, [search]);
+  const chosen = languageOptions.find((option) => option.code === language);
 
   const create = async () => {
     if (!name.trim() || !language) {
@@ -69,31 +64,12 @@ export function CreateRestaurantScreen({
   return (
     <Screen title={text.createRestaurantTitle} eyebrow={text.appName} meta={text.trialNote} onAccount={onAccount}>
       <Field label={text.restaurantName} value={name} onChangeText={setName} placeholder="Casa Verde" />
-      <View style={{ gap: 6 }}>
-        <Text style={styles.label}>{text.menuLanguage}</Text>
-        <Text style={styles.muted}>{text.menuLanguageHint}</Text>
-      </View>
-      <Field label={text.searchLanguages} value={search} onChangeText={setSearch} autoCorrect={false} />
-      <View>
-        {matches.map((option) => {
-          if (!isMenuScanLanguage(option.code)) return null;
-          const code = option.code;
-          const selected = language === code;
-          return (
-            <Pressable
-              key={code}
-              onPress={() => setLanguage(code)}
-              accessibilityRole="radio"
-              accessibilityState={{ selected }}
-              style={[styles.row, selected && { backgroundColor: 'rgba(0, 124, 131, 0.1)' }]}
-            >
-              <LanguageFlag code={code} emoji={option.flag} />
-              <Text style={[styles.rowTitle, styles.rowMain]}>{option.label}</Text>
-              {selected ? <Icon name="check" color={colors.teal} /> : null}
-            </Pressable>
-          );
-        })}
-      </View>
+      <ListRow
+        icon="globe"
+        title={chosen ? `${chosen.flag} ${chosen.label}` : text.chooseLanguage}
+        hint={`${text.menuLanguage} · ${text.menuLanguageHint}`}
+        onPress={() => setPicking(true)}
+      />
       <Field
         label={text.currency}
         value={currency}
@@ -107,6 +83,17 @@ export function CreateRestaurantScreen({
       <Button label={text.createRestaurant} busy={busy} onPress={() => void create()} />
       {needsEmail ? (
         <Button label={text.resendConfirmEmail} kind="secondary" busy={busy} onPress={() => void resendLink()} />
+      ) : null}
+      {picking ? (
+        <LanguagePicker
+          title={text.menuLanguage}
+          current={language}
+          onChoose={(code) => {
+            if (isMenuScanLanguage(code)) setLanguage(code);
+            setPicking(false);
+          }}
+          onClose={() => setPicking(false)}
+        />
       ) : null}
     </Screen>
   );

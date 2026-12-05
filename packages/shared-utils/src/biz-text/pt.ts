@@ -224,5 +224,10 @@ export const pt: Translation = {
     'Escolha até {pages} páginas de um menu: contam como um carregamento. Se o menu for um PDF, faça uma captura de cada página.',
   scanningPage: 'A ler a página {page} de {pages}… pode demorar um minuto.',
   scanAdded: 'Foram adicionados {count} pratos. Verifique-os e depois sincronize as traduções.',
+  yourMenu: 'O seu menu',
+  chooseLanguage: 'Escolha um idioma',
+  uploadMenuTitle: 'Carregue o seu menu',
+  uploadMenuHint:
+    'Fotografe o seu menu ou escolha capturas, até 10 páginas. Lemos os pratos e organizamo-los nas categorias do seu menu; depois pode alterar o que quiser.',
   error_default: 'Algo correu mal. Tente novamente.',
 };

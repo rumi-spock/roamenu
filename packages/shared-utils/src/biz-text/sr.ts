@@ -225,5 +225,10 @@ export const sr: Translation = {
     'Izaberite do {pages} stranica jednog jelovnika: računaju se kao jedno otpremanje. Ako je jelovnik PDF, napravite snimak ekrana svake stranice.',
   scanningPage: 'Čitanje stranice {page} od {pages}… ovo može da potraje minut.',
   scanAdded: 'Dodata jela: {count}. Proverite ih, a zatim sinhronizujte prevode.',
+  yourMenu: 'Vaš jelovnik',
+  chooseLanguage: 'Izaberite jezik',
+  uploadMenuTitle: 'Otpremite svoj jelovnik',
+  uploadMenuHint:
+    'Fotografišite jelovnik ili izaberite snimke ekrana, do 10 stranica. Pročitaćemo jela i rasporediti ih u kategorije vašeg jelovnika; posle možete sve da promenite.',
   error_default: 'Nešto nije u redu. Pokušajte ponovo.',
 };

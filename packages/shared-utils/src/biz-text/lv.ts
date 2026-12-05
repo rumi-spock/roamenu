@@ -226,5 +226,10 @@ export const lv: Translation = {
     'Izvēlieties līdz {pages} vienas ēdienkartes lapām: tās skaitās kā viena augšupielāde. Ja ēdienkarte ir PDF, uzņemiet katras lapas ekrānuzņēmumu.',
   scanningPage: 'Tiek lasīta {page}. lapa no {pages}… tas var aizņemt minūti.',
   scanAdded: 'Pievienoti ēdieni: {count}. Pārbaudiet tos un pēc tam sinhronizējiet tulkojumus.',
+  yourMenu: 'Jūsu ēdienkarte',
+  chooseLanguage: 'Izvēlieties valodu',
+  uploadMenuTitle: 'Augšupielādējiet ēdienkarti',
+  uploadMenuHint:
+    'Nofotografējiet ēdienkarti vai izvēlieties ekrānuzņēmumus, līdz 10 lapām. Mēs nolasām ēdienus un sakārtojam tos jūsu ēdienkartes kategorijās; pēc tam varat mainīt jebko.',
   error_default: 'Kaut kas nogāja greizi. Mēģiniet vēlreiz.',
 };

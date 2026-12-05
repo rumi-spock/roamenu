@@ -199,23 +199,26 @@ export function DishEditor(props: Props) {
   );
 }
 
-type TranslationEditorProps = {
+export type TranslationEditorProps = {
   restaurantId: string;
   menuId: string;
   entryId: string;
   language: MenuScanLanguage;
   translation: StoredTranslation | null;
+  /** Headings have only a name: no description or pronunciation. */
+  nameOnly?: boolean;
   onClose: () => void;
   onChanged: () => void;
 };
 
 /** The owner writes or corrects one translation. Sync never replaces it; "Use AI translation" hands it back. */
-function TranslationEditor({
+export function TranslationEditor({
   restaurantId,
   menuId,
   entryId,
   language,
   translation,
+  nameOnly = false,
   onClose,
   onChanged,
 }: TranslationEditorProps) {
@@ -251,8 +254,12 @@ function TranslationEditor({
           </Text>
           {translation ? <Text style={styles.muted}>{stateLabel(translation)}</Text> : null}
           <Field label={text.name} value={name} onChangeText={setName} />
-          <Field label={text.description} value={description} onChangeText={setDescription} multiline />
-          <Field label={text.pronunciation} value={pronunciation} onChangeText={setPronunciation} />
+          {nameOnly ? null : (
+            <>
+              <Field label={text.description} value={description} onChangeText={setDescription} multiline />
+              <Field label={text.pronunciation} value={pronunciation} onChangeText={setPronunciation} />
+            </>
+          )}
           <Message kind="error">{error}</Message>
           <Button
             label={

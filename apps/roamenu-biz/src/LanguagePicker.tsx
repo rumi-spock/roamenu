@@ -7,21 +7,24 @@ import { text } from './text';
 import { Field, Screen, styles } from './ui';
 import { colors, Icon } from './brand';
 
-/** The interface language, chosen from every app language, each in its own name. */
+/** A language, chosen from every app language, each in its own name, with a search field. */
 export function LanguagePicker({
+  title = text.appLanguage,
   current,
   onChoose,
   onClose,
 }: {
-  current: SharedLanguage;
+  /** Defaults to the interface language's title. */
+  title?: string;
+  current: SharedLanguage | null;
   onChoose: (language: SharedLanguage) => void;
   onClose: () => void;
 }) {
   const [query, setQuery] = useState('');
   return (
     <Modal visible animationType="slide" onRequestClose={onClose}>
-      <Screen title={text.appLanguage} onBack={onClose}>
-        <Field label={text.searchLanguages} value={query} onChangeText={setQuery} autoCorrect={false} />
+      <Screen title={title} onBack={onClose}>
+        <Field label={text.searchLanguages} value={query} onChangeText={setQuery} autoCorrect={false} autoFocus />
         <View>
           {filterLanguages(query).map((option) => (
             <Pressable

@@ -225,5 +225,10 @@ export const pl: Translation = {
     'Wybierz do {pages} stron jednego menu: liczą się jako jedno przesłanie. Jeśli menu jest w PDF, zrób zrzut ekranu każdej strony.',
   scanningPage: 'Czytanie strony {page} z {pages}… to może potrwać minutę.',
   scanAdded: 'Dodano dania: {count}. Sprawdź je, a potem zsynchronizuj tłumaczenia.',
+  yourMenu: 'Twoje menu',
+  chooseLanguage: 'Wybierz język',
+  uploadMenuTitle: 'Prześlij swoje menu',
+  uploadMenuHint:
+    'Sfotografuj menu lub wybierz zrzuty ekranu, do 10 stron. Odczytamy dania i ułożymy je w kategoriach Twojego menu; potem możesz wszystko zmienić.',
   error_default: 'Coś poszło nie tak. Spróbuj ponownie.',
 };

@@ -223,5 +223,10 @@ export const et: Translation = {
     'Valige kuni {pages} lehte ühest menüüst: need lähevad arvesse ühe üleslaadimisena. Kui menüü on PDF, tehke igast lehest ekraanipilt.',
   scanningPage: 'Loen lehte {page}/{pages}… see võib võtta minuti.',
   scanAdded: 'Lisati roogi: {count}. Kontrollige need üle ja sünkroonige siis tõlked.',
+  yourMenu: 'Teie menüü',
+  chooseLanguage: 'Valige keel',
+  uploadMenuTitle: 'Laadige oma menüü üles',
+  uploadMenuHint:
+    'Pildistage oma menüüd või valige ekraanipildid, kuni 10 lehte. Loeme toidud ja jagame need teie menüü kategooriatesse; hiljem saate kõike muuta.',
   error_default: 'Midagi läks valesti. Proovige uuesti.',
 };

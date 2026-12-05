@@ -231,5 +231,10 @@ export const nl: Translation = {
     'Kies tot {pages} pagina’s van één menukaart: die tellen als één upload. Is de menukaart een pdf? Maak dan van elke pagina een screenshot.',
   scanningPage: 'Pagina {page} van {pages} wordt gelezen… dit kan een minuut duren.',
   scanAdded: '{count} gerechten toegevoegd. Controleer ze en synchroniseer daarna de vertalingen.',
+  yourMenu: 'Je menukaart',
+  chooseLanguage: 'Kies een taal',
+  uploadMenuTitle: 'Upload je menukaart',
+  uploadMenuHint:
+    'Fotografeer je menukaart of kies screenshots, tot 10 pagina’s. Wij lezen de gerechten en zetten ze onder de categorieën van je menukaart; daarna kun je alles aanpassen.',
   error_default: 'Er is iets misgegaan. Probeer het opnieuw.',
 };

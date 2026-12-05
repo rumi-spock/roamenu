@@ -23,6 +23,7 @@ import {
   deleteTranslationRowsExcept,
   getMenuDraft,
   getMenuUploadState,
+  listMenus,
   listTranslationRows,
   saveTranslationRows,
   type TranslationRow,
@@ -42,10 +43,13 @@ export class TranslationFailedError extends Error {}
 const entriesPerCall = 50;
 const parallelCalls = 6;
 
-/** Everything on a menu that guests read: its name, headings and dishes. */
-export function menuEntries(menuName: string, draft: MenuDraft): TranslationEntry[] {
+/**
+ * Everything on a menu that guests read: its headings and dishes, and its name when guests choose
+ * between menus (`menuName` is null for a restaurant's only menu, whose name guests never see).
+ */
+export function menuEntries(menuName: string | null, draft: MenuDraft): TranslationEntry[] {
   return [
-    { id: menuNameEntryId, kind: "menu", name: menuName, description: "" },
+    ...(menuName === null ? [] : [{ id: menuNameEntryId, kind: "menu" as const, name: menuName, description: "" }]),
     ...draft.sections.map((section): TranslationEntry => ({ id: section.id, kind: "heading", name: section.name, description: "" })),
     ...draft.items.map((item): TranslationEntry => ({ id: item.id, kind: "dish", name: item.name, description: item.description })),
   ];
@@ -107,7 +111,9 @@ async function loadMenu(restaurant: Restaurant, menuId: string): Promise<LoadedM
   const found = await getMenuDraft(restaurant.id, menuId);
   const upload = await getMenuUploadState(restaurant.id, menuId);
   if (!found || !upload) return null;
-  return { entries: menuEntries(found.menu.name, found.draft), rows: await listTranslationRows(menuId), uploadEntries: upload.uploadEntries };
+  // A restaurant has one menu now; only older restaurants with several show guests the menus' names.
+  const named = (await listMenus(restaurant.id)).length > 1;
+  return { entries: menuEntries(named ? found.menu.name : null, found.draft), rows: await listTranslationRows(menuId), uploadEntries: upload.uploadEntries };
 }
 
 function stateOf(row: TranslationRow, hash: string | undefined): StoredTranslation["state"] {

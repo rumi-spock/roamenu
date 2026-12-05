@@ -220,5 +220,10 @@ export const da: Translation = {
     'Vælg op til {pages} sider af én menu: de tæller som én upload. Er menuen en PDF, så tag et skærmbillede af hver side.',
   scanningPage: 'Læser side {page} af {pages}… det kan tage et minut.',
   scanAdded: 'Tilføjede {count} retter. Tjek dem, og synkroniser derefter oversættelserne.',
+  yourMenu: 'Din menu',
+  chooseLanguage: 'Vælg et sprog',
+  uploadMenuTitle: 'Upload din menu',
+  uploadMenuHint:
+    'Tag billeder af din menu, eller vælg skærmbilleder, op til 10 sider. Vi læser retterne og sorterer dem under menuens kategorier; bagefter kan du ændre alt.',
   error_default: 'Noget gik galt. Prøv igen.',
 };

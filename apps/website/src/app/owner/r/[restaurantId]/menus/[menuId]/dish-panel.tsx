@@ -33,7 +33,7 @@ type Props = {
   onTranslationsChanged: () => void;
 };
 
-function stateLabel(text: OwnerText, translation: StoredTranslation): string {
+export function stateLabel(text: OwnerText, translation: StoredTranslation): string {
   if (translation.state === "needs_review") return text.stateNeedsReview;
   if (translation.state === "outdated") return text.stateOutdated;
   return translation.origin === "owner" ? text.stateOwner : "";
@@ -220,12 +220,14 @@ type TranslationEditorProps = {
   label: string;
   path: string;
   translation: StoredTranslation | null;
+  /** Headings have only a name: no description or pronunciation. */
+  nameOnly?: boolean;
   onClose: () => void;
   onChanged: () => void;
 };
 
 /** The owner writes or corrects one translation. Sync never replaces it; "Use AI translation" hands it back. */
-function TranslationEditor({ text, label, path, translation, onClose, onChanged }: TranslationEditorProps) {
+export function TranslationEditor({ text, label, path, translation, nameOnly = false, onClose, onChanged }: TranslationEditorProps) {
   const [name, setName] = useState(translation?.name ?? "");
   const [description, setDescription] = useState(translation?.description ?? "");
   const [pronunciation, setPronunciation] = useState(translation?.pronunciation ?? "");
@@ -255,14 +257,18 @@ function TranslationEditor({ text, label, path, translation, onClose, onChanged 
         {text.name}
         <input className={styles.input} value={name} onChange={(event) => setName(event.target.value)} maxLength={200} />
       </label>
-      <label className={styles.label}>
-        {text.description}
-        <textarea className={styles.textarea} value={description} onChange={(event) => setDescription(event.target.value)} maxLength={1000} />
-      </label>
-      <label className={styles.label}>
-        {text.pronunciation}
-        <input className={styles.input} value={pronunciation} onChange={(event) => setPronunciation(event.target.value)} maxLength={200} />
-      </label>
+      {nameOnly ? null : (
+        <>
+          <label className={styles.label}>
+            {text.description}
+            <textarea className={styles.textarea} value={description} onChange={(event) => setDescription(event.target.value)} maxLength={1000} />
+          </label>
+          <label className={styles.label}>
+            {text.pronunciation}
+            <input className={styles.input} value={pronunciation} onChange={(event) => setPronunciation(event.target.value)} maxLength={200} />
+          </label>
+        </>
+      )}
       {error ? (
         <p className={styles.error} role="alert">
           {error}

@@ -223,5 +223,10 @@ export const sv: Translation = {
     'Välj upp till {pages} sidor av en meny: de räknas som en uppladdning. Är menyn en PDF tar du en skärmbild av varje sida.',
   scanningPage: 'Läser sida {page} av {pages}… det kan ta en minut.',
   scanAdded: '{count} rätter har lagts till. Kontrollera dem och synkronisera sedan översättningarna.',
+  yourMenu: 'Din meny',
+  chooseLanguage: 'Välj ett språk',
+  uploadMenuTitle: 'Ladda upp din meny',
+  uploadMenuHint:
+    'Fotografera menyn eller välj skärmbilder, upp till 10 sidor. Vi läser rätterna och sorterar dem under menyns kategorier; sedan kan du ändra vad du vill.',
   error_default: 'Något gick fel. Försök igen.',
 };

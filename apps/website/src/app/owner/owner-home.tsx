@@ -1,9 +1,9 @@
 "use client";
 
-import { canChangeRestaurants, type AccountAccess, type AccountUsage, type Restaurant, type RestaurantMenu } from "@roamenu/contracts";
+import { canChangeRestaurants, defaultMenuName, type AccountAccess, type AccountUsage, type Restaurant, type RestaurantMenu } from "@roamenu/contracts";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { errorText, formatDate, formatText, ownerApi, ownerSignInPath, type OwnerText } from "./owner-client";
 import styles from "./owner.module.css";
 
@@ -27,7 +27,6 @@ function planLine(text: OwnerText, access: AccountAccess, language: string): str
 export function OwnerHome({ text, language, displayName }: Props) {
   const [details, setDetails] = useState<Details | null>(null);
   const [noRestaurant, setNoRestaurant] = useState(false);
-  const [menuName, setMenuName] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const router = useRouter();
@@ -48,12 +47,14 @@ export function OwnerHome({ text, language, displayName }: Props) {
     void load();
   }, [load]);
 
-  async function addMenu(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    if (!details || !menuName.trim()) return setError(text.nameRequired);
+  /** Opens the restaurant's only menu, creating it the first time. */
+  async function openMenu() {
+    if (!details) return;
+    const existing = details.menus[0];
+    if (existing) return router.push(`/owner/r/${details.restaurant.id}/menus/${existing.id}`);
     setBusy(true);
     setError("");
-    const result = await ownerApi<{ menu: RestaurantMenu }>("POST", `/api/restaurants/${details.restaurant.id}/menus`, { name: menuName.trim() });
+    const result = await ownerApi<{ menu: RestaurantMenu }>("POST", `/api/restaurants/${details.restaurant.id}/menus`, { name: defaultMenuName });
     setBusy(false);
     if (!result.ok) return setError(errorText(text, result));
     router.push(`/owner/r/${details.restaurant.id}/menus/${result.menu.id}`);
@@ -130,31 +131,28 @@ export function OwnerHome({ text, language, displayName }: Props) {
       </section>
 
       <section className={styles.card}>
-        <h2 className={styles.cardTitle}>{text.menus}</h2>
-        {menus.length === 0 ? <p className={styles.muted}>{text.noMenus}</p> : null}
-        <div className={styles.list}>
-          {menus.map((menu) => (
-            <Link key={menu.id} className={styles.row} href={`/owner/r/${restaurant.id}/menus/${menu.id}`}>
-              <span className={styles.rowTitle}>{menu.name}</span>
-              <span className={styles.rowMeta}>{formatDate(menu.updatedAt, language)}</span>
-            </Link>
-          ))}
-        </div>
-        {canChange ? (
-          <form className={styles.inline} onSubmit={(event) => void addMenu(event)}>
-            <input
-              className={styles.input}
-              value={menuName}
-              onChange={(event) => setMenuName(event.target.value)}
-              placeholder={text.menuNamePlaceholder}
-              aria-label={text.addMenu}
-              maxLength={80}
-            />
-            <button className={styles.button} type="submit" disabled={busy}>
-              {text.addMenu}
-            </button>
-          </form>
-        ) : null}
+        {menus.length > 1 ? (
+          <>
+            {/* Older restaurants can have several menus; new ones have one, with headings inside it. */}
+            <h2 className={styles.cardTitle}>{text.menus}</h2>
+            <div className={styles.list}>
+              {menus.map((menu) => (
+                <Link key={menu.id} className={styles.row} href={`/owner/r/${restaurant.id}/menus/${menu.id}`}>
+                  <span className={styles.rowTitle}>{menu.name}</span>
+                  <span className={styles.rowMeta}>{formatDate(menu.updatedAt, language)}</span>
+                </Link>
+              ))}
+            </div>
+          </>
+        ) : (
+          <button className={styles.row} type="button" disabled={busy} onClick={() => void openMenu()}>
+            <span className={styles.rowMain}>
+              <span className={styles.rowTitle}>{text.yourMenu}</span>
+              <span className={styles.muted}>{menus[0] ? formatDate(menus[0].updatedAt, language) : text.uploadMenuTitle}</span>
+            </span>
+            <span className={styles.rowMeta}>→</span>
+          </button>
+        )}
         {error ? <p className={styles.error} role="alert">{error}</p> : null}
       </section>
 

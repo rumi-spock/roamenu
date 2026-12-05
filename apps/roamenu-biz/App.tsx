@@ -8,6 +8,7 @@ import { AccountScreen } from './src/screens/AccountScreen';
 import { CreateRestaurantScreen } from './src/screens/CreateRestaurantScreen';
 import { LanguagesScreen } from './src/screens/LanguagesScreen';
 import { MenuEditorScreen } from './src/screens/MenuEditorScreen';
+import { defaultMenuName, type Restaurant } from '@roamenu/contracts';
 import { QrScreen } from './src/screens/QrScreen';
 import { RestaurantScreen } from './src/screens/RestaurantScreen';
 import { SignInScreen } from './src/screens/SignInScreen';
@@ -101,6 +102,24 @@ function SignedIn({ session, appLanguage }: { session: Session; appLanguage: App
   const loadRestaurants = () => setRestaurantsVersion((version) => version + 1);
   const loadDetails = () => setDetailsVersion((version) => version + 1);
   const signOut = useEffectEvent(() => void session.signOut());
+  /** Opens a menu; null opens the restaurant's only menu, creating it the first time. */
+  const openMenu = async (menuId: string | null) => {
+    if (menuId) return push({ name: 'menu', menuId });
+    if (!details) return;
+    const existing = details.menus[0];
+    if (existing) return push({ name: 'menu', menuId: existing.id });
+    const created = await api.createMenu(details.restaurant.id, defaultMenuName);
+    if (!created.ok) return setFailure(created);
+    loadDetails();
+    push({ name: 'menu', menuId: created.menu.id });
+  };
+
+  /** A new restaurant goes straight on to uploading its menu. */
+  const startRestaurant = async (restaurant: Restaurant) => {
+    const created = await api.createMenu(restaurant.id, defaultMenuName);
+    setRestaurantId(restaurant.id);
+    if (created.ok) push({ name: 'menu', menuId: created.menu.id });
+  };
 
   useEffect(() => {
     let active = true;
@@ -176,7 +195,7 @@ function SignedIn({ session, appLanguage }: { session: Session; appLanguage: App
   if (restaurantId === null) {
     return (
       <CreateRestaurantScreen
-        onCreated={(restaurant) => setRestaurantId(restaurant.id)}
+        onCreated={(restaurant) => void startRestaurant(restaurant)}
         onAccount={() => push({ name: 'account' })}
       />
     );
@@ -230,7 +249,7 @@ function SignedIn({ session, appLanguage }: { session: Session; appLanguage: App
           details={details}
           onChanged={refresh}
           onDeleted={() => setRestaurantId(null)}
-          openMenu={(menuId) => push({ name: 'menu', menuId })}
+          openMenu={(menuId) => void openMenu(menuId)}
           openLanguages={() => push({ name: 'languages' })}
           openQr={() => push({ name: 'qr' })}
           openAccount={() => push({ name: 'account' })}
