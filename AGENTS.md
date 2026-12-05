@@ -29,6 +29,7 @@ Run from the repository root unless noted.
 - **App text** goes in `packages/shared-utils/src/app-text.ts` in all 32 languages; a test fails if a language misses a key or a `{placeholder}`.
 - **Database changes** are new numbered migrations; never edit an applied one.
 - **Prices** are `priceMinor` (smallest currency unit). Read possibly-old data with `readPriceMinor()`.
+- **Hosting region:** put the database and every other resource that has a region in London (DigitalOcean `LON1`, Vercel `lhr1`, `eu-west-2` elsewhere). See "London region for everything" in `docs/roadmap.md`.
 - **Native folders** (`apps/roamenu/ios`, `android`) are committed and used by EAS builds: when changing `app.json`, make the matching native change too.
 - Formatting: Prettier in the apps and packages (single quotes, width 120); the website keeps its own style (double quotes) and ESLint.
 - Commit messages: a short summary line, then why.
