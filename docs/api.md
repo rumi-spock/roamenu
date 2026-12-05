@@ -27,6 +27,23 @@ All sign-in routes return `{ token, accessToken, profile }`. `accessToken` is th
 
 Rejected Google or Apple tokens return `provider_rejected`.
 
+## Website sign-in (owner pages)
+
+Used only by the website's owner pages ([web-owner-pages.md](web-owner-pages.md)). They sign in to the same accounts as the apps and answer with the session cookie instead of a token. The JSON routes need the web request headers described under Conventions (`403 forbidden` otherwise), and the password routes are checked by Vercel BotID (`403 bot_detected`).
+
+| Route | Body | Notes |
+|---|---|---|
+| `POST /api/web-auth/password/login` | `{ email, password }` | `{ profile }` and the cookie. Shares its attempt limits with the apps' sign-in. `invalid_credentials` for a wrong email or password |
+| `POST /api/web-auth/password/register` | `{ email, password, displayName }` | `201 { profile }` and the cookie. Errors as for the apps' sign-up |
+| `POST /api/web-auth/password/reset-request` | `{ email, language? }` | As `POST /api/mobile-auth/password/reset-request` |
+| `GET /api/web-auth/google/start` | | Redirects to Google with a new state, nonce and PKCE challenge (kept in a 10-minute HttpOnly cookie) |
+| `GET /api/web-auth/google/callback` | `?code&state` | Signs in `google-<sub>`, the same account as the apps, and redirects to `/owner`; problems redirect to `/owner/sign-in?error=…` (`provider_rejected`, `provider_unavailable`, `cancelled`, `rate_limited`) |
+| `GET /api/web-auth/apple/start` | | Redirects to Apple (`form_post`), with the SHA-256 of a new nonce |
+| `POST /api/web-auth/apple/callback` | Apple's form: `state`, `id_token`, `user?` | Signs in `apple-<sub>` and redirects as for Google |
+| `POST /api/web-auth/mock` | `{ displayName }` | Development only (`ROAMENU_MOCK_AUTH=1`); otherwise `404`. The same `mock-…` users as the apps |
+| `POST /api/web-auth/sign-out` | | Ends this browser's session |
+| `POST /api/web-auth/sign-out-everywhere` | | Ends every sign-in of the account: all browsers and the apps' tokens |
+
 ## Email confirmation
 
 Password accounts confirm their email before they can add a restaurant. Google, Apple and mock accounts don't need to.
@@ -191,7 +208,8 @@ Defined in `packages/contracts/src/api.ts`. The app's translations live in `apps
 | Scan attempts | 3 × the user's scan limit per day, including failures |
 | Sign-ups | 30 per hour per network |
 | Email sign-ins | 50 per 15 minutes per network, and 10 per 15 minutes per email address |
-| Google and Apple sign-ins | 60 per 15 minutes per network |
+| Google and Apple sign-ins | 60 per 15 minutes per network (the website's sign-in starts count separately, also 60) |
+| Email confirmation | 5 emails per account per hour; 30 link checks per 15 minutes per network |
 | Share links | 50 per user per day |
 | Roamenu Biz changes | 2,000 per user per day, including draft saves |
 

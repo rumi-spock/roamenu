@@ -1,3 +1,4 @@
+import { NextRequest } from "next/server";
 import { createHash, randomUUID } from "node:crypto";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import nextConfig from "../next.config";
@@ -157,6 +158,23 @@ describe("small fixes", () => {
     const headers = Object.fromEntries(rules[0].headers.map(({ key, value }) => [key, value]));
     expect(rules[0].source).toBe("/:path*");
     expect(headers["X-Content-Type-Options"]).toBe("nosniff");
-    expect(headers["Content-Security-Policy-Report-Only"]).toContain("frame-ancestors 'none'");
+    expect(headers["X-Frame-Options"]).toBe("DENY");
+    expect(headers["Strict-Transport-Security"]).toMatch(/^max-age=\d{8,}; includeSubDomains$/);
+  });
+
+  it("enforces a Content Security Policy with a fresh nonce on every page", async () => {
+    const { proxy, config } = await import("../src/proxy");
+    const policy = (path: string) => proxy(new NextRequest(`http://localhost${path}`)).headers.get("Content-Security-Policy") ?? "";
+    const first = policy("/owner");
+    const second = policy("/owner");
+    const nonce = /'nonce-([^']+)'/.exec(first)?.[1];
+    expect(nonce).toBeTruthy();
+    expect(second).not.toContain(nonce);
+    expect(first).toContain("'strict-dynamic'");
+    expect(first).not.toMatch(/script-src[^;]*'unsafe-inline'/);
+    expect(first).toContain("frame-ancestors 'none'");
+    expect(first).toContain("object-src 'none'");
+    // Pages only: API routes answer JSON.
+    expect(config.matcher[0]?.source).toMatch(/^\/\(\(\?!api\|/);
   });
 });
