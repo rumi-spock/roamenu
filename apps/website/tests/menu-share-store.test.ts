@@ -143,6 +143,9 @@ describe("menu scan bounds", () => {
   it("asks for a photo search phrase and keeps it in shares", () => {
     expect(menuResponseJsonSchema().properties.items.items.required).toContain("photoQuery");
     expect(menuPrompt("en")).toContain("PHOTO SEARCH RULE");
+    // Options printed under a dish (toppings, sizes) carry the dish's name, so their photo search finds the dish.
+    expect(menuPrompt("en")).toContain("DISH OPTIONS RULE");
+    expect(menuPrompt("en")).toContain("the phrase must contain the dish's name");
     const result = normaliseMenuPayload({
       items: [
         { originalName: "Diavola", translatedName: "Diavola", photoQuery: " pizza diavola salame ", section: 0 },
