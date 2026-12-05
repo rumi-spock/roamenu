@@ -21,6 +21,11 @@ export const rateLimitRules = {
   passwordResetRequestEmail: { namespace: "auth-reset-request-email", limit: 3, windowMs: 60 * minuteMilliseconds },
   passwordResetClient: { namespace: "auth-reset-client", limit: 30, windowMs: 15 * minuteMilliseconds },
   socialLogin:{ namespace: "auth-social-client", limit: 60, windowMs: 15 * minuteMilliseconds },
+  // Email confirmation: a few emails per account, so nobody can flood an inbox; guesses at links per network.
+  emailVerificationUser: { namespace: "email-verification-user", limit: 5, windowMs: 60 * minuteMilliseconds },
+  emailVerificationConfirmClient: { namespace: "email-verification-confirm-client", limit: 30, windowMs: 15 * minuteMilliseconds },
+  // Web sign-in starts (Google and Apple redirects) and sign-outs: generous, they only stop floods.
+  webSignInStartClient: { namespace: "web-sign-in-start-client", limit: 60, windowMs: 15 * minuteMilliseconds },
   menuShareCreation: { namespace: "menu-share-create-user", limit: 50, windowMs: dailyWindowMilliseconds },
   // Roamenu Biz edits, including draft saves. Owners never come near this; it stops runaway clients.
   restaurantChanges: { namespace: "restaurant-change-user", limit: 2_000, windowMs: dailyWindowMilliseconds },

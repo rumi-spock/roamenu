@@ -27,6 +27,8 @@ export type ApiFailure = {
   limit?: number;
   needed?: number;
   remaining?: number;
+  /** email_not_verified: whether the server just emailed a confirmation link. */
+  emailSent?: boolean;
 };
 export type ApiResult<T> = ({ ok: true } & T) | ApiFailure;
 
@@ -39,6 +41,7 @@ export type RestaurantDetails = {
 export type ScanOutcome = {
   menu: RestaurantMenu;
   draft: MenuDraft;
+  draftVersion: number;
   uploadId: string;
   pagesLeft: number;
   addedItems: number;
@@ -68,7 +71,15 @@ function failureFrom(status: number, data: Record<string, unknown> | null): ApiF
   const number = (key: string) => (typeof data?.[key] === 'number' ? (data[key] as number) : undefined);
   // A gateway timeout from the hosting platform has no JSON body; it means the same as the server's own.
   const code = typeof data?.code === 'string' ? data.code : status === 504 ? 'scan_timed_out' : 'server_error';
-  return { ok: false, code, status, limit: number('limit'), needed: number('needed'), remaining: number('remaining') };
+  return {
+    ok: false,
+    code,
+    status,
+    limit: number('limit'),
+    needed: number('needed'),
+    remaining: number('remaining'),
+    emailSent: data?.emailSent === true,
+  };
 }
 
 export class BizApi {
@@ -163,11 +174,30 @@ export class BizApi {
   }
 
   listRestaurants() {
-    return this.request<{ restaurants: Restaurant[]; access: AccountAccess }>('GET', '/api/restaurants');
+    return this.request<{ restaurants: Restaurant[]; access: AccountAccess; emailVerified: boolean }>(
+      'GET',
+      '/api/restaurants',
+    );
   }
 
-  createRestaurant(input: { name: string; sourceLanguage: MenuScanLanguage; currency: string | null }) {
+  /**
+   * Password accounts must confirm their email first: the server then answers email_not_verified and
+   * emails a link in `interfaceLanguage`.
+   */
+  createRestaurant(input: {
+    name: string;
+    sourceLanguage: MenuScanLanguage;
+    currency: string | null;
+    interfaceLanguage: string;
+  }) {
     return this.request<{ restaurant: Restaurant; access: AccountAccess }>('POST', '/api/restaurants', input);
+  }
+
+  /** Emails a new confirmation link; `verified` when there is nothing to confirm. */
+  sendEmailVerification(language: string) {
+    return this.request<{ verified: boolean; sent?: boolean }>('POST', '/api/account/email-verification', {
+      language,
+    });
   }
 
   getRestaurant(id: string) {
@@ -200,18 +230,20 @@ export class BizApi {
     return this.request<{ success: true }>('DELETE', `/api/restaurants/${restaurantId}/menus/${menuId}`);
   }
 
+  /** `draftVersion` goes back with the next save (saveDraft). */
   getDraft(restaurantId: string, menuId: string) {
-    return this.request<{ menu: RestaurantMenu; draft: MenuDraft }>(
+    return this.request<{ menu: RestaurantMenu; draft: MenuDraft; draftVersion: number }>(
       'GET',
       `/api/restaurants/${restaurantId}/menus/${menuId}/draft`,
     );
   }
 
-  saveDraft(restaurantId: string, menuId: string, draft: MenuDraft) {
-    return this.request<{ menu: RestaurantMenu; draft: MenuDraft }>(
+  /** Refused with draft_changed when the draft changed since `baseVersion` (another device saved). */
+  saveDraft(restaurantId: string, menuId: string, draft: MenuDraft, baseVersion: number) {
+    return this.request<{ menu: RestaurantMenu; draft: MenuDraft; draftVersion: number }>(
       'PUT',
       `/api/restaurants/${restaurantId}/menus/${menuId}/draft`,
-      draft,
+      { ...draft, baseVersion },
     );
   }
 

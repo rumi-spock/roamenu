@@ -17,6 +17,8 @@ function getCorsOrigin(request: Request): string | null {
 export function corsJson<T>(request: Request, body: T, init?: ResponseInit): NextResponse<T> {
   const response = NextResponse.json(body, init);
   response.headers.set("X-Request-ID", getRequestId(request));
+  // API answers are per user (or per request); no browser or shared cache may keep them unless a route says so.
+  if (!response.headers.has("Cache-Control")) response.headers.set("Cache-Control", "no-store");
   const origin = getCorsOrigin(request);
   if (origin) {
     response.headers.set("Access-Control-Allow-Origin", origin);

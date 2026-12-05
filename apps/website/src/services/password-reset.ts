@@ -1,6 +1,6 @@
 import { createHash, randomBytes } from "node:crypto";
 import { getDatabaseClient, getDatabaseUrl } from "@/services/database-client";
-import { findPasswordAccount, hashPassword, setPasswordHash } from "@/services/password-auth";
+import { findPasswordAccount, hashPassword, markEmailVerified, setPasswordHash } from "@/services/password-auth";
 import { revokeUserTokens } from "@/services/token-revocation-store";
 
 /** How long a reset link works. Short, because whoever reads the email can take over the account. */
@@ -40,7 +40,8 @@ export async function createPasswordResetToken(email: string): Promise<{ token: 
 
 /**
  * Sets a new password with a reset token. The token works once; afterwards every earlier sign-in token
- * for the account stops working, so whoever knew the old password is signed out everywhere.
+ * for the account stops working, so whoever knew the old password is signed out everywhere. The email
+ * counts as confirmed, since the link reached it.
  * Returns false for an unknown, used or expired token. The password must already be validated.
  */
 export async function resetPasswordWithToken(token: string, newPassword: string): Promise<boolean> {
@@ -55,6 +56,7 @@ export async function resetPasswordWithToken(token: string, newPassword: string)
     memoryTokens.delete(tokenHash);
     if (!entry || entry.expiresAt <= Date.now()) return false;
     if (!(await setPasswordHash(entry.userId, passwordHash, null))) return false;
+    await markEmailVerified(entry.userId, null);
     await revokeUserTokens(entry.userId, revokedAfterSeconds, null);
     return true;
   }
@@ -67,6 +69,8 @@ export async function resetPasswordWithToken(token: string, newPassword: string)
     const userId = rows[0]?.user_id;
     if (!userId) return false;
     if (!(await setPasswordHash(userId, passwordHash, transaction))) return false;
+    // The link reached the account's inbox, which is all email confirmation proves.
+    await markEmailVerified(userId, transaction);
     await revokeUserTokens(userId, revokedAfterSeconds, transaction);
     return true;
   });

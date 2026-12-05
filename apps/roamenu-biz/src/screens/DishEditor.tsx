@@ -12,7 +12,7 @@ import { languageOptions } from '@roamenu/shared-utils/translations';
 import { useState } from 'react';
 import { Alert, Modal, Pressable, Text, View } from 'react-native';
 import { api } from '../config';
-import { parsePriceInput, priceInputText } from '../prices';
+import { parsePriceInput, priceInputText } from '@roamenu/shared-utils/prices';
 import { errorMessage, text, textLanguage } from '../text';
 import { Button, Card, Chip, Field, Message, Screen, styles } from '../ui';
 import { colors, Icon } from '../brand';

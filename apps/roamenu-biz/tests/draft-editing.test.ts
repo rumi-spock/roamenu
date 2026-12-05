@@ -13,7 +13,7 @@ import {
   removeSection,
   renameSection,
   updateItem,
-} from '../src/draft-editing';
+} from '@roamenu/shared-utils/draft-editing';
 
 const draft: MenuDraft = {
   sections: [

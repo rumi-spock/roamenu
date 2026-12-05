@@ -16,6 +16,7 @@
     "@napi-rs/canvas": "^1.2.1",
     "@roamenu/contracts": "*",
     "@roamenu/shared-utils": "*",
+    "botid": "^1.5.14",
     "jose": "^6.2.15",
     "next": "16.4.6",
     "postgres": "^3.4.9",

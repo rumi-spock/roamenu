@@ -17,7 +17,12 @@ export async function GET(request: Request, { params }: DraftRouteProps): Promis
   }
 }
 
-/** Body: the whole draft, `{ sections, items }`. Saving uses no edits: only translating does. */
+/**
+ * Body: the whole draft, `{ sections, items }`, and `baseVersion`: the `draftVersion` the edit started
+ * from. When the draft has changed since (another device saved), the save is refused with 409
+ * draft_changed rather than overwriting those changes. Without `baseVersion` (older app builds) the save
+ * always wins. Saving uses no edits: only translating does.
+ */
 export async function PUT(request: Request, { params }: DraftRouteProps): Promise<Response> {
   const { restaurantId, menuId } = await params;
   const loaded = await loadRestaurant(request, restaurantId, { change: true });
@@ -25,7 +30,9 @@ export async function PUT(request: Request, { params }: DraftRouteProps): Promis
   const parsed = await readJsonBody(request);
   if (parsed instanceof Response) return parsed;
   try {
-    const result = await saveMenuDraft(loaded.restaurant.id, menuId, parsed.body);
+    const body = parsed.body as { baseVersion?: unknown } | null;
+    const baseVersion = Number.isSafeInteger(body?.baseVersion) ? (body?.baseVersion as number) : null;
+    const result = await saveMenuDraft(loaded.restaurant.id, menuId, parsed.body, baseVersion);
     return result ? corsJson(request, result) : apiError(request, 404, "not_found", "Menu not found.");
   } catch (error: unknown) {
     return restaurantErrorResponse(request, error, "restaurant_draft_save_failed");

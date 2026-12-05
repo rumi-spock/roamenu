@@ -4,7 +4,7 @@ import { useMemo, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { LanguageFlag } from '../../LanguageFlag';
 import { api } from '../config';
-import { errorMessage, text } from '../text';
+import { errorMessage, text, textLanguage } from '../text';
 import { Button, Field, Message, Screen, styles } from '../ui';
 import { colors, Icon } from '../brand';
 
@@ -21,6 +21,9 @@ export function CreateRestaurantScreen({
   const [currency, setCurrency] = useState('');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+  /** Set when the account must confirm its email first; offers to send the link again. */
+  const [needsEmail, setNeedsEmail] = useState(false);
+  const [notice, setNotice] = useState('');
   const matches = useMemo(() => {
     const query = search.trim().toLocaleLowerCase();
     return languageOptions.filter(
@@ -35,14 +38,32 @@ export function CreateRestaurantScreen({
     }
     setBusy(true);
     setError('');
+    setNotice('');
     const result = await api.createRestaurant({
       name: name.trim(),
       sourceLanguage: language,
       currency: currency.trim().toUpperCase() || null,
+      interfaceLanguage: textLanguage(),
     });
     setBusy(false);
-    if (result.ok) onCreated(result.restaurant);
-    else setError(errorMessage(result));
+    if (result.ok) {
+      onCreated(result.restaurant);
+      return;
+    }
+    setNeedsEmail(result.code === 'email_not_verified');
+    setError(
+      result.code === 'email_not_verified' && !result.emailSent ? text.confirmEmailNeeded : errorMessage(result),
+    );
+  };
+
+  const resendLink = async () => {
+    setBusy(true);
+    setError('');
+    const result = await api.sendEmailVerification(textLanguage());
+    setBusy(false);
+    if (!result.ok) setError(errorMessage(result));
+    else if (result.verified) setNeedsEmail(false);
+    else setNotice(text.confirmEmailSent);
   };
 
   return (
@@ -81,8 +102,12 @@ export function CreateRestaurantScreen({
         maxLength={3}
       />
       <Message kind="error">{error}</Message>
+      <Message kind="warning">{notice}</Message>
       <Text style={styles.muted}>{text.trialNote}</Text>
       <Button label={text.createRestaurant} busy={busy} onPress={() => void create()} />
+      {needsEmail ? (
+        <Button label={text.resendConfirmEmail} kind="secondary" busy={busy} onPress={() => void resendLink()} />
+      ) : null}
     </Screen>
   );
 }

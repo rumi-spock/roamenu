@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { passwordResetTexts, resetLanguage } from "@/lib/password-reset-text";
 import { textDirection } from "@/lib/shared-menu-view";
 import { ResetPasswordForm } from "./reset-password-form";
-import styles from "./page.module.css";
+import styles from "../link-page.module.css";
 
 // The page opened from a password reset email. The token is in the URL's #fragment, which only the
 // browser sees; the form reads it and sends it with the new password.

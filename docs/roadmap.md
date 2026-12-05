@@ -68,11 +68,11 @@ Moved to [development.md](development.md#phone-builds-without-using-expos-build-
    - `ROAMENU_DEBUG` is ignored in production.
 5. **Security headers** on every page: nosniff, referrer policy, `X-Frame-Options: DENY`, permissions policy, and a report-only CSP. **Follow-up:** after a few days without CSP warnings in the browser console, rename the header to `Content-Security-Policy` to enforce it.
 6. **Skipped:** shorter login tokens with silent refresh.
-7. **Privacy policy** names the processors (Google Gemini, OpenAI, Vercel, Aiven, Google and Apple sign-in), how long each kind of data is kept, and what account deletion removes. **Check before launch:** confirm production also uses Aiven, and have the text reviewed. The terms were not changed.
+7. **Privacy policy** names the processors (Google Gemini, OpenAI, Vercel, Aiven, Google and Apple sign-in), how long each kind of data is kept, and what account deletion removes. **Check before launch:** production is moving to DigitalOcean ([Database provider](#database-provider-decided-2026-12-05)); name it in the policy instead of Aiven, and have the text reviewed. The terms were not changed.
 
 ## Phase 3 — Database foundation (done 2026-12-01)
 
-1. **Separate databases (done).** Production and preview use separate database instances. Locally, Roamenu uses its own database (`roamenu_local`), on the same Aiven server as Split Mesa. Moving Roamenu to its own provider is under consideration (see [Later](#later)).
+1. **Separate databases (done).** Production has its own database instance. Local development and preview deployments share one database, `roamenu_local`, on the same Aiven server as Split Mesa. So test data from either shows up in both, and a preview build's migrations (`vercel-build`) also migrate the local database. Production is moving to DigitalOcean (see [Database provider](#database-provider-decided-2026-12-05)).
 2. **Migrations (done).** `src/db/migrations.ts` holds numbered migrations, applied by `npm run db:migrate` and recorded in `schema_migrations`.
    - The runner uses its own connection, an advisory lock, and one transaction per migration.
    - `0001` is the baseline of the five existing tables, written with `IF NOT EXISTS` so it is safe on existing databases.
@@ -199,13 +199,33 @@ Moved to [development.md](development.md#phone-builds-without-using-expos-build-
   - **Google sign-in on Android:** the Android OAuth client is tied to the signing certificate's SHA-1. Add the Play App Signing SHA-1 (and the upload key's) in Google Cloud, or sign-in fails in store builds.
   - Write the steps in `docs/release.md`.
 - **Error reporting.** Add Sentry (or similar) to both apps and the website before launch.
-- **Database provider.** Roamenu's needs are small (well under 100 MB at 1,000 users and 100 scans a day). A serverless Postgres such as Neon, with its connection pooler and preview branches, would suit it. Update the privacy policy, which names Aiven, if the provider changes.
+- **Database provider:** decided, see [below](#database-provider-decided-2026-12-05).
 - **Migration table name.** Rename `schema_migrations` to `roamenu_schema_migrations`, so a database used by another tool can't confuse the runner. A stale table from an earlier, uncommitted attempt blocked the first migration of `roamenu_local`.
 - **Links that open the app directly.** Shared links are `https://` links; set up iOS universal links and Android app links so they open Roamenu when it's installed, instead of going through the web page.
 - **Price display.** Prices from menus whose `sourceLanguage` isn't a language code (for example "Japanese") are now formatted in English, not shown raw. Consider asking the AI for a language code.
 
+## Database provider (decided 2026-12-05)
+
+**Production moves to DigitalOcean Managed PostgreSQL**: the smallest single-node plan, about $15 a month (1 GiB RAM, 1 vCPU, 10 GiB storage), in **London (LON1)**, following the [London region rule](#decisions-so-far). Local development and preview stay on the Aiven free plan.
+
+Why:
+- **Size isn't the issue.** On 2026-12-05 the shared local/preview database was 9 MB, of which an empty Postgres is about 7–8 MB. Estimated production use is 0.5–2 MB per restaurant (most of it translations: one row per dish per guest language), plus little for the guest app (shared menus last 7 days).
+- **The Aiven free plan doesn't fit production:** 1 GB storage, 20 connections (about 14 usable) and no connection pooler, which serverless functions on Vercel can run out of; it may be powered off when idle; no SLA; one node. The free and $5 Developer plans also can't choose their region, so they can't guarantee EU or UK storage.
+- **DigitalOcean** gives a fixed price, a chosen region, daily backups and PgBouncer connection pools. Alternatives considered: Neon (usage-based, Frankfurt and London, pauses when idle so the first query after a quiet spell is slower), Supabase Pro ($25, Frankfurt and London), Aiven Startup (from about $75).
+- A single node isn't highly available: a node failure means some downtime while DigitalOcean replaces it. Add a standby node (more cost) if that becomes a problem.
+
+Moving production, in order:
+1. Create the cluster in LON1 (London). Restrict "Trusted sources" as far as Vercel allows; Vercel functions don't have fixed IP addresses on standard plans, so the connection relies on TLS and the strong generated password.
+2. Create a database `roamenu` and a PgBouncer **connection pool** in **transaction** mode for it. The website connects through the pool (port 25061).
+3. In `apps/website/src/services/database-client.ts`, set `prepare: false` for pooled connections: PgBouncer in transaction mode doesn't support postgres.js's prepared statements. Keep `sslmode=require`. Migrations (`npm run db:migrate`) need a direct connection (port 25060), not the pool, because they hold an advisory lock across statements.
+4. Set the Vercel **function region** to `lhr1` (London), in `vercel.json` (`"regions"`) or Project Settings → Functions. Without it, functions run in Washington, D.C. (`iad1`), so every query would cross the Atlantic and personal data would be processed in the US.
+5. Copy the data: put the site in a quiet moment (or turn off scanning with `MENU_SCAN_ENABLED=0`), `pg_dump` the Aiven production database, `pg_restore` it into DigitalOcean, run `npm run db:migrate` against it, then switch Production's `DATABASE_URL` in Vercel and redeploy. Check `/api/health`.
+6. Update the privacy policy (`apps/website/src/app/legal-content.ts`, which names Aiven) and `docs/architecture.md`.
+7. Keep the Aiven production database for a week as a fallback, then delete it.
+
 ## Decisions so far
 
+- **London region for everything.** The database and every other resource we host or choose a region for run in London: DigitalOcean `LON1`, Vercel functions `lhr1`, and London (`eu-west-2` or the provider's London name) for anything added later, such as file storage, queues or caches. Data stays in the UK, which the EU recognises as giving adequate protection, so EU restaurants and guests are covered too. Services that don't offer a London region (the AI providers, Google and Apple sign-in, Resend, RevenueCat) are named in the privacy policy as processors; prefer their UK or EU data options where they exist.
 - Roamenu is pre-launch or in internal testing, so API and saved-data changes may break older builds. Small compatibility steps are kept for testers.
 - Shared links open in the browser with an "Open in app" button, and last 7 days.
 - Only successful scans count toward quotas.

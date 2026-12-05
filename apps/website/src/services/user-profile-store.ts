@@ -1,10 +1,11 @@
 import { getDatabaseClient, getDatabaseUrl, toJsonParameter, type DatabaseTransaction } from "@/services/database-client";
 
 import type { UserProfile } from "@roamenu/contracts";
+import { sharedMemory } from "@/services/memory-store";
 
 export type { UserProfile };
 
-const memoryStore = new Map<string, UserProfile>();
+const memoryStore = sharedMemory("user-profiles", () => new Map<string, UserProfile>());
 const maximumDisplayNameLength = 80;
 
 function normaliseFoodPreferences(value: unknown): Array<{ id: string; label: string }> {
