@@ -1,31 +1,14 @@
 import type { NextConfig } from "next";
 
-const isDevelopment = process.env.NODE_ENV === "development";
-
-// Report-only for now: browsers log violations to the console without blocking anything.
-// Once the pages run cleanly with it, rename the header to Content-Security-Policy to enforce it.
-// Inline scripts are allowed because the static pages don't use nonces (see the Next.js CSP guide).
-const contentSecurityPolicy = [
-  "default-src 'self'",
-  `script-src 'self' 'unsafe-inline'${isDevelopment ? " 'unsafe-eval'" : ""}`,
-  "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' blob: data:",
-  "font-src 'self'",
-  "connect-src 'self'",
-  "object-src 'none'",
-  "base-uri 'self'",
-  "form-action 'self'",
-  "frame-ancestors 'none'",
-  "upgrade-insecure-requests",
-].join("; ");
-
+// The Content Security Policy is set per request in src/proxy.ts, because it carries a fresh nonce.
 const securityHeaders = [
   { key: "X-Content-Type-Options", value: "nosniff" },
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
-  // frame-ancestors is not honoured in report-only mode, so X-Frame-Options enforces it meanwhile.
+  // Also covered by the CSP's frame-ancestors; kept for older browsers.
   { key: "X-Frame-Options", value: "DENY" },
   { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(), payment=(), usb=()" },
-  { key: "Content-Security-Policy-Report-Only", value: contentSecurityPolicy },
+  // Browsers that have seen the site once only ever use HTTPS for it, for two years. Ignored on http://localhost.
+  { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains" },
 ];
 
 const nextConfig: NextConfig = {

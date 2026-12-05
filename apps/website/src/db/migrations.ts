@@ -204,6 +204,48 @@ export const migrations: Migration[] = [
       );
     `,
   },
+  {
+    version: "0010",
+    description: "Owner pages on the website: web sessions, email verification, draft versions and a change log",
+    sql: `
+      -- Browser sign-ins for the owner pages. The cookie holds a random token; only its SHA-256 is
+      -- stored, so a database leak can't be used to sign in. Ended by sign-out, by the account's token
+      -- revocation (password reset, sign out everywhere, deletion) or by expiry.
+      CREATE TABLE web_sessions (
+        token_hash TEXT PRIMARY KEY,
+        user_id TEXT NOT NULL,
+        created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+        last_seen_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+        expires_at TIMESTAMPTZ NOT NULL
+      );
+      CREATE INDEX web_sessions_user_id_idx ON web_sessions (user_id);
+
+      -- Password accounts prove their email before they can own a restaurant. Google and Apple accounts
+      -- come with a verified email. One live link per account, stored as a hash, like reset links.
+      ALTER TABLE password_accounts ADD COLUMN email_verified_at TIMESTAMPTZ;
+      CREATE TABLE email_verification_tokens (
+        token_hash TEXT PRIMARY KEY,
+        user_id TEXT NOT NULL UNIQUE REFERENCES password_accounts (user_id) ON DELETE CASCADE,
+        expires_at TIMESTAMPTZ NOT NULL,
+        created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+      );
+
+      -- Counts every change to a draft, so a save based on an older copy (another device) is refused.
+      ALTER TABLE restaurant_menus ADD COLUMN draft_version INTEGER NOT NULL DEFAULT 1;
+
+      -- Who changed a restaurant, from where, and when: for spotting and investigating a misused account.
+      -- Deleted with the restaurant, and after 180 days by the daily clean-up.
+      CREATE TABLE restaurant_changes (
+        change_id BIGSERIAL PRIMARY KEY,
+        restaurant_id TEXT NOT NULL REFERENCES restaurants (restaurant_id) ON DELETE CASCADE,
+        user_id TEXT NOT NULL,
+        client TEXT NOT NULL CHECK (client IN ('app', 'web')),
+        action TEXT NOT NULL,
+        created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+      );
+      CREATE INDEX restaurant_changes_restaurant_id_idx ON restaurant_changes (restaurant_id, created_at DESC);
+    `,
+  },
 ];
 
 export const latestMigrationVersion = migrations[migrations.length - 1].version;

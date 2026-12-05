@@ -15,7 +15,8 @@ import { createRestaurant, deleteRestaurant, SubscriptionRequiredError, updateRe
 const day = 24 * 60 * 60 * 1000;
 
 function signedInUser(): { userId: string; token: string } {
-  const userId = `user-${randomUUID()}`;
+  // A Google user: their email is confirmed, so they may add restaurants (password accounts must confirm first).
+  const userId = `google-${randomUUID()}`;
   return { userId, token: createMobileAuthToken({ id: userId }) };
 }
 

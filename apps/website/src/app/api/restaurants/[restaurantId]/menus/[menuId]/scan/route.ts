@@ -3,7 +3,9 @@ import { corsJson, corsOptions } from "@/lib/cors";
 import { getRequestId, logEvent } from "@/lib/observability";
 import { hasAllowedImageSignature } from "@/lib/request-security";
 import { loadRestaurant, restaurantErrorResponse } from "@/lib/restaurant-request";
+import { newAiCallMetrics } from "@/services/ai-usage";
 import { getMenuScanConfig } from "@/services/menu-scan-config";
+import { menuPromptVersion } from "@/services/menu-scanner";
 import { hasPdfSignature } from "@/services/pdf-menu";
 import { scanMenuPage, scanPdfIntoMenu } from "@/services/restaurant-scan";
 
@@ -22,6 +24,9 @@ type ScanRouteProps = { params: Promise<{ restaurantId: string; menuId: string }
  */
 export async function POST(request: Request, { params }: ScanRouteProps): Promise<Response> {
   const startedAt = Date.now();
+  const requestId = getRequestId(request);
+  // Calls, models and tokens of this request's AI scans, for the completion log.
+  const metrics = newAiCallMetrics();
   const { restaurantId, menuId } = await params;
   const { maxUploadBytes, scanningEnabled } = getMenuScanConfig();
   if (!scanningEnabled) return apiError(request, 503, "scanning_disabled", "Menu scanning is temporarily unavailable. Try again later.");
@@ -51,10 +56,12 @@ export async function POST(request: Request, { params }: ScanRouteProps): Promis
         menuId,
         pdf,
         mode,
+        requestId,
+        metrics,
         deadline: startedAt + maxDuration * 1000 - deadlineMargin,
       });
       if (!outcome) return apiError(request, 404, "not_found", "Menu not found.");
-      logEvent("restaurant_menu_pdf_scan_completed", { requestId: getRequestId(request), elapsedMs: Date.now() - startedAt, items: outcome.addedItems, failedPages: outcome.failedPages.length });
+      logEvent("restaurant_menu_pdf_scan_completed", { requestId, elapsedMs: Date.now() - startedAt, items: outcome.addedItems, failedPages: outcome.failedPages.length, promptVersion: menuPromptVersion, ...metrics });
       return corsJson(request, outcome);
     } catch (error: unknown) {
       return restaurantErrorResponse(request, error, "restaurant_menu_pdf_scan_failed");
@@ -76,9 +83,11 @@ export async function POST(request: Request, { params }: ScanRouteProps): Promis
       uploadId: typeof uploadId === "string" && uploadId ? uploadId : null,
       mode,
       deadline: startedAt + maxDuration * 1000 - deadlineMargin,
+      requestId,
+      metrics,
     });
     if (!outcome) return apiError(request, 404, "not_found", "Menu not found.");
-    logEvent("restaurant_menu_scan_completed", { requestId: getRequestId(request), elapsedMs: Date.now() - startedAt, items: outcome.addedItems, pagesLeft: outcome.pagesLeft });
+    logEvent("restaurant_menu_scan_completed", { requestId, elapsedMs: Date.now() - startedAt, items: outcome.addedItems, pagesLeft: outcome.pagesLeft, promptVersion: menuPromptVersion, ...metrics });
     return corsJson(request, outcome);
   } catch (error: unknown) {
     return restaurantErrorResponse(request, error, "restaurant_menu_scan_failed");

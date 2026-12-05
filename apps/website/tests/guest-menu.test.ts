@@ -126,7 +126,7 @@ describe("publishing", () => {
   }
 
   async function setUp(): Promise<{ userId: string; token: string; restaurantId: string; menuId: string }> {
-    const userId = `user-${randomUUID()}`;
+    const userId = `google-${randomUUID()}`;
     const token = createMobileAuthToken({ id: userId });
     const created = await createRestaurantRoute(call(token, "POST", { name: "Casa Verde", sourceLanguage: "es", currency: "EUR" }));
     const restaurantId = ((await created.json()) as { restaurant: { id: string } }).restaurant.id;

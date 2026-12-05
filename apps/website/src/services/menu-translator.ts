@@ -2,6 +2,7 @@ import type { EntryTranslation, MenuEntryKind, MenuScanLanguage } from "@roamenu
 import { menuScanLanguageNames } from "@/lib/language";
 import type { AiScanProviderConfig } from "@/services/ai-scan-provider";
 import { callAiForJson } from "@/services/ai-json-call";
+import type { AiCallMetrics } from "@/services/ai-usage";
 
 // Roamenu Biz translations: text only, from the owner's corrected menu into one guest language at a time.
 
@@ -14,6 +15,8 @@ export type TranslateRequest = {
   targetLanguage: MenuScanLanguage;
   entries: TranslationEntry[];
   timeoutMs?: number;
+  /** Totals for the sync's completion log. */
+  metrics?: AiCallMetrics;
 };
 /** Returns translations by entry ID. Entries the AI skipped are missing; the next sync retries them. */
 export type MenuTranslator = (request: TranslateRequest) => Promise<Record<string, EntryTranslation>>;
@@ -85,6 +88,7 @@ export function createMenuTranslator(provider: AiScanProviderConfig): MenuTransl
       schema: translationSchema,
       maxOutputTokens,
       timeoutMs: request.timeoutMs ?? defaultTimeoutMilliseconds,
+      metrics: request.metrics,
     });
     return normaliseTranslationPayload(answer, request.entries.map((entry) => entry.id));
   };

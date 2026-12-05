@@ -29,16 +29,18 @@ Where to set them:
 | `MENU_SHARE_TTL_HOURS` | 168 | 168 | How long share links last |
 | `GOOGLE_WEB_CLIENT_ID`, `GOOGLE_IOS_CLIENT_ID`, `GOOGLE_ANDROID_CLIENT_ID` | as in the app | same | Google tokens must be issued to one of these |
 | `APPLE_CLIENT_ID` | optional | optional | App IDs whose Apple tokens are accepted, separated by commas; defaults to `com.roamenu.app,com.roamenu.biz`. If set, it must list both apps |
+| `GOOGLE_WEB_CLIENT_SECRET` | optional (Google sign-in on the owner pages is off without it) | the secret of the `GOOGLE_WEB_CLIENT_ID` client | Website sign-in with Google. The client must list `https://<site>/api/web-auth/google/callback` (and each preview address you use) as an authorised redirect URI |
+| `APPLE_WEB_SERVICES_ID` | not usable on localhost (Apple needs HTTPS and a registered domain) | the Services ID for the website, e.g. `com.roamenu.web` | Website sign-in with Apple. Configure the Services ID with the site's domain and `https://<site>/api/web-auth/apple/callback` as return URL, in the same Apple team as the apps so accounts match |
 | `NEXT_PUBLIC_ROAMENU_APP_SCHEME` | `roamenu` | `roamenu` | Deep-link scheme used by the "Open in app" button |
 | `NEXT_PUBLIC_IOS_APP_STORE_URL`, `NEXT_PUBLIC_ANDROID_PLAY_STORE_URL` | empty | the store pages, once published | Install links on shared-menu pages |
 | `CORS_ALLOWED_ORIGINS` | e.g. `http://localhost:8081` for Expo web | usually empty | Browser origins allowed to call the API |
-| `ROAMENU_MOCK_AUTH` | `1` if wanted | never | Enables `/api/mobile-auth/mock` and `/api/account/subscription/mock` (test plans for Roamenu Biz). Both are refused when `NODE_ENV` is `production`, whatever this says |
+| `ROAMENU_MOCK_AUTH` | `1` if wanted | never | Enables `/api/mobile-auth/mock`, the owner pages' mock sign-in (`/api/web-auth/mock`) and `/api/account/subscription/mock` (test plans for Roamenu Biz). All are refused when `NODE_ENV` is `production`, whatever this says |
 | `REVENUECAT_SECRET_API_KEY` | optional | RevenueCat secret API key (Project settings > API keys) | Roamenu Biz: the server reads subscriptions from RevenueCat. Without it, the webhook answers `503` (RevenueCat retries) and purchases aren't recorded |
 | `REVENUECAT_WEBHOOK_AUTH` | optional | random (`openssl rand -base64 32`), also entered in RevenueCat's webhook settings as the authorization header | Authorises `POST /api/webhooks/revenuecat` |
 | `REVENUECAT_ALLOW_SANDBOX` | ignored (sandbox always counts) | `1` while a version is in App Review or tested through TestFlight against production, otherwise `0` | Whether sandbox purchases count in production |
-| `RESEND_API_KEY` | optional: without it, reset emails are printed in the website's console | Resend API key (resend.com > API Keys, "Sending access") | Sends password reset emails. Without it (or `EMAIL_FROM`), production answers `email_unavailable` |
+| `RESEND_API_KEY` | optional: without it, emails are printed in the website's console | Resend API key (resend.com > API Keys, "Sending access") | Sends password reset and email confirmation emails. Without it (or `EMAIL_FROM`), production answers `email_unavailable` |
 | `EMAIL_FROM` | optional | e.g. `Roamenu <no-reply@roamenu.com>`; the domain must be verified in Resend | Sender of the reset emails |
-| `ROAMENU_SITE_URL` | not needed (uses the request's address) | optional | Address used in email links. On Vercel it defaults to the production domain (`VERCEL_PROJECT_PRODUCTION_URL`) or the branch address on previews (`VERCEL_BRANCH_URL`); never the request's Host header |
+| `ROAMENU_SITE_URL` | not needed (uses the request's address) | optional | Address used in email links and in the Google and Apple callback addresses, and accepted as the owner pages' own origin. On Vercel it defaults to the production domain (`VERCEL_PROJECT_PRODUCTION_URL`) or the branch address on previews (`VERCEL_BRANCH_URL`); never the request's Host header |
 | `ROAMENU_DEBUG` | `1` if wanted | ignored | Extra debug logging |
 
 Vercel sets `VERCEL_ENV` itself.

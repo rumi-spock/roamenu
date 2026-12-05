@@ -1,7 +1,7 @@
 import { appLanguages } from '@roamenu/contracts';
 import { describe, expect, it } from 'vitest';
 import { interfaceLanguages } from '../app.config';
-import { devOnlyKeys, en } from '../src/i18n/en';
+import { devOnlyKeys, en } from '@roamenu/shared-utils/biz-text';
 import { errorMessage, format, setTextLanguage, text, textFor, translations } from '../src/text';
 
 const placeholders = (value: string) => [...value.matchAll(/\{(\w+)\}/g)].map((match) => match[1]).sort();

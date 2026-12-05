@@ -8,9 +8,11 @@ import { MenuScannerConfigurationError, MenuScannerOutputLimitError } from "@/se
 import { InvalidPdfError, PdfTooLongError } from "@/services/pdf-menu";
 import { ScanAllowanceError, UploadExpiredError } from "@/services/restaurant-scan";
 import { EditAllowanceError, TranslationFailedError } from "@/services/restaurant-translations";
-import { authenticateMobileRequest } from "@/services/mobile-auth-token";
+import { authenticateRequest, type RequestClient } from "@/lib/request-auth";
+import { recordRestaurantChange } from "@/services/restaurant-changes";
 import { allowRequest, rateLimitRules } from "@/services/rate-limit";
 import {
+  DraftChangedError,
   getRestaurantForMember,
   InvalidRestaurantError,
   LanguageLimitError,
@@ -24,10 +26,12 @@ import {
 /** Large enough for a 500-dish draft. */
 export const maximumRestaurantBodyBytes = 512 * 1024;
 
-export async function authenticateOwner(request: Request): Promise<{ userId: string } | Response> {
-  const user = await authenticateMobileRequest(request);
+/** The signed-in caller, from the app's bearer token or the website's session cookie (lib/request-auth.ts). */
+export async function authenticateOwner(request: Request): Promise<{ userId: string; client: RequestClient } | Response> {
+  const user = await authenticateRequest(request);
+  if (user === "forbidden") return apiError(request, 403, "forbidden", "This request isn't allowed from here.");
   if (!user) return apiError(request, 401, "authentication_required", "Sign in to manage restaurants.");
-  return { userId: user.sub };
+  return user;
 }
 
 /** Counts a change against the account's daily cap, which stops runaway clients rather than owners. */
@@ -40,12 +44,12 @@ export function subscriptionRequired(request: Request, access: AccountAccess): R
   return apiError(request, 402, "subscription_required", "Subscribe to change your restaurant.", { access });
 }
 
-type LoadedRestaurant = { userId: string; restaurant: Restaurant; access: AccountAccess };
+type LoadedRestaurant = { userId: string; client: RequestClient; restaurant: Restaurant; access: AccountAccess };
 
 /**
  * Signs in the caller and loads the restaurant they belong to. Restaurants of other accounts answer
- * not_found, as if they didn't exist. With `change`, also requires a trial or subscription and counts
- * the request against the daily cap.
+ * not_found, as if they didn't exist. With `change`, also requires a trial or subscription, counts
+ * the request against the daily cap and records it in the restaurant's change log.
  */
 export async function loadRestaurant(request: Request, restaurantId: string, options: { change: boolean }): Promise<LoadedRestaurant | Response> {
   const owner = await authenticateOwner(request);
@@ -57,8 +61,14 @@ export async function loadRestaurant(request: Request, restaurantId: string, opt
     if (!canChangeRestaurants(access)) return subscriptionRequired(request, access);
     const limited = await allowRestaurantChange(request, owner.userId);
     if (limited) return limited;
+    await recordRestaurantChange({
+      restaurantId: restaurant.id,
+      userId: owner.userId,
+      client: owner.client,
+      action: `${request.method} ${new URL(request.url).pathname}`,
+    });
   }
-  return { userId: owner.userId, restaurant, access };
+  return { userId: owner.userId, client: owner.client, restaurant, access };
 }
 
 /** Parses a JSON body of at most `maximumRestaurantBodyBytes`. */
@@ -92,6 +102,7 @@ export function restaurantErrorResponse(request: Request, error: unknown, event:
   if (error instanceof PdfTooLongError) {
     return apiError(request, 400, "pdf_too_long", `Upload a PDF of up to ${error.limit} pages.`, { limit: error.limit, pages: error.pages });
   }
+  if (error instanceof DraftChangedError) return apiError(request, 409, "draft_changed", "This menu changed on another device. Reload it and make your change again.");
   if (error instanceof UploadExpiredError) return apiError(request, 409, "upload_expired", "This upload has ended. Start a new scan.");
   if (error instanceof EditAllowanceError) {
     return apiError(request, 429, "edit_allowance_used", "Not enough edits or uploads left this month.", { needed: error.needed, remaining: error.remaining });

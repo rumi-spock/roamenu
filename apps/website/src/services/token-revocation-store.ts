@@ -1,6 +1,7 @@
 import { getDatabaseClient, getDatabaseUrl, type DatabaseTransaction } from "@/services/database-client";
+import { sharedMemory } from "@/services/memory-store";
 
-const memoryRevocations = new Map<string, number>();
+const memoryRevocations = sharedMemory("token-revocations", () => new Map<string, number>());
 
 export async function getTokensRevokedAfter(userId: string): Promise<number | null> {
   const databaseUrl = getDatabaseUrl();

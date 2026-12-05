@@ -1,12 +1,19 @@
 import { logDebug } from "@/lib/observability";
 import type { AiScanProviderConfig } from "@/services/ai-scan-provider";
+import { recordAiCall, type AiCallMetrics } from "@/services/ai-usage";
 import { MenuScannerOutputLimitError, MenuScannerProviderError } from "@/services/menu-scanner";
 
 // One text-only request to Gemini or OpenAI that must answer with JSON matching a strict schema.
 // Used by Roamenu Biz translations and PDF menu grouping; image scans have their own scanners.
 
-type GeminiResponse = { candidates?: Array<{ finishReason?: string; content?: { parts?: Array<{ text?: string }> } }> };
-type OpenAiResponse = { choices?: Array<{ finish_reason?: string; message?: { content?: string | null } }> };
+type GeminiResponse = {
+  candidates?: Array<{ finishReason?: string; content?: { parts?: Array<{ text?: string }> } }>;
+  usageMetadata?: { promptTokenCount?: number; candidatesTokenCount?: number; totalTokenCount?: number };
+};
+type OpenAiResponse = {
+  choices?: Array<{ finish_reason?: string; message?: { content?: string | null } }>;
+  usage?: { prompt_tokens?: number; completion_tokens?: number; total_tokens?: number };
+};
 
 export type AiJsonCall = {
   /** Names the schema for OpenAI and the response in debug logs. */
@@ -15,6 +22,8 @@ export type AiJsonCall = {
   schema: Record<string, unknown>;
   maxOutputTokens: number;
   timeoutMs: number;
+  /** Totals for the request's completion log; this call's tokens are added once it answers. */
+  metrics?: AiCallMetrics;
 };
 
 /** The parsed JSON answer. Throws MenuScannerProviderError, MenuScannerOutputLimitError, or on empty or invalid JSON. */
@@ -35,6 +44,11 @@ export async function callAiForJson(provider: AiScanProviderConfig, call: AiJson
     const body = await response.json() as GeminiResponse;
     if (body.candidates?.[0]?.finishReason === "MAX_TOKENS") throw new MenuScannerOutputLimitError();
     text = body.candidates?.[0]?.content?.parts?.map((part) => part.text ?? "").join("").trim();
+    recordAiCall(call.metrics, provider, {
+      inputTokens: body.usageMetadata?.promptTokenCount,
+      outputTokens: body.usageMetadata?.candidatesTokenCount,
+      totalTokens: body.usageMetadata?.totalTokenCount,
+    });
   } else {
     const gpt5 = provider.model.toLowerCase().startsWith("gpt-5");
     const response = await fetch("https://api.openai.com/v1/chat/completions", {
@@ -52,6 +66,7 @@ export async function callAiForJson(provider: AiScanProviderConfig, call: AiJson
     const body = await response.json() as OpenAiResponse;
     if (body.choices?.[0]?.finish_reason === "length") throw new MenuScannerOutputLimitError();
     text = body.choices?.[0]?.message?.content?.trim();
+    recordAiCall(call.metrics, provider, { inputTokens: body.usage?.prompt_tokens, outputTokens: body.usage?.completion_tokens, totalTokens: body.usage?.total_tokens });
   }
   if (!text) throw new Error(`${provider.provider} returned no answer for ${call.name}`);
   logDebug(`${call.name}_provider_response`, { provider: provider.provider, model: provider.model, responseText: text });

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { currencyDigits, parsePriceInput, priceInputText } from '../src/prices';
+import { currencyDigits, parsePriceInput, priceInputText } from '@roamenu/shared-utils/prices';
 
 describe('prices', () => {
   it('knows how many decimals a currency has', () => {

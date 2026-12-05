@@ -2,7 +2,9 @@ import { apiError } from "@/lib/api-error";
 import { corsJson, corsOptions } from "@/lib/cors";
 import { getRequestId, logEvent } from "@/lib/observability";
 import { loadRestaurant, restaurantErrorResponse } from "@/lib/restaurant-request";
+import { newAiCallMetrics } from "@/services/ai-usage";
 import { getMenuScanConfig } from "@/services/menu-scan-config";
+import { menuPromptVersion } from "@/services/menu-scanner";
 import { hasPdfSignature } from "@/services/pdf-menu";
 import { importPdfMenus } from "@/services/restaurant-scan";
 
@@ -42,6 +44,7 @@ export async function POST(request: Request, { params }: ImportRouteProps): Prom
   const name = formData.get("name");
 
   try {
+    const metrics = newAiCallMetrics();
     const outcome = await importPdfMenus({
       userId: loaded.userId,
       access: loaded.access,
@@ -49,8 +52,11 @@ export async function POST(request: Request, { params }: ImportRouteProps): Prom
       pdf,
       fallbackName: typeof name === "string" ? name : "",
       deadline: startedAt + maxDuration * 1000 - deadlineMargin,
+      requestId: getRequestId(request),
+      metrics,
     });
-    logEvent("restaurant_pdf_import_completed", { requestId: getRequestId(request), elapsedMs: Date.now() - startedAt, menus: outcome.menus.length, items: outcome.addedItems, failedPages: outcome.failedPages.length });
+    // metrics: every AI call of the import (page scans and grouping), with their tokens.
+    logEvent("restaurant_pdf_import_completed", { requestId: getRequestId(request), elapsedMs: Date.now() - startedAt, menus: outcome.menus.length, items: outcome.addedItems, failedPages: outcome.failedPages.length, promptVersion: menuPromptVersion, ...metrics });
     return corsJson(request, outcome);
   } catch (error: unknown) {
     return restaurantErrorResponse(request, error, "restaurant_pdf_import_failed");

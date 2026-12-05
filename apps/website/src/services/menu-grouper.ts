@@ -1,6 +1,7 @@
 import type { MenuScanLanguage } from "@roamenu/contracts";
 import { menuScanLanguageNames } from "@/lib/language";
 import { callAiForJson } from "@/services/ai-json-call";
+import type { AiCallMetrics } from "@/services/ai-usage";
 import type { AiScanProviderConfig } from "@/services/ai-scan-provider";
 
 // Roamenu Biz PDF imports: one PDF often holds several menus (food, drinks, a lunch or tasting menu).
@@ -10,7 +11,7 @@ import type { AiScanProviderConfig } from "@/services/ai-scan-provider";
 export const menuGroupingPromptVersion = "2026-12-03.1";
 
 export type GroupingSection = { name: string; dishes: string[] };
-export type GroupingRequest = { language: MenuScanLanguage; sections: GroupingSection[]; timeoutMs?: number };
+export type GroupingRequest = { language: MenuScanLanguage; sections: GroupingSection[]; timeoutMs?: number; metrics?: AiCallMetrics };
 /** Menus in order, each with a name and the indexes of its sections. */
 export type MenuGroup = { name: string; sections: number[] };
 export type MenuGrouper = (request: GroupingRequest) => Promise<MenuGroup[]>;
@@ -90,6 +91,7 @@ export function createMenuGrouper(provider: AiScanProviderConfig): MenuGrouper {
       schema: groupingSchema,
       maxOutputTokens: 2_048,
       timeoutMs: request.timeoutMs ?? 30_000,
+      metrics: request.metrics,
     });
     return normaliseMenuGroups(answer, request.sections.length);
   };
