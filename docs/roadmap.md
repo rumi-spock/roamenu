@@ -206,7 +206,7 @@ Moved to [development.md](development.md#phone-builds-without-using-expos-build-
 
 ## Database provider (decided 2026-12-05)
 
-**Production moves to DigitalOcean Managed PostgreSQL**: the smallest single-node plan, about $15 a month (1 GiB RAM, 1 vCPU, 10 GiB storage), in **Frankfurt (FRA1)**, or **London (LON1)** if most restaurants are in the UK. Data must stay in the EU or UK. Local development and preview stay on the Aiven free plan.
+**Production moves to DigitalOcean Managed PostgreSQL**: the smallest single-node plan, about $15 a month (1 GiB RAM, 1 vCPU, 10 GiB storage), in **London (LON1)**, following the [London region rule](#decisions-so-far). Local development and preview stay on the Aiven free plan.
 
 Why:
 - **Size isn't the issue.** On 2026-12-05 the shared local/preview database was 9 MB, of which an empty Postgres is about 7–8 MB. Estimated production use is 0.5–2 MB per restaurant (most of it translations: one row per dish per guest language), plus little for the guest app (shared menus last 7 days).
@@ -215,16 +215,17 @@ Why:
 - A single node isn't highly available: a node failure means some downtime while DigitalOcean replaces it. Add a standby node (more cost) if that becomes a problem.
 
 Moving production, in order:
-1. Create the cluster in FRA1 (or LON1). Restrict "Trusted sources" as far as Vercel allows; Vercel functions don't have fixed IP addresses on standard plans, so the connection relies on TLS and the strong generated password.
+1. Create the cluster in LON1 (London). Restrict "Trusted sources" as far as Vercel allows; Vercel functions don't have fixed IP addresses on standard plans, so the connection relies on TLS and the strong generated password.
 2. Create a database `roamenu` and a PgBouncer **connection pool** in **transaction** mode for it. The website connects through the pool (port 25061).
 3. In `apps/website/src/services/database-client.ts`, set `prepare: false` for pooled connections: PgBouncer in transaction mode doesn't support postgres.js's prepared statements. Keep `sslmode=require`. Migrations (`npm run db:migrate`) need a direct connection (port 25060), not the pool, because they hold an advisory lock across statements.
-4. Set the Vercel **function region** to `fra1` (or `lhr1`), in `vercel.json` (`"regions"`) or Project Settings → Functions. Without it, functions run in Washington, D.C. (`iad1`), so every query would cross the Atlantic and personal data would be processed in the US.
+4. Set the Vercel **function region** to `lhr1` (London), in `vercel.json` (`"regions"`) or Project Settings → Functions. Without it, functions run in Washington, D.C. (`iad1`), so every query would cross the Atlantic and personal data would be processed in the US.
 5. Copy the data: put the site in a quiet moment (or turn off scanning with `MENU_SCAN_ENABLED=0`), `pg_dump` the Aiven production database, `pg_restore` it into DigitalOcean, run `npm run db:migrate` against it, then switch Production's `DATABASE_URL` in Vercel and redeploy. Check `/api/health`.
 6. Update the privacy policy (`apps/website/src/app/legal-content.ts`, which names Aiven) and `docs/architecture.md`.
 7. Keep the Aiven production database for a week as a fallback, then delete it.
 
 ## Decisions so far
 
+- **London region for everything.** The database and every other resource we host or choose a region for run in London: DigitalOcean `LON1`, Vercel functions `lhr1`, and London (`eu-west-2` or the provider's London name) for anything added later, such as file storage, queues or caches. Data stays in the UK, which the EU recognises as giving adequate protection, so EU restaurants and guests are covered too. Services that don't offer a London region (the AI providers, Google and Apple sign-in, Resend, RevenueCat) are named in the privacy policy as processors; prefer their UK or EU data options where they exist.
 - Roamenu is pre-launch or in internal testing, so API and saved-data changes may break older builds. Small compatibility steps are kept for testers.
 - Shared links open in the browser with an "Open in app" button, and last 7 days.
 - Only successful scans count toward quotas.
