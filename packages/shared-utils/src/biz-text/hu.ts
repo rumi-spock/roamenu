@@ -199,5 +199,13 @@ export const hu: Translation = {
   error_invalid_pdf: 'Ezt a PDF-et nem sikerült megnyitni. Lehet, hogy sérült vagy jelszóval védett.',
   error_pdf_too_long: 'Legfeljebb {limit} oldalas PDF-et használjon, vagy ossza kisebb fájlokra.',
   error_pdf_too_large: 'A PDF túl nagy. Legfeljebb {limit} MB-os fájlt használjon.',
+  error_email_not_verified: 'Előbb erősítsd meg az e-mail-címedet. Küldtünk egy linket: nyisd meg, majd próbáld újra.',
+  confirmEmailNeeded: 'Előbb erősítsd meg az e-mail-címedet: küldd el magadnak a linket, nyisd meg, majd próbáld újra.',
+  confirmEmailSent: 'Küldtünk egy új linket. Nyisd meg, majd próbáld újra.',
+  resendConfirmEmail: 'Link újraküldése',
+  error_draft_changed:
+    'Ezt az étlapot egy másik eszközön módosították. A legújabb változatot látod: végezd el újra a módosítást.',
+  error_forbidden: 'Ez a kérés nem engedélyezett. Töltsd újra az oldalt, és próbáld újra.',
+  error_bot_detected: 'Nem tudtuk ellenőrizni, hogy ember vagy. Töltsd újra az oldalt, és próbáld újra.',
   error_default: 'Hiba történt. Próbálja újra.',
 };

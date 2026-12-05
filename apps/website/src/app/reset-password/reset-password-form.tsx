@@ -3,7 +3,7 @@
 import { minimumPasswordLength } from "@roamenu/shared-utils/auth-form";
 import { useEffect, useState, useSyncExternalStore, type FormEvent } from "react";
 import type { PasswordResetText } from "@/lib/password-reset-text";
-import styles from "./page.module.css";
+import styles from "../link-page.module.css";
 
 type Status = "editing" | "busy" | "done" | "invalidLink";
 

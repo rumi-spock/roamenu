@@ -41,6 +41,14 @@ export const apiErrorCodes = [
   'invalid_pdf',
   'pdf_too_long',
   'pdf_too_large',
+  // Owner pages and Roamenu Biz: a request with the web sign-in cookie that didn't come from our pages;
+  // a password account that hasn't confirmed its email; a draft saved over a newer copy; an email
+  // confirmation link that is unknown, used or expired; a sign-in the bot check refused.
+  'forbidden',
+  'email_not_verified',
+  'draft_changed',
+  'invalid_verification_link',
+  'bot_detected',
 ] as const;
 
 export type ApiErrorCode = (typeof apiErrorCodes)[number];

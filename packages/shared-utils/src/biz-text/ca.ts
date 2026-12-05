@@ -202,5 +202,13 @@ export const ca: Translation = {
   error_invalid_pdf: 'No s’ha pogut obrir aquest PDF. Pot estar malmès o protegit amb contrasenya.',
   error_pdf_too_long: 'Fes servir un PDF de com a màxim {limit} pàgines, o divideix-lo en fitxers més petits.',
   error_pdf_too_large: 'El PDF és massa gran. Fes-ne servir un de com a màxim {limit} MB.',
+  error_email_not_verified: 'Primer confirma el teu correu. T’hem enviat un enllaç: obre’l i torna-ho a provar.',
+  confirmEmailNeeded: 'Primer confirma el teu correu: envia’t l’enllaç, obre’l i torna-ho a provar.',
+  confirmEmailSent: 'T’hem enviat un enllaç nou. Obre’l i torna-ho a provar.',
+  resendConfirmEmail: 'Torna a enviar l’enllaç',
+  error_draft_changed:
+    'Aquesta carta s’ha canviat en un altre dispositiu. Veus la versió més recent: torna a fer el canvi.',
+  error_forbidden: 'Aquesta acció no està permesa. Torna a carregar la pàgina i prova-ho de nou.',
+  error_bot_detected: 'No hem pogut comprovar que ets una persona. Torna a carregar la pàgina i prova-ho de nou.',
   error_default: 'Alguna cosa ha anat malament. Torna-ho a provar.',
 };

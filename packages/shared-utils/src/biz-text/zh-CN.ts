@@ -192,5 +192,12 @@ export const zhCN: Translation = {
   error_invalid_pdf: '无法打开此 PDF。文件可能已损坏或设有密码。',
   error_pdf_too_long: '请使用不超过 {limit} 页的 PDF，或将其拆分成较小的文件。',
   error_pdf_too_large: 'PDF 太大。请使用不超过 {limit} MB 的文件。',
+  error_email_not_verified: '请先确认你的邮箱。我们已给你发送了一个链接：打开它后再试一次。',
+  confirmEmailNeeded: '请先确认你的邮箱：给自己发送链接，打开后再试一次。',
+  confirmEmailSent: '我们已给你发送了新链接。打开它后再试一次。',
+  resendConfirmEmail: '重新发送链接',
+  error_draft_changed: '此菜单已在其他设备上更改。现在显示的是最新版本：请重新进行你的修改。',
+  error_forbidden: '此请求不被允许。请刷新页面后重试。',
+  error_bot_detected: '我们无法确认你是真人。请刷新页面后重试。',
   error_default: '出了点问题，请重试。',
 };

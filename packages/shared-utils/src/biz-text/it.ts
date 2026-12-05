@@ -199,5 +199,13 @@ export const it: Translation = {
   error_invalid_pdf: 'Impossibile aprire questo PDF. Potrebbe essere danneggiato o protetto da password.',
   error_pdf_too_long: 'Usa un PDF di al massimo {limit} pagine, oppure dividilo in file più piccoli.',
   error_pdf_too_large: 'Il PDF è troppo grande. Usane uno di al massimo {limit} MB.',
+  error_email_not_verified: 'Conferma prima il tuo indirizzo email. Ti abbiamo inviato un link: aprilo e riprova.',
+  confirmEmailNeeded: 'Conferma prima il tuo indirizzo email: inviati il link, aprilo e riprova.',
+  confirmEmailSent: 'Ti abbiamo inviato un nuovo link. Aprilo e riprova.',
+  resendConfirmEmail: 'Invia di nuovo il link',
+  error_draft_changed:
+    'Questo menu è stato modificato su un altro dispositivo. Vedi la versione più recente: ripeti la modifica.',
+  error_forbidden: 'Questa richiesta non è consentita. Ricarica la pagina e riprova.',
+  error_bot_detected: 'Non siamo riusciti a verificare che tu sia una persona. Ricarica la pagina e riprova.',
   error_default: 'Qualcosa è andato storto. Riprova.',
 };

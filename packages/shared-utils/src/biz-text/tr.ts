@@ -200,5 +200,12 @@ export const tr: Translation = {
   error_invalid_pdf: 'Bu PDF açılamadı. Hasarlı veya parola korumalı olabilir.',
   error_pdf_too_long: 'En fazla {limit} sayfalık bir PDF kullanın veya daha küçük dosyalara bölün.',
   error_pdf_too_large: 'PDF çok büyük. En fazla {limit} MB olan bir dosya kullanın.',
+  error_email_not_verified: 'Önce e-posta adresini doğrula. Sana bir bağlantı gönderdik: aç ve tekrar dene.',
+  confirmEmailNeeded: 'Önce e-posta adresini doğrula: bağlantıyı kendine gönder, aç ve tekrar dene.',
+  confirmEmailSent: 'Sana yeni bir bağlantı gönderdik. Aç ve tekrar dene.',
+  resendConfirmEmail: 'Bağlantıyı tekrar gönder',
+  error_draft_changed: 'Bu menü başka bir cihazda değiştirildi. En yeni sürüm gösteriliyor: değişikliğini tekrar yap.',
+  error_forbidden: 'Bu isteğe izin verilmiyor. Sayfayı yenile ve tekrar dene.',
+  error_bot_detected: 'Bir insan olduğunu doğrulayamadık. Sayfayı yenile ve tekrar dene.',
   error_default: 'Bir sorun oluştu. Lütfen tekrar deneyin.',
 };

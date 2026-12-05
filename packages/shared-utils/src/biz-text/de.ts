@@ -207,5 +207,15 @@ export const de: Translation = {
     'Dieses PDF lässt sich nicht öffnen. Es ist vielleicht beschädigt oder mit einem Passwort geschützt.',
   error_pdf_too_long: 'Verwende ein PDF mit höchstens {limit} Seiten oder teile es in kleinere Dateien auf.',
   error_pdf_too_large: 'Das PDF ist zu groß. Verwende eines mit höchstens {limit} MB.',
+  error_email_not_verified:
+    'Bestätige zuerst deine E-Mail-Adresse. Wir haben dir einen Link geschickt: Öffne ihn und versuch es dann erneut.',
+  confirmEmailNeeded:
+    'Bestätige zuerst deine E-Mail-Adresse: Schick dir den Link, öffne ihn und versuch es dann erneut.',
+  confirmEmailSent: 'Wir haben dir einen neuen Link geschickt. Öffne ihn und versuch es dann erneut.',
+  resendConfirmEmail: 'Link erneut senden',
+  error_draft_changed:
+    'Diese Speisekarte wurde auf einem anderen Gerät geändert. Du siehst jetzt die neueste Fassung: Nimm deine Änderung bitte noch einmal vor.',
+  error_forbidden: 'Diese Anfrage ist nicht erlaubt. Lade die Seite neu und versuch es noch einmal.',
+  error_bot_detected: 'Wir konnten nicht prüfen, ob du ein Mensch bist. Lade die Seite neu und versuch es noch einmal.',
   error_default: 'Etwas ist schiefgelaufen. Bitte versuch es erneut.',
 };

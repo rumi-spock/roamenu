@@ -33,6 +33,8 @@ export { InvalidRestaurantError };
 
 export class RestaurantLimitError extends Error {}
 export class MenuLimitError extends Error {}
+/** The draft changed since the copy the save was based on (another device saved first). */
+export class DraftChangedError extends Error {}
 export class SubscriptionRequiredError extends Error {}
 export class LanguageLimitError extends Error {
   constructor(readonly limit: number) {
@@ -47,6 +49,8 @@ type PublishedContent = Omit<PublishedMenu, "id" | "name">;
 export type UploadSession = { id: string; pages: number; startedAt: string };
 type StoredMenu = RestaurantMenu & {
   draft: MenuDraft;
+  /** Counts every change to the draft (draft_version), so saves based on an older copy can be refused. */
+  draftVersion: number;
   published: PublishedContent | null;
   uploadEntries: string[];
   uploadSession: UploadSession | null;
@@ -318,7 +322,7 @@ export async function createMenu(restaurantId: string, input: unknown): Promise<
   if (!databaseUrl) {
     const existing = memoryMenus(restaurantId);
     if (existing.length >= restaurantLimits.menusPerRestaurant) throw new MenuLimitError("Menu limit reached.");
-    const menu: StoredMenu = { id, restaurantId, name, position: existing.length, updatedAt: new Date().toISOString(), draft: emptyDraft, published: null, uploadEntries: [], uploadSession: null };
+    const menu: StoredMenu = { id, restaurantId, name, position: existing.length, updatedAt: new Date().toISOString(), draft: emptyDraft, draftVersion: 1, published: null, uploadEntries: [], uploadSession: null };
     memory.menus.set(id, menu);
     return publicMenu(menu);
   }
@@ -416,39 +420,53 @@ export async function deleteMenu(restaurantId: string, menuId: string): Promise<
   });
 }
 
+/** A draft as the owner pages and apps see it: `draftVersion` goes back with the next save. */
+export type MenuDraftResult = { menu: RestaurantMenu; draft: MenuDraft; draftVersion: number };
+
 /** The menu and its draft, or null when it isn't one of the restaurant's. */
-export async function getMenuDraft(restaurantId: string, menuId: string): Promise<{ menu: RestaurantMenu; draft: MenuDraft } | null> {
+export async function getMenuDraft(restaurantId: string, menuId: string): Promise<MenuDraftResult | null> {
   const databaseUrl = getDatabaseUrl();
   if (!databaseUrl) {
     const menu = memory.menus.get(menuId);
-    return menu && menu.restaurantId === restaurantId ? { menu: publicMenu(menu), draft: menu.draft } : null;
+    return menu && menu.restaurantId === restaurantId ? { menu: publicMenu(menu), draft: menu.draft, draftVersion: menu.draftVersion } : null;
   }
   const rows = await getDatabaseClient(databaseUrl)`
-    SELECT menu_id, restaurant_id, name, position, updated_at, draft FROM restaurant_menus
+    SELECT menu_id, restaurant_id, name, position, updated_at, draft, draft_version FROM restaurant_menus
     WHERE menu_id = ${menuId} AND restaurant_id = ${restaurantId}
-  ` as Array<MenuRow & { draft: unknown }>;
+  ` as Array<MenuRow & { draft: unknown; draft_version: number }>;
   const row = rows[0];
-  return row ? { menu: menuFromRow(row), draft: normaliseMenuDraft(row.draft) } : null;
+  return row ? { menu: menuFromRow(row), draft: normaliseMenuDraft(row.draft), draftVersion: row.draft_version } : null;
 }
 
-/** Replaces the draft, throwing InvalidMenuError when it is unusable. Returns null when the menu isn't one of the restaurant's. */
-export async function saveMenuDraft(restaurantId: string, menuId: string, input: unknown): Promise<{ menu: RestaurantMenu; draft: MenuDraft } | null> {
+/**
+ * Replaces the draft, throwing InvalidMenuError when it is unusable. Returns null when the menu isn't one
+ * of the restaurant's. With `baseVersion` (the draftVersion the edit started from), throws
+ * DraftChangedError when the draft has changed since, instead of overwriting someone else's changes.
+ * Without it (app builds from before versions), the save always wins, as before.
+ */
+export async function saveMenuDraft(restaurantId: string, menuId: string, input: unknown, baseVersion: number | null = null): Promise<MenuDraftResult | null> {
   const draft = normaliseMenuDraft(input);
   const databaseUrl = getDatabaseUrl();
   if (!databaseUrl) {
     const menu = memory.menus.get(menuId);
     if (!menu || menu.restaurantId !== restaurantId) return null;
-    const updated = { ...menu, draft, updatedAt: new Date().toISOString() };
+    if (baseVersion !== null && baseVersion !== menu.draftVersion) throw new DraftChangedError("The menu changed on another device.");
+    const updated = { ...menu, draft, draftVersion: menu.draftVersion + 1, updatedAt: new Date().toISOString() };
     memory.menus.set(menuId, updated);
-    return { menu: publicMenu(updated), draft };
+    return { menu: publicMenu(updated), draft, draftVersion: updated.draftVersion };
   }
   const sql = getDatabaseClient(databaseUrl);
+  // The version check is part of the UPDATE, so two saves racing from the same version can't both win.
   const rows = await sql`
-    UPDATE restaurant_menus SET draft = ${toJsonParameter(sql, draft)}, updated_at = NOW()
+    UPDATE restaurant_menus SET draft = ${toJsonParameter(sql, draft)}, draft_version = draft_version + 1, updated_at = NOW()
     WHERE menu_id = ${menuId} AND restaurant_id = ${restaurantId}
-    RETURNING menu_id, restaurant_id, name, position, updated_at
-  ` as MenuRow[];
-  return rows[0] ? { menu: menuFromRow(rows[0]), draft } : null;
+      AND (${baseVersion}::integer IS NULL OR draft_version = ${baseVersion}::integer)
+    RETURNING menu_id, restaurant_id, name, position, updated_at, draft_version
+  ` as Array<MenuRow & { draft_version: number }>;
+  const row = rows[0];
+  if (row) return { menu: menuFromRow(row), draft, draftVersion: row.draft_version };
+  if (baseVersion !== null && (await getMenuDraft(restaurantId, menuId))) throw new DraftChangedError("The menu changed on another device.");
+  return null;
 }
 
 function readPublishedContent(value: unknown): PublishedContent | null {
@@ -578,25 +596,25 @@ export async function saveScannedDraft(
   draftInput: MenuDraft,
   uploadEntries: string[],
   uploadSession: UploadSession,
-): Promise<{ menu: RestaurantMenu; draft: MenuDraft } | null> {
+): Promise<MenuDraftResult | null> {
   const draft = normaliseMenuDraft(draftInput);
   const databaseUrl = getDatabaseUrl();
   if (!databaseUrl) {
     const menu = memory.menus.get(menuId);
     if (!menu || menu.restaurantId !== restaurantId) return null;
-    const updated = { ...menu, draft, uploadEntries, uploadSession, updatedAt: new Date().toISOString() };
+    const updated = { ...menu, draft, draftVersion: menu.draftVersion + 1, uploadEntries, uploadSession, updatedAt: new Date().toISOString() };
     memory.menus.set(menuId, updated);
-    return { menu: publicMenu(updated), draft };
+    return { menu: publicMenu(updated), draft, draftVersion: updated.draftVersion };
   }
   const sql = getDatabaseClient(databaseUrl);
   const rows = await sql`
     UPDATE restaurant_menus
     SET draft = ${toJsonParameter(sql, draft)}, upload_entries = ${toJsonParameter(sql, uploadEntries)},
-        upload_session = ${toJsonParameter(sql, uploadSession)}, updated_at = NOW()
+        upload_session = ${toJsonParameter(sql, uploadSession)}, draft_version = draft_version + 1, updated_at = NOW()
     WHERE menu_id = ${menuId} AND restaurant_id = ${restaurantId}
-    RETURNING menu_id, restaurant_id, name, position, updated_at
-  ` as MenuRow[];
-  return rows[0] ? { menu: menuFromRow(rows[0]), draft } : null;
+    RETURNING menu_id, restaurant_id, name, position, updated_at, draft_version
+  ` as Array<MenuRow & { draft_version: number }>;
+  return rows[0] ? { menu: menuFromRow(rows[0]), draft, draftVersion: rows[0].draft_version } : null;
 }
 
 /** After a sync translated them, the upload's entries cost edits like any other change. */

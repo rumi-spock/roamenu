@@ -199,5 +199,12 @@ export const et: Translation = {
   error_invalid_pdf: 'Seda PDF-i ei õnnestunud avada. See võib olla vigane või parooliga kaitstud.',
   error_pdf_too_long: 'Kasutage kuni {limit}-leheküljelist PDF-i või jagage see väiksemateks failideks.',
   error_pdf_too_large: 'PDF on liiga suur. Kasutage kuni {limit} MB faili.',
+  error_email_not_verified: 'Kinnitage esmalt oma e-posti aadress. Saatsime teile lingi: avage see ja proovige uuesti.',
+  confirmEmailNeeded: 'Kinnitage esmalt oma e-posti aadress: saatke endale link, avage see ja proovige uuesti.',
+  confirmEmailSent: 'Saatsime teile uue lingi. Avage see ja proovige uuesti.',
+  resendConfirmEmail: 'Saada link uuesti',
+  error_draft_changed: 'Seda menüüd muudeti teises seadmes. Näete uusimat versiooni: tehke oma muudatus uuesti.',
+  error_forbidden: 'See päring pole lubatud. Laadige leht uuesti ja proovige uuesti.',
+  error_bot_detected: 'Me ei saanud kontrollida, et olete inimene. Laadige leht uuesti ja proovige uuesti.',
   error_default: 'Midagi läks valesti. Proovige uuesti.',
 };

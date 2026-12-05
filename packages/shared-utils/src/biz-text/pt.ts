@@ -198,5 +198,13 @@ export const pt: Translation = {
   error_invalid_pdf: 'Não foi possível abrir este PDF. Pode estar danificado ou protegido por palavra-passe.',
   error_pdf_too_long: 'Use um PDF com até {limit} páginas ou divida-o em ficheiros mais pequenos.',
   error_pdf_too_large: 'O PDF é demasiado grande. Use um com até {limit} MB.',
+  error_email_not_verified: 'Confirme primeiro o seu email. Enviámos-lhe um link: abra-o e tente novamente.',
+  confirmEmailNeeded: 'Confirme primeiro o seu email: envie o link para si, abra-o e tente novamente.',
+  confirmEmailSent: 'Enviámos-lhe um novo link. Abra-o e tente novamente.',
+  resendConfirmEmail: 'Enviar o link novamente',
+  error_draft_changed:
+    'Este menu foi alterado noutro dispositivo. Vê a versão mais recente: faça a sua alteração novamente.',
+  error_forbidden: 'Este pedido não é permitido. Recarregue a página e tente novamente.',
+  error_bot_detected: 'Não conseguimos confirmar que é uma pessoa. Recarregue a página e tente novamente.',
   error_default: 'Algo correu mal. Tente novamente.',
 };

@@ -196,5 +196,12 @@ export const ko: Translation = {
   error_invalid_pdf: '이 PDF를 열 수 없습니다. 손상되었거나 비밀번호로 보호되어 있을 수 있습니다.',
   error_pdf_too_long: '{limit}페이지 이하의 PDF를 사용하거나 더 작은 파일로 나누세요.',
   error_pdf_too_large: 'PDF가 너무 큽니다. {limit}MB 이하의 파일을 사용하세요.',
+  error_email_not_verified: '먼저 이메일 주소를 확인하세요. 링크를 보내 드렸습니다. 링크를 연 다음 다시 시도하세요.',
+  confirmEmailNeeded: '먼저 이메일 주소를 확인하세요. 자신에게 링크를 보내고 연 다음 다시 시도하세요.',
+  confirmEmailSent: '새 링크를 보내 드렸습니다. 링크를 연 다음 다시 시도하세요.',
+  resendConfirmEmail: '링크 다시 보내기',
+  error_draft_changed: '이 메뉴가 다른 기기에서 변경되었습니다. 최신 버전이 표시됩니다. 변경 내용을 다시 적용하세요.',
+  error_forbidden: '이 요청은 허용되지 않습니다. 페이지를 새로고침한 다음 다시 시도하세요.',
+  error_bot_detected: '사람인지 확인할 수 없었습니다. 페이지를 새로고침한 다음 다시 시도하세요.',
   error_default: '문제가 발생했습니다. 다시 시도하세요.',
 };

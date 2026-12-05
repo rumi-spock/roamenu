@@ -196,5 +196,12 @@ export const da: Translation = {
   error_invalid_pdf: 'PDF’en kunne ikke åbnes. Den kan være beskadiget eller beskyttet med adgangskode.',
   error_pdf_too_long: 'Brug en PDF på højst {limit} sider, eller del den op i mindre filer.',
   error_pdf_too_large: 'PDF’en er for stor. Brug en på højst {limit} MB.',
+  error_email_not_verified: 'Bekræft først din e-mailadresse. Vi har sendt dig et link: åbn det, og prøv igen.',
+  confirmEmailNeeded: 'Bekræft først din e-mailadresse: send dig selv linket, åbn det, og prøv igen.',
+  confirmEmailSent: 'Vi har sendt dig et nyt link. Åbn det, og prøv igen.',
+  resendConfirmEmail: 'Send linket igen',
+  error_draft_changed: 'Denne menu blev ændret på en anden enhed. Den nyeste version vises: lav din ændring igen.',
+  error_forbidden: 'Denne anmodning er ikke tilladt. Genindlæs siden, og prøv igen.',
+  error_bot_detected: 'Vi kunne ikke bekræfte, at du er et menneske. Genindlæs siden, og prøv igen.',
   error_default: 'Noget gik galt. Prøv igen.',
 };

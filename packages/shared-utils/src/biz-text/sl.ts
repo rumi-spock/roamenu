@@ -199,5 +199,14 @@ export const sl: Translation = {
   error_invalid_pdf: 'Tega PDF-ja ni bilo mogoče odpreti. Morda je poškodovan ali zaščiten z geslom.',
   error_pdf_too_long: 'Uporabite PDF z največ {limit} stranmi ali ga razdelite na manjše datoteke.',
   error_pdf_too_large: 'PDF je prevelik. Uporabite datoteko z največ {limit} MB.',
+  error_email_not_verified:
+    'Najprej potrdite svoj e-poštni naslov. Poslali smo vam povezavo: odprite jo in poskusite znova.',
+  confirmEmailNeeded: 'Najprej potrdite svoj e-poštni naslov: pošljite si povezavo, jo odprite in poskusite znova.',
+  confirmEmailSent: 'Poslali smo vam novo povezavo. Odprite jo in poskusite znova.',
+  resendConfirmEmail: 'Znova pošlji povezavo',
+  error_draft_changed:
+    'Ta jedilnik je bil spremenjen v drugi napravi. Prikazana je najnovejša različica: spremembo naredite znova.',
+  error_forbidden: 'Ta zahteva ni dovoljena. Znova naložite stran in poskusite znova.',
+  error_bot_detected: 'Nismo mogli preveriti, ali ste oseba. Znova naložite stran in poskusite znova.',
   error_default: 'Prišlo je do napake. Poskusite znova.',
 };

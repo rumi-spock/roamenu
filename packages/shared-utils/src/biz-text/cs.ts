@@ -197,5 +197,13 @@ export const cs: Translation = {
   error_invalid_pdf: 'Toto PDF se nepodařilo otevřít. Může být poškozené nebo chráněné heslem.',
   error_pdf_too_long: 'Použijte PDF s nejvýše {limit} stranami, nebo ho rozdělte na menší soubory.',
   error_pdf_too_large: 'PDF je příliš velké. Použijte soubor o velikosti nejvýše {limit} MB.',
+  error_email_not_verified:
+    'Nejdřív potvrďte svou e-mailovou adresu. Poslali jsme vám odkaz: otevřete ho a zkuste to znovu.',
+  confirmEmailNeeded: 'Nejdřív potvrďte svou e-mailovou adresu: pošlete si odkaz, otevřete ho a zkuste to znovu.',
+  confirmEmailSent: 'Poslali jsme vám nový odkaz. Otevřete ho a zkuste to znovu.',
+  resendConfirmEmail: 'Poslat odkaz znovu',
+  error_draft_changed: 'Toto menu se změnilo na jiném zařízení. Zobrazuje se nejnovější verze: proveďte změnu znovu.',
+  error_forbidden: 'Tento požadavek není povolen. Obnovte stránku a zkuste to znovu.',
+  error_bot_detected: 'Nepodařilo se ověřit, že jste člověk. Obnovte stránku a zkuste to znovu.',
   error_default: 'Něco se pokazilo. Zkuste to znovu.',
 };

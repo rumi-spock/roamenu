@@ -203,5 +203,15 @@ export const nl: Translation = {
   error_invalid_pdf: 'Deze pdf kan niet worden geopend. Misschien is hij beschadigd of met een wachtwoord beveiligd.',
   error_pdf_too_long: 'Gebruik een pdf van maximaal {limit} pagina’s, of splits hem in kleinere bestanden.',
   error_pdf_too_large: 'De pdf is te groot. Gebruik er een van maximaal {limit} MB.',
+  error_email_not_verified:
+    'Bevestig eerst je e-mailadres. We hebben je een link gestuurd: open die en probeer het opnieuw.',
+  confirmEmailNeeded: 'Bevestig eerst je e-mailadres: stuur jezelf de link, open die en probeer het opnieuw.',
+  confirmEmailSent: 'We hebben je een nieuwe link gestuurd. Open die en probeer het opnieuw.',
+  resendConfirmEmail: 'Link opnieuw sturen',
+  error_draft_changed:
+    'Deze menukaart is op een ander apparaat gewijzigd. Je ziet nu de nieuwste versie: voer je wijziging opnieuw uit.',
+  error_forbidden: 'Dit verzoek is niet toegestaan. Laad de pagina opnieuw en probeer het nog eens.',
+  error_bot_detected:
+    'We konden niet vaststellen dat je een persoon bent. Laad de pagina opnieuw en probeer het nog eens.',
   error_default: 'Er is iets misgegaan. Probeer het opnieuw.',
 };

@@ -14,6 +14,8 @@ type PasswordAccount = {
   userId: string;
   email: string;
   passwordHash: string;
+  /** When the owner confirmed the email (email-verification.ts), or null. */
+  emailVerifiedAt?: string | null;
 };
 
 const memoryAccounts = new Map<string, PasswordAccount>();
@@ -100,6 +102,39 @@ export async function findPasswordAccount(email: string): Promise<PasswordAccoun
   `;
   const row = rows[0];
   return row ? { userId: row.user_id, email: row.email, passwordHash: row.password_hash } : null;
+}
+
+/** The password account of a user, or null (Google, Apple and mock users have none). */
+export async function findPasswordAccountByUserId(userId: string): Promise<{ userId: string; email: string; emailVerified: boolean } | null> {
+  const databaseUrl = getDatabaseUrl();
+  if (!databaseUrl) {
+    for (const account of memoryAccounts.values()) {
+      if (account.userId === userId) return { userId, email: account.email, emailVerified: Boolean(account.emailVerifiedAt) };
+    }
+    return null;
+  }
+  const rows = await getDatabaseClient(databaseUrl)<Array<{ user_id: string; email: string; email_verified_at: Date | null }>>`
+    SELECT user_id, email, email_verified_at FROM password_accounts WHERE user_id = ${userId} LIMIT 1
+  `;
+  const row = rows[0];
+  return row ? { userId: row.user_id, email: row.email, emailVerified: row.email_verified_at !== null } : null;
+}
+
+/** Records that the account's owner proved they read its email (a confirmation or reset link). */
+export async function markEmailVerified(userId: string, transaction: DatabaseTransaction | null): Promise<boolean> {
+  if (transaction) {
+    const rows = await transaction`
+      UPDATE password_accounts SET email_verified_at = COALESCE(email_verified_at, NOW()) WHERE user_id = ${userId} RETURNING user_id
+    `;
+    return rows.length > 0;
+  }
+  for (const [email, account] of memoryAccounts) {
+    if (account.userId === userId) {
+      memoryAccounts.set(email, { ...account, emailVerifiedAt: account.emailVerifiedAt ?? new Date().toISOString() });
+      return true;
+    }
+  }
+  return false;
 }
 
 /** Replaces an account's password hash (password reset). Returns false when the account no longer exists. */

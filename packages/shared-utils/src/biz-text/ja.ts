@@ -197,5 +197,14 @@ export const ja: Translation = {
   error_invalid_pdf: 'このPDFを開けませんでした。破損しているか、パスワードで保護されている可能性があります。',
   error_pdf_too_long: '{limit}ページ以内のPDFを使うか、小さなファイルに分けてください。',
   error_pdf_too_large: 'PDFが大きすぎます。{limit} MB以内のファイルを使ってください。',
+  error_email_not_verified:
+    '先にメールアドレスを確認してください。リンクをお送りしました。開いてからもう一度お試しください。',
+  confirmEmailNeeded: '先にメールアドレスを確認してください。リンクを自分宛てに送信して開き、もう一度お試しください。',
+  confirmEmailSent: '新しいリンクをお送りしました。開いてからもう一度お試しください。',
+  resendConfirmEmail: 'リンクを再送信',
+  error_draft_changed:
+    'このメニューは別の端末で変更されました。最新の版を表示しています。変更をもう一度行ってください。',
+  error_forbidden: 'このリクエストは許可されていません。ページを再読み込みしてもう一度お試しください。',
+  error_bot_detected: '人間であることを確認できませんでした。ページを再読み込みしてもう一度お試しください。',
   error_default: '問題が発生しました。もう一度お試しください。',
 };

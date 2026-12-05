@@ -199,5 +199,13 @@ export const pl: Translation = {
   error_invalid_pdf: 'Nie udało się otworzyć tego PDF. Może być uszkodzony lub chroniony hasłem.',
   error_pdf_too_long: 'Użyj PDF-a mającego najwyżej {limit} stron albo podziel go na mniejsze pliki.',
   error_pdf_too_large: 'PDF jest za duży. Użyj pliku o rozmiarze najwyżej {limit} MB.',
+  error_email_not_verified: 'Najpierw potwierdź swój adres e-mail. Wysłaliśmy Ci link: otwórz go i spróbuj ponownie.',
+  confirmEmailNeeded: 'Najpierw potwierdź swój adres e-mail: wyślij sobie link, otwórz go i spróbuj ponownie.',
+  confirmEmailSent: 'Wysłaliśmy Ci nowy link. Otwórz go i spróbuj ponownie.',
+  resendConfirmEmail: 'Wyślij link ponownie',
+  error_draft_changed:
+    'To menu zostało zmienione na innym urządzeniu. Widzisz najnowszą wersję: wprowadź zmianę ponownie.',
+  error_forbidden: 'To żądanie jest niedozwolone. Odśwież stronę i spróbuj ponownie.',
+  error_bot_detected: 'Nie udało się sprawdzić, czy jesteś człowiekiem. Odśwież stronę i spróbuj ponownie.',
   error_default: 'Coś poszło nie tak. Spróbuj ponownie.',
 };

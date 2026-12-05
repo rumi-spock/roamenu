@@ -198,5 +198,14 @@ export const fi: Translation = {
   error_invalid_pdf: 'PDF-tiedostoa ei voitu avata. Se voi olla vioittunut tai salasanasuojattu.',
   error_pdf_too_long: 'Käytä enintään {limit} sivun PDF-tiedostoa tai jaa se pienempiin tiedostoihin.',
   error_pdf_too_large: 'PDF on liian suuri. Käytä enintään {limit} Mt:n tiedostoa.',
+  error_email_not_verified:
+    'Vahvista ensin sähköpostiosoitteesi. Lähetimme sinulle linkin: avaa se ja yritä uudelleen.',
+  confirmEmailNeeded: 'Vahvista ensin sähköpostiosoitteesi: lähetä linkki itsellesi, avaa se ja yritä uudelleen.',
+  confirmEmailSent: 'Lähetimme sinulle uuden linkin. Avaa se ja yritä uudelleen.',
+  resendConfirmEmail: 'Lähetä linkki uudelleen',
+  error_draft_changed:
+    'Tätä ruokalistaa muutettiin toisella laitteella. Näet uusimman version: tee muutoksesi uudelleen.',
+  error_forbidden: 'Tätä pyyntöä ei sallita. Lataa sivu uudelleen ja yritä uudelleen.',
+  error_bot_detected: 'Emme voineet varmistaa, että olet ihminen. Lataa sivu uudelleen ja yritä uudelleen.',
   error_default: 'Jokin meni vikaan. Yritä uudelleen.',
 };

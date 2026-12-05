@@ -201,5 +201,14 @@ export const fr: Translation = {
   error_invalid_pdf: 'Impossible d’ouvrir ce PDF. Il est peut-être endommagé ou protégé par un mot de passe.',
   error_pdf_too_long: 'Utilisez un PDF de {limit} pages maximum, ou divisez-le en fichiers plus petits.',
   error_pdf_too_large: 'Le PDF est trop volumineux. Utilisez-en un de {limit} Mo maximum.',
+  error_email_not_verified:
+    'Confirmez d’abord votre adresse e-mail. Nous vous avons envoyé un lien : ouvrez-le, puis réessayez.',
+  confirmEmailNeeded: 'Confirmez d’abord votre adresse e-mail : envoyez-vous le lien, ouvrez-le, puis réessayez.',
+  confirmEmailSent: 'Nous vous avons envoyé un nouveau lien. Ouvrez-le, puis réessayez.',
+  resendConfirmEmail: 'Renvoyer le lien',
+  error_draft_changed:
+    'Cette carte a été modifiée sur un autre appareil. La version la plus récente s’affiche : refaites votre modification.',
+  error_forbidden: 'Cette demande n’est pas autorisée. Rechargez la page et réessayez.',
+  error_bot_detected: 'Nous n’avons pas pu vérifier que vous êtes une personne. Rechargez la page et réessayez.',
   error_default: 'Une erreur s’est produite. Réessayez.',
 };

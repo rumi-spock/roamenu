@@ -199,5 +199,12 @@ export const sv: Translation = {
   error_invalid_pdf: 'Pdf:en kunde inte öppnas. Den kan vara skadad eller lösenordsskyddad.',
   error_pdf_too_long: 'Använd en pdf på högst {limit} sidor, eller dela upp den i mindre filer.',
   error_pdf_too_large: 'Pdf:en är för stor. Använd en på högst {limit} MB.',
+  error_email_not_verified: 'Bekräfta din e-postadress först. Vi har mejlat dig en länk: öppna den och försök igen.',
+  confirmEmailNeeded: 'Bekräfta din e-postadress först: skicka länken till dig själv, öppna den och försök igen.',
+  confirmEmailSent: 'Vi har mejlat dig en ny länk. Öppna den och försök igen.',
+  resendConfirmEmail: 'Skicka länken igen',
+  error_draft_changed: 'Den här menyn ändrades på en annan enhet. Den senaste versionen visas: gör din ändring igen.',
+  error_forbidden: 'Den här begäran är inte tillåten. Ladda om sidan och försök igen.',
+  error_bot_detected: 'Vi kunde inte kontrollera att du är en människa. Ladda om sidan och försök igen.',
   error_default: 'Något gick fel. Försök igen.',
 };

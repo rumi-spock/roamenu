@@ -201,5 +201,13 @@ export const lv: Translation = {
   error_invalid_pdf: 'Šo PDF neizdevās atvērt. Tas var būt bojāts vai aizsargāts ar paroli.',
   error_pdf_too_long: 'Izmantojiet PDF ar ne vairāk kā {limit} lapām vai sadaliet to mazākos failos.',
   error_pdf_too_large: 'PDF ir pārāk liels. Izmantojiet failu līdz {limit} MB.',
+  error_email_not_verified:
+    'Vispirms apstipriniet savu e-pasta adresi. Mēs jums nosūtījām saiti: atveriet to un mēģiniet vēlreiz.',
+  confirmEmailNeeded: 'Vispirms apstipriniet savu e-pasta adresi: nosūtiet sev saiti, atveriet to un mēģiniet vēlreiz.',
+  confirmEmailSent: 'Mēs jums nosūtījām jaunu saiti. Atveriet to un mēģiniet vēlreiz.',
+  resendConfirmEmail: 'Sūtīt saiti vēlreiz',
+  error_draft_changed: 'Šī ēdienkarte tika mainīta citā ierīcē. Redzama jaunākā versija: veiciet izmaiņas vēlreiz.',
+  error_forbidden: 'Šis pieprasījums nav atļauts. Pārlādējiet lapu un mēģiniet vēlreiz.',
+  error_bot_detected: 'Mēs nevarējām pārbaudīt, ka esat cilvēks. Pārlādējiet lapu un mēģiniet vēlreiz.',
   error_default: 'Kaut kas nogāja greizi. Mēģiniet vēlreiz.',
 };

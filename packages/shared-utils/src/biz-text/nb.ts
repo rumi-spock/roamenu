@@ -196,5 +196,13 @@ export const nb: Translation = {
   error_invalid_pdf: 'PDF-en kunne ikke åpnes. Den kan være skadet eller passordbeskyttet.',
   error_pdf_too_long: 'Bruk en PDF på opptil {limit} sider, eller del den opp i mindre filer.',
   error_pdf_too_large: 'PDF-en er for stor. Bruk en på opptil {limit} MB.',
+  error_email_not_verified: 'Bekreft e-postadressen din først. Vi har sendt deg en lenke: åpne den og prøv igjen.',
+  confirmEmailNeeded: 'Bekreft e-postadressen din først: send deg selv lenken, åpne den og prøv igjen.',
+  confirmEmailSent: 'Vi har sendt deg en ny lenke. Åpne den og prøv igjen.',
+  resendConfirmEmail: 'Send lenken på nytt',
+  error_draft_changed:
+    'Denne menyen ble endret på en annen enhet. Den nyeste versjonen vises: gjør endringen din på nytt.',
+  error_forbidden: 'Denne forespørselen er ikke tillatt. Last inn siden på nytt og prøv igjen.',
+  error_bot_detected: 'Vi kunne ikke bekrefte at du er et menneske. Last inn siden på nytt og prøv igjen.',
   error_default: 'Noe gikk galt. Prøv igjen.',
 };

@@ -200,6 +200,13 @@ export const en = {
   error_invalid_pdf: 'Couldn’t open this PDF. It may be damaged or password-protected.',
   error_pdf_too_long: 'Use a PDF of up to {limit} pages, or split it into smaller files.',
   error_pdf_too_large: 'The PDF is too large. Use one of up to {limit} MB.',
+  error_email_not_verified: 'Confirm your email address first. We’ve emailed you a link: open it, then try again.',
+  confirmEmailNeeded: 'Confirm your email address first: send yourself the link, open it, then try again.',
+  confirmEmailSent: 'We’ve emailed you a new link. Open it, then try again.',
+  resendConfirmEmail: 'Send the link again',
+  error_draft_changed: 'This menu was changed on another device. The latest version is shown: make your change again.',
+  error_forbidden: 'This request isn’t allowed. Reload the page and try again.',
+  error_bot_detected: 'We couldn’t check that you’re a person. Reload the page and try again.',
   error_default: 'Something went wrong. Please try again.',
 };
 

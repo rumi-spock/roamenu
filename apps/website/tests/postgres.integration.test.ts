@@ -29,10 +29,15 @@ import {
   reorderMenus,
   RestaurantLimitError,
   saveMenuDraft,
+  DraftChangedError,
   SubscriptionRequiredError,
   updateRestaurant,
 } from "../src/services/restaurant-store";
 import { getUserProfile, saveUserProfile } from "../src/services/user-profile-store";
+import { confirmEmailWithToken, createEmailVerificationToken, deleteExpiredEmailVerificationTokens, isEmailVerified } from "../src/services/email-verification";
+import { deleteOldRestaurantChanges, listRestaurantChanges, recordRestaurantChange } from "../src/services/restaurant-changes";
+import { createWebSession, deleteExpiredWebSessions, deleteWebSession, getWebSession } from "../src/services/web-session";
+import { revokeUserTokens } from "../src/services/token-revocation-store";
 
 // Runs only against an explicitly provided disposable database, such as the Postgres service in CI.
 const databaseUrl = process.env.ROAMENU_TEST_DATABASE_URL;
@@ -373,5 +378,64 @@ describe.skipIf(!databaseUrl)("Postgres-backed stores", () => {
     expect(await lapsedOwners(60, now + 91 * 86_400_000)).toContain(userId);
     await expect(deleteRestaurantsOwnedBy([userId])).resolves.toBe(1);
     await expect(getRestaurantForMember(userId, restaurant.id)).resolves.toBeNull();
+  });
+
+  it("keeps web sessions until sign-out or revocation, and ends them with the account", async () => {
+    const userId = `google-${randomUUID()}`;
+    const first = await createWebSession(userId);
+    const second = await createWebSession(userId);
+    await expect(getWebSession(first.token)).resolves.toMatchObject({ userId });
+    await deleteWebSession(first.token);
+    await expect(getWebSession(first.token)).resolves.toBeNull();
+    await expect(getWebSession(second.token)).resolves.toMatchObject({ userId });
+    // Sessions started at or before a revocation end (the next second's start still works).
+    await getDatabaseClient(databaseUrl ?? "").begin((transaction) => revokeUserTokens(userId, Math.floor(Date.now() / 1000) + 1, transaction));
+    await expect(getWebSession(second.token)).resolves.toBeNull();
+    await expect(deleteExpiredWebSessions()).resolves.toBeGreaterThanOrEqual(0);
+    const third = await createWebSession(`google-${randomUUID()}`);
+    await deleteUserAccount(userId);
+    await expect(getWebSession(third.token)).resolves.not.toBeNull();
+  });
+
+  it("confirms a password account's email once, with the newest link", async () => {
+    const account = await createPasswordAccount(`verify-${randomUUID()}@example.com`, "a-long-password-123");
+    await expect(isEmailVerified(account.userId)).resolves.toBe(false);
+    const first = await createEmailVerificationToken(account.userId);
+    const second = await createEmailVerificationToken(account.userId);
+    await expect(confirmEmailWithToken(first!.token)).resolves.toBe(false);
+    await expect(confirmEmailWithToken(second!.token)).resolves.toBe(true);
+    await expect(confirmEmailWithToken(second!.token)).resolves.toBe(false);
+    await expect(isEmailVerified(account.userId)).resolves.toBe(true);
+    await expect(createEmailVerificationToken(account.userId)).resolves.toBeNull();
+    await expect(deleteExpiredEmailVerificationTokens()).resolves.toBeGreaterThanOrEqual(0);
+    // A password reset confirms the email too.
+    const other = await createPasswordAccount(`verify-${randomUUID()}@example.com`, "a-long-password-123");
+    const reset = await createPasswordResetToken(other.email);
+    await expect(resetPasswordWithToken(reset!.token, "another-long-password-456")).resolves.toBe(true);
+    await expect(isEmailVerified(other.userId)).resolves.toBe(true);
+  });
+
+  it("refuses a draft save based on an older version, even when saves race", async () => {
+    const userId = `google-${randomUUID()}`;
+    const { restaurant } = await createRestaurant(userId, { name: "Casa", sourceLanguage: "es" });
+    const menu = await createMenu(restaurant.id, { name: "Carta" });
+    const draft = (name: string) => ({ sections: [], items: [{ id: "dish-1", sectionId: null, number: null, priceMinor: 500, name, description: "", tags: [] }] });
+    await expect(getMenuDraft(restaurant.id, menu.id)).resolves.toMatchObject({ draftVersion: 1 });
+    const results = await Promise.allSettled([saveMenuDraft(restaurant.id, menu.id, draft("A"), 1), saveMenuDraft(restaurant.id, menu.id, draft("B"), 1)]);
+    expect(results.filter((result) => result.status === "fulfilled")).toHaveLength(1);
+    expect(results.filter((result) => result.status === "rejected" && result.reason instanceof DraftChangedError)).toHaveLength(1);
+    await expect(saveMenuDraft(restaurant.id, menu.id, draft("C"))).resolves.toMatchObject({ draftVersion: 3 });
+    await expect(saveMenuDraft(restaurant.id, "missing-menu", draft("D"), 3)).resolves.toBeNull();
+  });
+
+  it("records restaurant changes and drops them with the restaurant", async () => {
+    const userId = `google-${randomUUID()}`;
+    const { restaurant } = await createRestaurant(userId, { name: "Casa", sourceLanguage: "es" });
+    await recordRestaurantChange({ restaurantId: restaurant.id, userId, client: "web", action: "PUT /api/restaurants/x/menus/y/draft" });
+    await recordRestaurantChange({ restaurantId: restaurant.id, userId, client: "app", action: "POST /api/restaurants/x/menus" });
+    await expect(listRestaurantChanges(restaurant.id)).resolves.toMatchObject([{ client: "app" }, { client: "web" }]);
+    await expect(deleteOldRestaurantChanges()).resolves.toBeGreaterThanOrEqual(0);
+    await deleteRestaurant(restaurant.id);
+    await expect(listRestaurantChanges(restaurant.id)).resolves.toEqual([]);
   });
 });

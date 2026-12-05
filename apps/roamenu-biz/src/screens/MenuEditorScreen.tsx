@@ -7,7 +7,7 @@ import {
   type MenuTranslationStatus,
   type RestaurantMenu,
 } from '@roamenu/contracts';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { dietaryLabel } from '@roamenu/shared-utils/dietary-labels';
 import { Alert, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { colors, Icon } from '../brand';
@@ -61,6 +61,20 @@ export function MenuEditorScreen({ details, menuId, onChanged, onBack }: Props) 
   const [menuName, setMenuName] = useState<string | null>(null);
 
   const fail = (failure: ApiFailure) => setError(errorMessage(failure));
+  /** The draftVersion of the copy on screen; saves are queued so each starts from the previous one's. */
+  const draftVersion = useRef(0);
+  const saves = useRef<Promise<unknown>>(Promise.resolve());
+
+  const loadDraft = useCallback(async () => {
+    const result = await api.getDraft(restaurant.id, menuId);
+    if (!result.ok) {
+      fail(result);
+      return;
+    }
+    draftVersion.current = result.draftVersion;
+    setMenu(result.menu);
+    setDraft(result.draft);
+  }, [restaurant.id, menuId]);
 
   const loadStatus = useCallback(async () => {
     const result = await api.getTranslations(restaurant.id, menuId);
@@ -69,28 +83,29 @@ export function MenuEditorScreen({ details, menuId, onChanged, onBack }: Props) 
 
   useEffect(() => {
     void (async () => {
-      const result = await api.getDraft(restaurant.id, menuId);
-      if (!result.ok) {
-        fail(result);
-        return;
-      }
-      setMenu(result.menu);
-      setDraft(result.draft);
+      await loadDraft();
       await loadStatus();
     })();
-  }, [restaurant.id, menuId, loadStatus]);
+  }, [loadDraft, loadStatus]);
 
-  /** Shows the change at once and saves it; translations are only updated when the owner syncs. */
-  const commit = async (next: MenuDraft) => {
+  /**
+   * Shows the change at once and saves it; translations are only updated when the owner syncs. When the
+   * menu changed on another device (the website, another phone), the newer copy is loaded instead.
+   */
+  const commit = async (next: MenuDraft): Promise<boolean> => {
     const previous = draft;
     setDraft(next);
     setError('');
-    const result = await api.saveDraft(restaurant.id, menuId, next);
+    const save = saves.current.then(() => api.saveDraft(restaurant.id, menuId, next, draftVersion.current));
+    saves.current = save.catch(() => undefined);
+    const result = await save;
     if (!result.ok) {
-      setDraft(previous);
+      if (result.code === 'draft_changed') await loadDraft();
+      else setDraft(previous);
       fail(result);
       return false;
     }
+    draftVersion.current = result.draftVersion;
     void loadStatus();
     return true;
   };
@@ -110,6 +125,7 @@ export function MenuEditorScreen({ details, menuId, onChanged, onBack }: Props) 
       fail(result);
       return;
     }
+    draftVersion.current = result.draftVersion;
     setDraft(result.draft);
     onChanged();
     void loadStatus();
@@ -143,6 +159,7 @@ export function MenuEditorScreen({ details, menuId, onChanged, onBack }: Props) 
       fail(result);
       return;
     }
+    draftVersion.current = result.draftVersion;
     setDraft(result.draft);
     onChanged();
     void loadStatus();

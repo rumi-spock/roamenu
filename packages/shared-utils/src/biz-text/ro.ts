@@ -200,5 +200,14 @@ export const ro: Translation = {
   error_invalid_pdf: 'Nu am putut deschide acest PDF. Poate fi deteriorat sau protejat cu parolă.',
   error_pdf_too_long: 'Folosește un PDF de cel mult {limit} pagini sau împarte-l în fișiere mai mici.',
   error_pdf_too_large: 'PDF-ul este prea mare. Folosește unul de cel mult {limit} MB.',
+  error_email_not_verified:
+    'Confirmă mai întâi adresa de email. Ți-am trimis un link: deschide-l, apoi încearcă din nou.',
+  confirmEmailNeeded: 'Confirmă mai întâi adresa de email: trimite-ți linkul, deschide-l, apoi încearcă din nou.',
+  confirmEmailSent: 'Ți-am trimis un link nou. Deschide-l, apoi încearcă din nou.',
+  resendConfirmEmail: 'Trimite din nou linkul',
+  error_draft_changed:
+    'Acest meniu a fost modificat pe alt dispozitiv. Vezi cea mai nouă versiune: fă din nou modificarea.',
+  error_forbidden: 'Această cerere nu este permisă. Reîncarcă pagina și încearcă din nou.',
+  error_bot_detected: 'Nu am putut verifica faptul că ești o persoană. Reîncarcă pagina și încearcă din nou.',
   error_default: 'Ceva nu a funcționat. Încearcă din nou.',
 };

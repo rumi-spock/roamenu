@@ -1,3 +1,5 @@
+/* The small card pages opened from email links: /reset-password and /verify-email. */
+
 .page {
   min-height: 100vh;
   padding: 48px 20px 72px;

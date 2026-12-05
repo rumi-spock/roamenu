@@ -200,5 +200,13 @@ export const es: Translation = {
   error_invalid_pdf: 'No se pudo abrir este PDF. Puede estar dañado o protegido con contraseña.',
   error_pdf_too_long: 'Usa un PDF de hasta {limit} páginas o divídelo en archivos más pequeños.',
   error_pdf_too_large: 'El PDF es demasiado grande. Usa uno de hasta {limit} MB.',
+  error_email_not_verified: 'Primero confirma tu correo. Te hemos enviado un enlace: ábrelo y vuelve a intentarlo.',
+  confirmEmailNeeded: 'Primero confirma tu correo: envíate el enlace, ábrelo y vuelve a intentarlo.',
+  confirmEmailSent: 'Te hemos enviado un enlace nuevo. Ábrelo y vuelve a intentarlo.',
+  resendConfirmEmail: 'Enviar el enlace de nuevo',
+  error_draft_changed:
+    'Esta carta se ha cambiado en otro dispositivo. Ves la versión más reciente: vuelve a hacer tu cambio.',
+  error_forbidden: 'Esta acción no está permitida. Recarga la página e inténtalo de nuevo.',
+  error_bot_detected: 'No hemos podido comprobar que eres una persona. Recarga la página e inténtalo de nuevo.',
   error_default: 'Algo ha salido mal. Inténtalo de nuevo.',
 };

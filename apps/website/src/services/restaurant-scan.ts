@@ -107,7 +107,7 @@ type ScanOptions = {
   scanPage?: ScanPage;
 };
 
-export type ScanOutcome = { menu: RestaurantMenu; draft: MenuDraft; uploadId: string; pagesLeft: number; addedItems: number; usage: AccountUsage };
+export type ScanOutcome = { menu: RestaurantMenu; draft: MenuDraft; draftVersion: number; uploadId: string; pagesLeft: number; addedItems: number; usage: AccountUsage };
 
 /**
  * Scans one page into the menu's draft. Returns null when the menu isn't one of the restaurant's.
@@ -162,6 +162,7 @@ export async function scanMenuPage(options: ScanOptions): Promise<ScanOutcome | 
   return {
     menu: saved.menu,
     draft: saved.draft,
+    draftVersion: saved.draftVersion,
     uploadId: session.id,
     pagesLeft: restaurantLimits.pagesPerUpload - session.pages,
     addedItems: scan.items.length,
@@ -254,6 +255,7 @@ export async function scanPdfIntoMenu(options: PdfScanOptions): Promise<PdfScanO
     return {
       menu: saved.menu,
       draft: saved.draft,
+      draftVersion: saved.draftVersion,
       uploadId: "",
       pagesLeft: 0,
       addedItems: items,

@@ -5,6 +5,8 @@ The website serves the API under `/api`. Production is `https://roamenu.vercel.a
 ## Conventions
 
 - **Sign-in.** Routes marked 🔒 need `Authorization: Bearer <token>`. Tokens come from the sign-in routes, last 30 days, and stop working when the account is deleted.
+- **Website owner pages.** The restaurant routes and `/api/account/email-verification` also accept the website's sign-in cookie instead of a bearer token, but only on requests from the website's own pages: they must send `X-Roamenu-Client: web`, and `Origin` and `Sec-Fetch-Site` (when the browser sends them) must name this site. Otherwise the answer is `403 forbidden`. A request with an `Authorization` header is judged by that header alone. See [web-owner-pages.md](web-owner-pages.md).
+- **Caching.** API answers are sent with `Cache-Control: no-store` unless a route says otherwise.
 - **Errors** are JSON `{ "code": "...", "error": "..." }`. `code` is stable and the app translates it; `error` is an English fallback for logs. Some errors add fields, such as `limit` on `scan_limit_reached`.
 - **Browsers.** The native apps need no CORS. Browser origins must be listed in `CORS_ALLOWED_ORIGINS`. Every route answers `OPTIONS`.
 - **Prices** are `priceMinor`: the smallest currency unit (cents, pence), or whole units for currencies without decimals (yen, won). When the currency is unknown, it is 100 units per whole unit. Requests may still use the old name `priceInPence`.
@@ -24,6 +26,16 @@ All sign-in routes return `{ token, accessToken, profile }`. `accessToken` is th
 | `POST /api/mobile-auth/mock` | `{ displayName }` | Development only (`ROAMENU_MOCK_AUTH=1`); otherwise `404` |
 
 Rejected Google or Apple tokens return `provider_rejected`.
+
+## Email confirmation
+
+Password accounts confirm their email before they can add a restaurant. Google, Apple and mock accounts don't need to.
+
+| Route | Body | Notes |
+|---|---|---|
+| `GET /api/account/email-verification` 🔒 | | `{ verified }` |
+| `POST /api/account/email-verification` 🔒 | `{ language? }` | Emails a confirmation link in `language`: `{ verified: false, sent: true }`, or `{ verified: true }` when there is nothing to confirm. 5 per account an hour (`rate_limited`); `email_unavailable` when email isn't configured in production |
+| `POST /api/account/email-verification/confirm` | `{ token }` | Used by the `/verify-email` page that the email links to (`/verify-email?lang=xx#token=…`). Links work once, for 24 hours, and only the newest one works. A password reset also confirms the email. Error: `invalid_verification_link` |
 
 ## Profile 🔒
 
@@ -79,12 +91,12 @@ Failed scans don't count towards the user's limit.
 
 Used by the Roamenu Biz owner app; see [restaurants.md](restaurants.md). Types are in `packages/contracts/src/restaurant.ts`. A restaurant of another account answers `404 not_found`, as if it didn't exist.
 
-Routes marked ✎ change something, so they need a trial or subscription (`402 subscription_required`, with the account's `access`) and count toward the change limit. Reading and deleting a restaurant work without a subscription.
+Routes marked ✎ change something, so they need a trial or subscription (`402 subscription_required`, with the account's `access`) and count toward the change limit. Each change is recorded in the restaurant's change log (who, from the app or the website, the method and path, and when), kept for 180 days. Reading and deleting a restaurant work without a subscription.
 
 | Route | Body | Response |
 |---|---|---|
-| `GET /api/restaurants` | | `{ restaurants, access }` |
-| `POST /api/restaurants` ✎ | `{ name, sourceLanguage, currency?, guestLanguages? }` | `201 { restaurant, access }`. The account's first restaurant starts its one-month trial; an account gets one trial, ever. Without `guestLanguages`, every language the plan allows. One restaurant per account (`409 restaurant_limit_reached`) |
+| `GET /api/restaurants` | | `{ restaurants, access, emailVerified }`. `emailVerified` is false for a password account that hasn't confirmed its email |
+| `POST /api/restaurants` ✎ | `{ name, sourceLanguage, currency?, guestLanguages?, interfaceLanguage? }` | `201 { restaurant, access }`. The account's first restaurant starts its one-month trial; an account gets one trial, ever. Without `guestLanguages`, every language the plan allows. One restaurant per account (`409 restaurant_limit_reached`). A password account must confirm its email first: `403 email_not_verified`, with `emailSent: true` when a confirmation link was just emailed (in `interfaceLanguage`) |
 | `GET /api/restaurants/:id` | | `{ restaurant, menus, access, usage }`. `usage`: `{ periodEndsAt, uploadsUsed, uploadsLimit, editsUsed, editsLimit, languageChangesUsed, languageChangesLimit }` for the trial or billing month (from the store's last renewal) |
 | `PATCH /api/restaurants/:id` ✎ | any of `{ name, currency, guestLanguages }` | `{ restaurant }`. `sourceLanguage` can't change. More guest languages than the plan allows: `language_limit_reached` with `limit`. Each language added counts as a language change (2 a month; removing is free): `429 language_change_limit_reached` with `limit` and `remaining`. After a downgrade, guests, Sync and publishing use only the first languages the plan allows, until the owner chooses |
 | `DELETE /api/restaurants/:id` | | `{ success: true }`. Deletes its menus and drafts too |
@@ -93,9 +105,9 @@ Routes marked ✎ change something, so they need a trial or subscription (`402 s
 | `PUT /api/restaurants/:id/menus` ✎ | `{ menuIds }` | `{ menus }`. Sets the order; must list every menu once |
 | `PATCH /api/restaurants/:id/menus/:menuId` ✎ | `{ name }` | `{ menu }` |
 | `DELETE /api/restaurants/:id/menus/:menuId` ✎ | | `{ success: true }` |
-| `GET /api/restaurants/:id/menus/:menuId/draft` | | `{ menu, draft }` |
-| `PUT /api/restaurants/:id/menus/:menuId/draft` ✎ | `{ sections: [{ id, name }], items: [{ id, sectionId, number, priceMinor, name, description, tags, isSetMenu? }] }` | `{ menu, draft }`. The whole draft, in the restaurant's language and in display order. IDs (letters, digits, `-`, `_`; up to 64; not starting with `_`, which is reserved) must be unique across sections and items and stay the same across saves, because translations are stored by ID. Invalid: `invalid_menu`. At most 512 KB |
-| `POST /api/restaurants/:id/menus/:menuId/scan` ✎ | Multipart: `menu` (one page: JPEG, PNG or WebP; or a PDF), `uploadId?`, `mode?` (`replace` or `append`) | `{ menu, draft, uploadId, pagesLeft, addedItems, usage }`. Reads the page in the restaurant's own language into the draft: a new upload replaces the menu (or adds to it with `append`) and uses one upload (`429 scan_allowance_used`, with `limit`, when none are left). Send `uploadId` to add up to 10 pages to the same upload within an hour, for free (`409 upload_expired` after that). Failed scans give the upload back. A PDF (up to 10 pages and 4 MB) is a whole upload by itself: every page is scanned at once, `uploadId` is ignored, `pagesLeft` is 0, and the answer adds `failedPages` (page numbers that couldn't be read; when none could, the scan error is returned). Scan errors as in [Menu scanning](#menu-scanning-) |
+| `GET /api/restaurants/:id/menus/:menuId/draft` | | `{ menu, draft, draftVersion }`. `draftVersion` counts every change to the draft |
+| `PUT /api/restaurants/:id/menus/:menuId/draft` ✎ | `{ sections: [{ id, name }], items: [{ id, sectionId, number, priceMinor, name, description, tags, isSetMenu? }], baseVersion? }` | `{ menu, draft, draftVersion }`. `baseVersion` is the `draftVersion` the edit started from: if the draft changed since (another device saved, or a scan), the save is refused with `409 draft_changed` instead of overwriting it. Without `baseVersion` (older app builds) the save always wins. The whole draft, in the restaurant's language and in display order. IDs (letters, digits, `-`, `_`; up to 64; not starting with `_`, which is reserved) must be unique across sections and items and stay the same across saves, because translations are stored by ID. Invalid: `invalid_menu`. At most 512 KB |
+| `POST /api/restaurants/:id/menus/:menuId/scan` ✎ | Multipart: `menu` (one page: JPEG, PNG or WebP; or a PDF), `uploadId?`, `mode?` (`replace` or `append`) | `{ menu, draft, draftVersion, uploadId, pagesLeft, addedItems, usage }`. Reads the page in the restaurant's own language into the draft: a new upload replaces the menu (or adds to it with `append`) and uses one upload (`429 scan_allowance_used`, with `limit`, when none are left). Send `uploadId` to add up to 10 pages to the same upload within an hour, for free (`409 upload_expired` after that). Failed scans give the upload back. A PDF (up to 10 pages and 4 MB) is a whole upload by itself: every page is scanned at once, `uploadId` is ignored, `pagesLeft` is 0, and the answer adds `failedPages` (page numbers that couldn't be read; when none could, the scan error is returned). Scan errors as in [Menu scanning](#menu-scanning-) |
 | `POST /api/restaurants/:id/import` ✎ | Multipart: `menu` (a PDF, up to 10 pages and 4 MB), `name?` (the menu's name if the PDF holds one menu; the app sends the file name) | `{ menus, addedItems, failedPages, usage }`. Creates new menus from the PDF, one per menu it holds (food, drinks, a set menu…), as drafts to check. Uses one upload. When the restaurant has no room for them all, or the AI can't tell them apart, everything goes into one menu; `409 menu_limit_reached` when it has no room at all. Takes up to a few minutes |
 | `GET /api/restaurants/:id/menus/:menuId/translations` | | `{ languages, entries, toTranslate, editsNeeded, needsReview }`: every translation by entry ID (`_menu` for the menu name) and language, with `origin` (`ai` or `owner`) and `state` (`current`, `outdated`, or `needs_review` for the owner's own translation of older text) |
 | `PUT /api/restaurants/:id/menus/:menuId/translations/:entryId/:language` ✎ | `{ name, description?, pronunciation? }` | `{ translation }`. The owner's translation, which Sync never replaces. Saving it unchanged confirms one that needs review. Uses nothing |
@@ -165,6 +177,11 @@ Defined in `packages/contracts/src/api.ts`. The app's translations live in `apps
 | `invalid_pdf` | Roamenu Biz: not a PDF, or a damaged or password-protected one |
 | `pdf_too_long` | Roamenu Biz: more pages than one upload allows; includes `limit` and `pages` |
 | `pdf_too_large` | Roamenu Biz: the PDF is over the upload size limit; includes `limit` (in MB) |
+| `forbidden` | A request carried the website's sign-in cookie but didn't come from the website's own pages (see Conventions) |
+| `email_not_verified` | A password account tried to add a restaurant before confirming its email; includes `emailSent` |
+| `draft_changed` | A draft save was based on an older `draftVersion`; load the draft again |
+| `invalid_verification_link` | The email confirmation link is unknown, already used, replaced by a newer one, or expired |
+| `bot_detected` | Website sign-in: Vercel BotID judged the request to come from a bot |
 
 ## Rate limits
 

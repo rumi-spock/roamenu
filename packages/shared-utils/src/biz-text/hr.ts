@@ -199,5 +199,15 @@ export const hr: Translation = {
   error_invalid_pdf: 'Ovaj PDF nije moguće otvoriti. Možda je oštećen ili zaštićen lozinkom.',
   error_pdf_too_long: 'Upotrijebite PDF od najviše {limit} stranica ili ga podijelite na manje datoteke.',
   error_pdf_too_large: 'PDF je prevelik. Upotrijebite datoteku od najviše {limit} MB.',
+  error_email_not_verified:
+    'Najprije potvrdite svoju adresu e-pošte. Poslali smo vam poveznicu: otvorite je i pokušajte ponovno.',
+  confirmEmailNeeded:
+    'Najprije potvrdite svoju adresu e-pošte: pošaljite si poveznicu, otvorite je i pokušajte ponovno.',
+  confirmEmailSent: 'Poslali smo vam novu poveznicu. Otvorite je i pokušajte ponovno.',
+  resendConfirmEmail: 'Ponovno pošalji poveznicu',
+  error_draft_changed:
+    'Ovaj je jelovnik promijenjen na drugom uređaju. Prikazana je najnovija verzija: ponovite svoju izmjenu.',
+  error_forbidden: 'Ovaj zahtjev nije dopušten. Ponovno učitajte stranicu i pokušajte ponovno.',
+  error_bot_detected: 'Nismo mogli provjeriti jeste li osoba. Ponovno učitajte stranicu i pokušajte ponovno.',
   error_default: 'Nešto nije u redu. Pokušajte ponovno.',
 };

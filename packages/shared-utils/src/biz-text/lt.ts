@@ -199,5 +199,15 @@ export const lt: Translation = {
   error_invalid_pdf: 'Nepavyko atidaryti šio PDF. Jis gali būti sugadintas arba apsaugotas slaptažodžiu.',
   error_pdf_too_long: 'Naudokite PDF iki {limit} puslapių arba padalykite jį į mažesnius failus.',
   error_pdf_too_large: 'PDF per didelis. Naudokite iki {limit} MB failą.',
+  error_email_not_verified:
+    'Pirmiausia patvirtinkite el. paštą. Išsiuntėme jums nuorodą: atidarykite ją ir bandykite dar kartą.',
+  confirmEmailNeeded:
+    'Pirmiausia patvirtinkite el. paštą: atsisiųskite nuorodą, atidarykite ją ir bandykite dar kartą.',
+  confirmEmailSent: 'Išsiuntėme naują nuorodą. Atidarykite ją ir bandykite dar kartą.',
+  resendConfirmEmail: 'Siųsti nuorodą dar kartą',
+  error_draft_changed:
+    'Šis meniu buvo pakeistas kitame įrenginyje. Rodoma naujausia versija: atlikite pakeitimą dar kartą.',
+  error_forbidden: 'Ši užklausa neleidžiama. Iš naujo įkelkite puslapį ir bandykite dar kartą.',
+  error_bot_detected: 'Nepavyko patikrinti, kad esate žmogus. Iš naujo įkelkite puslapį ir bandykite dar kartą.',
   error_default: 'Kažkas nepavyko. Bandykite dar kartą.',
 };

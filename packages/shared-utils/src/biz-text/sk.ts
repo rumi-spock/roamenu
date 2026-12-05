@@ -199,5 +199,14 @@ export const sk: Translation = {
   error_invalid_pdf: 'Toto PDF sa nepodarilo otvoriť. Môže byť poškodené alebo chránené heslom.',
   error_pdf_too_long: 'Použite PDF s najviac {limit} stranami alebo ho rozdeľte na menšie súbory.',
   error_pdf_too_large: 'PDF je príliš veľké. Použite súbor s veľkosťou najviac {limit} MB.',
+  error_email_not_verified:
+    'Najprv potvrďte svoju e-mailovú adresu. Poslali sme vám odkaz: otvorte ho a skúste to znova.',
+  confirmEmailNeeded: 'Najprv potvrďte svoju e-mailovú adresu: pošlite si odkaz, otvorte ho a skúste to znova.',
+  confirmEmailSent: 'Poslali sme vám nový odkaz. Otvorte ho a skúste to znova.',
+  resendConfirmEmail: 'Poslať odkaz znova',
+  error_draft_changed:
+    'Toto menu sa zmenilo na inom zariadení. Zobrazuje sa najnovšia verzia: urobte svoju zmenu znova.',
+  error_forbidden: 'Táto požiadavka nie je povolená. Obnovte stránku a skúste to znova.',
+  error_bot_detected: 'Nepodarilo sa overiť, že ste človek. Obnovte stránku a skúste to znova.',
   error_default: 'Niečo sa pokazilo. Skúste to znova.',
 };
