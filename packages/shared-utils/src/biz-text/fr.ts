@@ -230,5 +230,10 @@ export const fr: Translation = {
     'Choisissez jusqu’à {pages} pages d’une même carte : elles comptent pour un seul import. Si la carte est un PDF, faites une capture d’écran de chaque page.',
   scanningPage: 'Lecture de la page {page} sur {pages}… cela peut prendre une minute.',
   scanAdded: '{count} plats ajoutés. Vérifiez-les, puis synchronisez les traductions.',
+  yourMenu: 'Votre carte',
+  chooseLanguage: 'Choisir une langue',
+  uploadMenuTitle: 'Importez votre carte',
+  uploadMenuHint:
+    'Photographiez votre carte ou choisissez des captures d’écran, jusqu’à 10 pages. Nous lisons les plats et les classons dans les catégories de votre carte ; vous pourrez tout modifier ensuite.',
   error_default: 'Une erreur s’est produite. Réessayez.',
 };

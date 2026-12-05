@@ -214,5 +214,9 @@ export const zhCN: Translation = {
   choosePhotosHint: '最多选择同一菜单的 {pages} 页：它们算作一次上传。如果菜单是 PDF，请为每一页截图。',
   scanningPage: '正在读取第 {page} 页，共 {pages} 页……可能需要一分钟。',
   scanAdded: '已添加 {count} 道菜。请检查后再同步翻译。',
+  yourMenu: '你的菜单',
+  chooseLanguage: '选择语言',
+  uploadMenuTitle: '上传你的菜单',
+  uploadMenuHint: '拍摄菜单或选择截图，最多 10 页。我们会读取菜品并按菜单的分类整理，之后你可以修改任何内容。',
   error_default: '出了点问题，请重试。',
 };

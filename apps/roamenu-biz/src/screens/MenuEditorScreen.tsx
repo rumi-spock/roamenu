@@ -44,6 +44,7 @@ import {
   styles,
 } from '../ui';
 import { DishEditor } from './DishEditor';
+import { HeadingEditor } from './HeadingEditor';
 
 type Props = { details: RestaurantDetails; menuId: string; onChanged: () => void; onBack: () => void };
 
@@ -57,7 +58,9 @@ export function MenuEditorScreen({ details, menuId, onChanged, onBack }: Props) 
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
   const [headingName, setHeadingName] = useState('');
-  const [renamingSection, setRenamingSection] = useState<MenuDraftSection | null>(null);
+  const [editingSection, setEditingSection] = useState<MenuDraftSection | null>(null);
+  /** Older restaurants can have several menus, each with a name; a restaurant's only menu has none to show. */
+  const severalMenus = details.menus.length > 1;
   const [menuName, setMenuName] = useState<string | null>(null);
 
   const fail = (failure: ApiFailure) => setError(errorMessage(failure));
@@ -266,27 +269,6 @@ export function MenuEditorScreen({ details, menuId, onChanged, onBack }: Props) 
       },
     ]);
 
-  const sectionOptions = (section: MenuDraftSection) =>
-    Alert.alert(section.name, undefined, [
-      { text: text.cancel, style: 'cancel' },
-      { text: text.rename, onPress: () => setRenamingSection(section) },
-      { text: text.moveUp, onPress: () => draft && void commit(moveSection(draft, section.id, -1)) },
-      { text: text.moveDown, onPress: () => draft && void commit(moveSection(draft, section.id, 1)) },
-      {
-        text: text.delete,
-        style: 'destructive',
-        onPress: () =>
-          Alert.alert(text.delete, format(text.deleteHeadingConfirm, { name: section.name }), [
-            { text: text.cancel, style: 'cancel' },
-            {
-              text: text.delete,
-              style: 'destructive',
-              onPress: () => draft && void commit(removeSection(draft, section.id)),
-            },
-          ]),
-      },
-    ]);
-
   if (!draft || !menu) {
     return (
       <Screen title={text.loading} onBack={onBack}>
@@ -304,11 +286,11 @@ export function MenuEditorScreen({ details, menuId, onChanged, onBack }: Props) 
 
   return (
     <Screen
-      title={menu.name}
+      title={severalMenus ? menu.name : text.yourMenu}
       eyebrow={restaurant.name}
       meta={statusLine}
       onBack={onBack}
-      action={<IconButton icon="more" label={text.menuOptions} onPress={menuOptions} />}
+      action={severalMenus ? <IconButton icon="more" label={text.menuOptions} onPress={menuOptions} /> : undefined}
       dock={
         <Dock>
           <DockAction icon="camera" label={text.scan} onPress={startScan} disabled={working} />
@@ -347,7 +329,8 @@ export function MenuEditorScreen({ details, menuId, onChanged, onBack }: Props) 
 
       {draft.items.length === 0 ? (
         <View style={local.empty}>
-          <Text style={styles.body}>{text.emptyMenu}</Text>
+          <Text style={styles.subtitle}>{text.uploadMenuTitle}</Text>
+          <Text style={styles.body}>{text.uploadMenuHint}</Text>
           <Button icon="camera" label={text.scan} onPress={startScan} disabled={working} />
         </View>
       ) : null}
@@ -355,33 +338,15 @@ export function MenuEditorScreen({ details, menuId, onChanged, onBack }: Props) 
       {groupDraft(draft).map((group) => (
         <View key={group.section?.id ?? 'none'}>
           {group.section ? (
-            renamingSection?.id === group.section.id ? (
-              <Card>
-                <Field
-                  label={text.headingName}
-                  value={renamingSection.name}
-                  onChangeText={(name) => setRenamingSection({ ...renamingSection, name })}
-                  autoFocus
-                />
-                <Button
-                  label={text.save}
-                  onPress={() => {
-                    if (!renamingSection.name.trim()) return;
-                    void commit(renameSection(draft, renamingSection.id, renamingSection.name));
-                    setRenamingSection(null);
-                  }}
-                />
-              </Card>
-            ) : (
-              <Pressable
-                style={local.sectionRow}
-                onPress={() => group.section && sectionOptions(group.section)}
-                accessibilityRole="button"
-              >
-                <SectionLabel>{group.section.name}</SectionLabel>
-                <Icon name="more" color={colors.muted} />
-              </Pressable>
-            )
+            <Pressable
+              style={local.sectionRow}
+              onPress={() => setEditingSection(group.section)}
+              accessibilityRole="button"
+              accessibilityHint={text.heading}
+            >
+              <SectionLabel>{group.section.name}</SectionLabel>
+              <Icon name="chevron" color={colors.muted} />
+            </Pressable>
           ) : draft.sections.length > 0 ? (
             <SectionLabel>{text.withoutHeading}</SectionLabel>
           ) : null}
@@ -448,6 +413,24 @@ export function MenuEditorScreen({ details, menuId, onChanged, onBack }: Props) 
           }}
         />
       </View>
+
+      {editingSection ? (
+        <HeadingEditor
+          restaurant={restaurant}
+          menuId={menuId}
+          section={editingSection}
+          translations={status?.entries[editingSection.id] ?? {}}
+          onClose={() => setEditingSection(null)}
+          onSave={async (name) => {
+            if (await commit(renameSection(draft, editingSection.id, name))) setEditingSection(null);
+          }}
+          onDelete={async () => {
+            if (await commit(removeSection(draft, editingSection.id))) setEditingSection(null);
+          }}
+          onMove={(direction) => void commit(moveSection(draft, editingSection.id, direction))}
+          onTranslationsChanged={() => void loadStatus()}
+        />
+      ) : null}
 
       {editing ? (
         <DishEditor

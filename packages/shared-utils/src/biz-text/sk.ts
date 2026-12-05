@@ -226,5 +226,10 @@ export const sk: Translation = {
     'Vyberte až {pages} strán jedného menu: rátajú sa ako jedno nahranie. Ak je menu v PDF, urobte snímku obrazovky každej strany.',
   scanningPage: 'Čítame stranu {page} z {pages}… môže to trvať minútu.',
   scanAdded: 'Pridané jedlá: {count}. Skontrolujte ich a potom synchronizujte preklady.',
+  yourMenu: 'Vaše menu',
+  chooseLanguage: 'Vyberte jazyk',
+  uploadMenuTitle: 'Nahrajte svoje menu',
+  uploadMenuHint:
+    'Odfoťte svoje menu alebo vyberte snímky obrazovky, najviac 10 strán. Prečítame jedlá a zoradíme ich do kategórií vášho menu; potom môžete čokoľvek zmeniť.',
   error_default: 'Niečo sa pokazilo. Skúste to znova.',
 };

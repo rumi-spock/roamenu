@@ -225,5 +225,10 @@ export const hu: Translation = {
     'Válassz ki legfeljebb {pages} oldalt egy étlapból: ezek egy feltöltésnek számítanak. Ha az étlap PDF, készíts képernyőképet minden oldalról.',
   scanningPage: 'A(z) {page}/{pages}. oldal olvasása… ez egy percig is eltarthat.',
   scanAdded: '{count} étel hozzáadva. Ellenőrizd őket, majd szinkronizáld a fordításokat.',
+  yourMenu: 'Az étlapod',
+  chooseLanguage: 'Válassz nyelvet',
+  uploadMenuTitle: 'Töltsd fel az étlapod',
+  uploadMenuHint:
+    'Fényképezd le az étlapot, vagy válassz képernyőképeket, legfeljebb 10 oldalt. Elolvassuk az ételeket, és az étlap kategóriáiba soroljuk őket; utána bármit módosíthatsz.',
   error_default: 'Hiba történt. Próbálja újra.',
 };

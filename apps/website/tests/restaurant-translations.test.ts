@@ -114,7 +114,8 @@ describe("translation sync", () => {
     const { userId, restaurant, access, menuId } = await setUp();
     const translator = fakeTranslator();
     const first = await syncTranslations({ userId, access, restaurant, menuId, translator });
-    expect(first).toMatchObject({ translatedLanguages: ["en", "de"], failedLanguages: [], charged: "edits", edits: 4 });
+    // The heading and two dishes; the name of a restaurant's only menu isn't shown to guests, so it isn't translated.
+    expect(first).toMatchObject({ translatedLanguages: ["en", "de"], failedLanguages: [], charged: "edits", edits: 3 });
 
     const again = await syncTranslations({ userId, access, restaurant, menuId, translator });
     expect(again).toMatchObject({ translatedLanguages: [], charged: null, edits: 0 });
@@ -124,7 +125,7 @@ describe("translation sync", () => {
     const changed = await syncTranslations({ userId, access, restaurant, menuId, translator });
     expect(changed).toMatchObject({ charged: "edits", edits: 1 });
     expect(translator.calls.map((entry) => entry.ids)).toEqual([["i2"], ["i2"]]);
-    expect(changed?.usage).toMatchObject({ editsUsed: 5, editsLimit: restaurantLimits.monthlyEdits });
+    expect(changed?.usage).toMatchObject({ editsUsed: 4, editsLimit: restaurantLimits.monthlyEdits });
   });
 
   it("uses an upload for a change bigger than the edits left, and refuses when neither is left", async () => {
@@ -146,10 +147,10 @@ describe("translation sync", () => {
   it("reports failed languages and retries them without using edits", async () => {
     const { userId, restaurant, access, menuId } = await setUp();
     await expect(syncTranslations({ userId, access, restaurant, menuId, translator: fakeTranslator(["de"]) }))
-      .resolves.toMatchObject({ translatedLanguages: ["en"], failedLanguages: ["de"], edits: 4 });
+      .resolves.toMatchObject({ translatedLanguages: ["en"], failedLanguages: ["de"], edits: 3 });
     await expect(syncTranslations({ userId, access, restaurant, menuId, translator: fakeTranslator() }))
       .resolves.toMatchObject({ translatedLanguages: ["de"], charged: null });
-    expect(await getAccountUsage(userId, access)).toMatchObject({ editsUsed: 4 });
+    expect(await getAccountUsage(userId, access)).toMatchObject({ editsUsed: 3 });
   });
 
   it("gives the edits back when every language fails", async () => {
@@ -189,6 +190,14 @@ describe("owner translations", () => {
     await expect(syncTranslations({ userId, access, restaurant, menuId, translator: fakeTranslator() })).resolves.toMatchObject({ translatedLanguages: ["en"], charged: null });
   });
 
+  it("translates menu names only when guests choose between menus (older restaurants)", async () => {
+    const { userId, restaurant, access, menuId } = await setUp(["en"]);
+    await createMenu(restaurant.id, { name: "Bebidas" });
+    const translator = fakeTranslator();
+    await syncTranslations({ userId, access, restaurant, menuId, translator });
+    expect(translator.calls[0]?.ids).toContain("_menu");
+  });
+
   it("publishes current translations only", async () => {
     const { userId, token, restaurant, access, menuId } = await setUp();
     await syncTranslations({ userId, access, restaurant, menuId, translator: fakeTranslator() });
@@ -197,7 +206,7 @@ describe("owner translations", () => {
 
     const guest = await getGuestRestaurant(restaurant.id);
     const english = guest?.menus[0]?.translations.en;
-    expect(english?.menuName).toBe("en:Carta");
+    expect(english?.menuName).toBeNull();
     expect(english?.entries.i1).toEqual({ name: "en:Pulpo a la gallega", description: "en:Con pimentón", pronunciation: "say-it" });
     expect(english?.entries.s1?.name).toBe("en:Entrantes");
     expect(english?.entries.i2).toBeUndefined();
@@ -233,8 +242,8 @@ describe("owner scans", () => {
     expect(second?.draft.items.every((item) => item.sectionId === second.draft.sections[0]?.id)).toBe(true);
     await expect(getRestaurantForMember(userId, restaurant.id)).resolves.toMatchObject({ currency: "EUR" });
 
-    // Only the menu name costs an edit: the upload paid for the scanned dishes.
-    await expect(syncTranslations({ userId, access, restaurant, menuId: menu.id, translator: fakeTranslator() })).resolves.toMatchObject({ edits: 1 });
+    // The upload paid for the scanned headings and dishes, so translating them costs no edits.
+    await expect(syncTranslations({ userId, access, restaurant, menuId: menu.id, translator: fakeTranslator() })).resolves.toMatchObject({ charged: null, edits: 0 });
     await expect(scanMenuPage({ ...base, uploadId: "someone-else" })).rejects.toBeInstanceOf(UploadExpiredError);
   });
 

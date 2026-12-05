@@ -5,6 +5,7 @@ import {
   type AccountAccess,
   type MenuDraft,
   type MenuDraftItem,
+  type MenuDraftSection,
   type MenuTranslationStatus,
   type Restaurant,
   type RestaurantMenu,
@@ -29,6 +30,7 @@ import { errorText, formatText, ownerApi, shrinkMenuPhoto, type ApiFailure, type
 import styles from "../../../../owner.module.css";
 import { textDirection } from "@/lib/shared-menu-view";
 import { DishPanel } from "./dish-panel";
+import { HeadingPanel } from "./heading-panel";
 
 type Props = { text: OwnerText; language: string; restaurantId: string; menuId: string };
 type DraftAnswer = { menu: RestaurantMenu; draft: MenuDraft; draftVersion: number };
@@ -54,6 +56,9 @@ export function MenuEditor({ text, language, restaurantId, menuId }: Props) {
   const [draft, setDraft] = useState<MenuDraft | null>(null);
   const [status, setStatus] = useState<MenuTranslationStatus | null>(null);
   const [editing, setEditing] = useState<{ item: MenuDraftItem; isNew: boolean } | null>(null);
+  const [editingSection, setEditingSection] = useState<MenuDraftSection | null>(null);
+  /** Older restaurants can have several menus, each with a name; a restaurant's only menu has none to show. */
+  const [severalMenus, setSeveralMenus] = useState(false);
   const [choice, setChoice] = useState<Choice>(null);
   const [headingName, setHeadingName] = useState("");
   const [busy, setBusy] = useState<string | null>(null);
@@ -83,9 +88,10 @@ export function MenuEditor({ text, language, restaurantId, menuId }: Props) {
 
   useEffect(() => {
     void (async () => {
-      const details = await ownerApi<{ restaurant: Restaurant; access: AccountAccess }>("GET", `/api/restaurants/${restaurantId}`);
+      const details = await ownerApi<{ restaurant: Restaurant; access: AccountAccess; menus: RestaurantMenu[] }>("GET", `/api/restaurants/${restaurantId}`);
       if (!details.ok) return fail(details);
       setRestaurant(details.restaurant);
+      setSeveralMenus(details.menus.length > 1);
       setAccess(details.access);
       await loadDraft();
       await loadStatus();
@@ -233,7 +239,7 @@ export function MenuEditor({ text, language, restaurantId, menuId }: Props) {
         <Link className={styles.linkButton} href="/owner">
           {textDirection(language) === "rtl" ? "→" : "←"} {restaurant.name}
         </Link>
-        <h1 className={styles.title}>{menu.name}</h1>
+        <h1 className={styles.title}>{severalMenus ? menu.name : text.yourMenu}</h1>
         {status ? (
           <p className={styles.muted}>
             {status.toTranslate > 0 ? formatText(text.toTranslate, { count: status.toTranslate }) : text.allTranslated}
@@ -255,17 +261,21 @@ export function MenuEditor({ text, language, restaurantId, menuId }: Props) {
           <button className={styles.secondaryButton} type="button" disabled={working || draft.items.length === 0} onClick={publish}>
             {text.publish}
           </button>
-          <button className={styles.smallButton} type="button" disabled={working} onClick={() => void renameMenu()}>
-            {text.renameMenu}
-          </button>
-          <button className={styles.smallButton} type="button" disabled={working} onClick={() => void deleteMenu()}>
-            {text.deleteMenu}
-          </button>
+          {severalMenus ? (
+            <>
+              <button className={styles.smallButton} type="button" disabled={working} onClick={() => void renameMenu()}>
+                {text.renameMenu}
+              </button>
+              <button className={styles.smallButton} type="button" disabled={working} onClick={() => void deleteMenu()}>
+                {text.deleteMenu}
+              </button>
+            </>
+          ) : null}
         </div>
       ) : (
         <p className={styles.warning}>{text.error_subscription_required}</p>
       )}
-      {canChange ? <p className={styles.muted}>{formatText(text.choosePhotosHint, { pages: 10 })}</p> : null}
+      {canChange && (draft.items.length > 0 || draft.sections.length > 0) ? <p className={styles.muted}>{formatText(text.choosePhotosHint, { pages: 10 })}</p> : null}
 
       {choice?.kind === "scan" ? (
         <div className={styles.card} role="dialog" aria-label={text.replaceOrAddTitle}>
@@ -314,48 +324,26 @@ export function MenuEditor({ text, language, restaurantId, menuId }: Props) {
       {notice && !busy ? <p className={styles.notice} role="status">{notice}</p> : null}
 
       <section className={styles.card}>
-        {draft.items.length === 0 && draft.sections.length === 0 ? <p className={styles.muted}>{text.emptyMenu}</p> : null}
+        {draft.items.length === 0 && draft.sections.length === 0 ? (
+          <>
+            <h2 className={styles.cardTitle}>{text.uploadMenuTitle}</h2>
+            <p className={styles.muted}>{text.uploadMenuHint}</p>
+          </>
+        ) : null}
         {groups.map((group) => (
           <div key={group.section?.id ?? "_none"} className={styles.list}>
             <div className={styles.sectionHeader}>
-              <span className={styles.sectionName}>{group.section?.name ?? text.withoutHeading}</span>
+              {group.section && canChange ? (
+                <button className={`${styles.linkButton} ${styles.sectionName}`} type="button" onClick={() => setEditingSection(group.section)}>
+                  {group.section.name}
+                </button>
+              ) : (
+                <span className={styles.sectionName}>{group.section?.name ?? text.withoutHeading}</span>
+              )}
               {canChange ? (
-                <div className={styles.actions}>
-                  <button className={styles.smallButton} type="button" onClick={() => setEditing({ item: emptyItem(group.section?.id ?? null), isNew: true })}>
-                    {text.addDish}
-                  </button>
-                  {group.section ? (
-                    <>
-                      <button
-                        className={styles.smallButton}
-                        type="button"
-                        onClick={() => {
-                          const section = group.section;
-                          const name = section ? window.prompt(text.rename, section.name)?.trim() : "";
-                          if (section && name) void commit(renameSection(draft, section.id, name));
-                        }}
-                      >
-                        {text.rename}
-                      </button>
-                      <button className={styles.smallButton} type="button" aria-label={text.moveUp} onClick={() => group.section && void commit(moveSection(draft, group.section.id, -1))}>
-                        ↑
-                      </button>
-                      <button className={styles.smallButton} type="button" aria-label={text.moveDown} onClick={() => group.section && void commit(moveSection(draft, group.section.id, 1))}>
-                        ↓
-                      </button>
-                      <button
-                        className={styles.smallButton}
-                        type="button"
-                        onClick={() => {
-                          const section = group.section;
-                          if (section && window.confirm(formatText(text.deleteHeadingConfirm, { name: section.name }))) void commit(removeSection(draft, section.id));
-                        }}
-                      >
-                        {text.delete}
-                      </button>
-                    </>
-                  ) : null}
-                </div>
+                <button className={styles.smallButton} type="button" onClick={() => setEditing({ item: emptyItem(group.section?.id ?? null), isNew: true })}>
+                  {text.addDish}
+                </button>
               ) : null}
             </div>
             {group.items.map((item) => (
@@ -381,6 +369,25 @@ export function MenuEditor({ text, language, restaurantId, menuId }: Props) {
           </form>
         ) : null}
       </section>
+
+      {editingSection ? (
+        <HeadingPanel
+          text={text}
+          restaurant={restaurant}
+          base={base}
+          section={editingSection}
+          translations={status?.entries[editingSection.id] ?? {}}
+          onClose={() => setEditingSection(null)}
+          onSave={async (name) => {
+            if (await commit(renameSection(draft, editingSection.id, name))) setEditingSection(null);
+          }}
+          onDelete={async () => {
+            if (await commit(removeSection(draft, editingSection.id))) setEditingSection(null);
+          }}
+          onMove={(direction) => void commit(moveSection(draft, editingSection.id, direction))}
+          onTranslationsChanged={() => void loadStatus()}
+        />
+      ) : null}
 
       {editing ? (
         <DishPanel

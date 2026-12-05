@@ -186,11 +186,12 @@ Built in phase C: `apps/roamenu-biz`, with its pure logic tested in `apps/roamen
 Owners can also manage their menus on the website (`/owner`): see [web-owner-pages.md](web-owner-pages.md) for what it covers and how it is protected.
 
 - **Sign-in:** email and password; Sign in with Apple on iOS in release builds (Roamenu Biz, not Roamenu Biz Dev); mock sign-in in development builds (`EXPO_PUBLIC_MOCK_AUTH=1`, with the website started with `ROAMENU_MOCK_AUTH=1`; the server refuses it in production).
-- **First run:** create the restaurant (name, the menu's language, currency); this starts the trial.
-- **Restaurant:** plan and usage, menus (add, open, reorder), import a PDF as new menus, guest languages, QR code, delete restaurant.
+- **First run:** create the restaurant (name, the menu's language from a searchable list, currency); this starts the trial and goes straight to uploading the menu.
+- **Restaurant:** plan and usage, the menu, guest languages, QR code, delete restaurant.
+- **One menu per restaurant:** the scan finds the menu's own categories (headings), so owners don't split their menu into several. The menu (`defaultMenuName`) is created with the restaurant, or when first opened. Its name isn't shown to guests or translated. Restaurants made before this with several menus keep them, listed by name.
 - **Menu editor:**
   - **Scan:** camera, library or a PDF (from Files, `expo-document-picker`), replacing or adding to the menu. Photos can add more pages to the same upload; a PDF is read whole.
-  - **Editing:** dishes under their headings; headings can be added, renamed, moved and deleted. Each change is saved at once.
+  - **Editing:** dishes under their headings. Headings are edited like dishes, in their own screen: name, order, delete, and their translation into each guest language. Each change is saved at once.
   - **Translations:** a summary of what Sync would do and cost, the Sync button, and Publish, which offers to sync first.
 - **Dish:** name, number, price (typed as the owner writes it), description, allergens and contents, set menu, heading, order. Below are its translations in each guest language: the owner can write their own, confirm one that needs review, or go back to AI.
 - **QR code:** on screen, as a printable PDF (via the share sheet), or as a link.

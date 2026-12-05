@@ -228,5 +228,10 @@ export const ro: Translation = {
     'Alege până la {pages} pagini ale unui meniu: contează ca o singură încărcare. Dacă meniul e un PDF, fă o captură de ecran pentru fiecare pagină.',
   scanningPage: 'Se citește pagina {page} din {pages}… poate dura un minut.',
   scanAdded: 'Am adăugat {count} preparate. Verifică-le, apoi sincronizează traducerile.',
+  yourMenu: 'Meniul tău',
+  chooseLanguage: 'Alege o limbă',
+  uploadMenuTitle: 'Încarcă meniul',
+  uploadMenuHint:
+    'Fotografiază meniul sau alege capturi de ecran, până la 10 pagini. Citim preparatele și le așezăm în categoriile meniului tău; apoi poți schimba orice.',
   error_default: 'Ceva nu a funcționat. Încearcă din nou.',
 };

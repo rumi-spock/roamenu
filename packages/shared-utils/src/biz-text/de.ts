@@ -235,5 +235,10 @@ export const de: Translation = {
     'Wähle bis zu {pages} Seiten einer Speisekarte: Sie zählen als ein Upload. Ist die Speisekarte ein PDF, mach von jeder Seite einen Screenshot.',
   scanningPage: 'Seite {page} von {pages} wird gelesen… das kann eine Minute dauern.',
   scanAdded: '{count} Gerichte hinzugefügt. Prüfe sie und aktualisiere dann die Übersetzungen.',
+  yourMenu: 'Deine Speisekarte',
+  chooseLanguage: 'Sprache wählen',
+  uploadMenuTitle: 'Lade deine Speisekarte hoch',
+  uploadMenuHint:
+    'Fotografiere deine Speisekarte oder wähle Screenshots, bis zu 10 Seiten. Wir lesen die Gerichte und ordnen sie den Kategorien deiner Speisekarte zu; danach kannst du alles ändern.',
   error_default: 'Etwas ist schiefgelaufen. Bitte versuch es erneut.',
 };

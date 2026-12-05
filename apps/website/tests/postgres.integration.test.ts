@@ -321,15 +321,16 @@ describe.skipIf(!databaseUrl)("Postgres-backed stores", () => {
     expect(scanned?.usage.uploadsUsed).toBe(1);
     const translator = async (request: { targetLanguage: string; entries: Array<{ id: string; name: string }> }) =>
       Object.fromEntries(request.entries.map((entry) => [entry.id, { name: `${request.targetLanguage}:${entry.name}`, description: "", pronunciation: null }]));
-    await expect(syncTranslations({ userId, access, restaurant, menuId: menu.id, translator })).resolves.toMatchObject({ edits: 1, failedLanguages: [] });
+    // The upload paid for the scanned heading and dish; a restaurant's only menu has no name to translate.
+    await expect(syncTranslations({ userId, access, restaurant, menuId: menu.id, translator })).resolves.toMatchObject({ edits: 0, charged: null, failedLanguages: [] });
 
     const dish = scanned?.draft.items[0];
     await saveMenuDraft(restaurant.id, menu.id, { ...scanned!.draft, items: [{ ...dish!, name: "Croquetas de jamón" }] });
     await expect(syncTranslations({ userId, access, restaurant, menuId: menu.id, translator })).resolves.toMatchObject({ edits: 1 });
-    await expect(getAccountUsage(userId, access)).resolves.toMatchObject({ uploadsUsed: 1, editsUsed: 2 });
+    await expect(getAccountUsage(userId, access)).resolves.toMatchObject({ uploadsUsed: 1, editsUsed: 1 });
     const translations = await publishedTranslations(restaurant, menu.id);
     expect(translations.de?.entries[dish!.id]?.name).toBe("de:Croquetas de jamón");
-    expect(translations.en?.menuName).toBe("en:Carta");
+    expect(translations.en?.menuName).toBeNull();
   });
 
   it("imports a PDF as separate menus, each a draft paid for by one upload", async () => {

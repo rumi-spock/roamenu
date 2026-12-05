@@ -222,5 +222,10 @@ export const cs: Translation = {
     'Vyberte až {pages} stran jednoho menu: počítají se jako jedno nahrání. Pokud je menu v PDF, udělejte snímek obrazovky každé strany.',
   scanningPage: 'Čteme stranu {page} z {pages}… může to trvat minutu.',
   scanAdded: 'Přidaná jídla: {count}. Zkontrolujte je a pak synchronizujte překlady.',
+  yourMenu: 'Vaše menu',
+  chooseLanguage: 'Vyberte jazyk',
+  uploadMenuTitle: 'Nahrajte své menu',
+  uploadMenuHint:
+    'Vyfoťte své menu nebo vyberte snímky obrazovky, až 10 stran. Přečteme jídla a seřadíme je do kategorií vašeho menu; pak můžete cokoli změnit.',
   error_default: 'Něco se pokazilo. Zkuste to znovu.',
 };

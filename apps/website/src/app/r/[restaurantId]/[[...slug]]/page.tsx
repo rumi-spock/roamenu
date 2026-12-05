@@ -142,7 +142,7 @@ export default async function GuestMenuPage({ params, searchParams }: GuestMenuP
         <p className={styles.summary}>{text.guestMenuEmpty}</p>
       ) : (
         <>
-          {menus.length === 1 ? <h2 className={styles.menuName} dir="auto">{view.name}</h2> : null}
+          {/* A restaurant's only menu needs no name: the restaurant's name is the page title. */}
           {view.hasUntranslated ? <p className={styles.notice} role="note">{text.guestMenuNotTranslated}</p> : null}
           {view.hasTags ? <p className={styles.notice} role="note">{text.guestMenuAllergyNote}</p> : null}
 

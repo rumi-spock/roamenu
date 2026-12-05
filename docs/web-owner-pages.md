@@ -9,8 +9,8 @@ All under `/owner` (`apps/website/src/app/owner`), not indexed by search engines
 | Page | What owners do there |
 |---|---|
 | `/owner/sign-in` | Sign in or sign up (email and password, Google, Apple), or ask for a password reset link |
-| `/owner` | See the restaurant, its plan and this month's usage; open, add menus; open the guest page; sign out, or sign out everywhere |
-| `/owner/r/:restaurantId/menus/:menuId` | Edit the draft (dishes, headings, order), upload photos or screenshots of up to 10 pages as one upload, edit each dish's translations, sync translations, publish, rename or delete the menu |
+| `/owner` | See the restaurant, its plan and this month's usage; open its menu (created the first time); open the guest page; sign out, or sign out everywhere |
+| `/owner/r/:restaurantId/menus/:menuId` | Edit the draft (dishes, headings, order), upload photos or screenshots of up to 10 pages as one upload, edit each dish's and heading's translations, sync translations, publish. Restaurants with several menus (made before one menu per restaurant) can also rename or delete them |
 
 Left to the Roamenu Biz app for now: adding the restaurant, guest languages, the QR code, subscriptions and deleting the account. An owner without a restaurant is told to add it in the app.
 

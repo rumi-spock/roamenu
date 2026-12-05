@@ -219,5 +219,10 @@ export const ko: Translation = {
     '한 메뉴에서 최대 {pages}페이지까지 선택하세요. 한 번의 업로드로 계산됩니다. PDF 메뉴라면 각 페이지의 스크린샷을 찍으세요.',
   scanningPage: '{pages}페이지 중 {page}페이지를 읽는 중… 1분 정도 걸릴 수 있습니다.',
   scanAdded: '요리 {count}개를 추가했습니다. 확인한 다음 번역을 동기화하세요.',
+  yourMenu: '내 메뉴',
+  chooseLanguage: '언어 선택',
+  uploadMenuTitle: '메뉴 업로드',
+  uploadMenuHint:
+    '메뉴를 촬영하거나 스크린샷을 선택하세요. 최대 10페이지까지 가능합니다. 요리를 읽어 메뉴의 카테고리별로 정리하며, 나중에 무엇이든 바꿀 수 있습니다.',
   error_default: '문제가 발생했습니다. 다시 시도하세요.',
 };

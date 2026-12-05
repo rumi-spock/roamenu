@@ -226,5 +226,10 @@ export const lt: Translation = {
     'Pasirinkite iki {pages} vieno meniu puslapių: jie skaičiuojami kaip vienas įkėlimas. Jei meniu yra PDF, padarykite kiekvieno puslapio ekrano kopiją.',
   scanningPage: 'Skaitomas {page} puslapis iš {pages}… tai gali užtrukti minutę.',
   scanAdded: 'Pridėta patiekalų: {count}. Patikrinkite juos, tada sinchronizuokite vertimus.',
+  yourMenu: 'Jūsų meniu',
+  chooseLanguage: 'Pasirinkite kalbą',
+  uploadMenuTitle: 'Įkelkite savo meniu',
+  uploadMenuHint:
+    'Nufotografuokite meniu arba pasirinkite ekrano kopijas, iki 10 puslapių. Perskaitome patiekalus ir surūšiuojame juos pagal jūsų meniu kategorijas; vėliau galėsite viską pakeisti.',
   error_default: 'Kažkas nepavyko. Bandykite dar kartą.',
 };

@@ -224,5 +224,10 @@ export const tr: Translation = {
     'Bir menünün en fazla {pages} sayfasını seç: tek yükleme sayılır. Menü PDF ise her sayfanın ekran görüntüsünü al.',
   scanningPage: '{pages} sayfanın {page}. sayfası okunuyor… bu bir dakika sürebilir.',
   scanAdded: '{count} yemek eklendi. Kontrol et, sonra çevirileri eşitle.',
+  yourMenu: 'Menünüz',
+  chooseLanguage: 'Bir dil seç',
+  uploadMenuTitle: 'Menünü yükle',
+  uploadMenuHint:
+    'Menünün fotoğrafını çek veya ekran görüntülerini seç, en fazla 10 sayfa. Yemekleri okur ve menünün kategorilerine yerleştiririz; sonra istediğin her şeyi değiştirebilirsin.',
   error_default: 'Bir sorun oluştu. Lütfen tekrar deneyin.',
 };
