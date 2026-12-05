@@ -13,6 +13,7 @@ import {
   type TranslationSyncResult,
 } from "@roamenu/contracts";
 import { logError, logEvent } from "@/lib/observability";
+import { newAiCallMetrics } from "@/services/ai-usage";
 import { orderAiScanProviders } from "@/services/ai-scan-provider";
 import { getAccountUsage, reserveUsage } from "@/services/account-usage";
 import { createMenuTranslator, translationPromptVersion, type MenuTranslator, type TranslationEntry } from "@/services/menu-translator";
@@ -193,7 +194,8 @@ function defaultTranslator(): MenuTranslator {
   return createMenuTranslator(provider as NonNullable<typeof provider>);
 }
 
-type SyncOptions = { userId: string; access: AccountAccess; restaurant: Restaurant; menuId: string; translator?: MenuTranslator };
+/** `requestId` ties the completion log to the request. */
+type SyncOptions = { userId: string; access: AccountAccess; restaurant: Restaurant; menuId: string; translator?: MenuTranslator; requestId?: string };
 
 /**
  * Translates everything out of date, one language per AI call (split into chunks for long menus),
@@ -201,7 +203,7 @@ type SyncOptions = { userId: string; access: AccountAccess; restaurant: Restaura
  * bigger than the edits left; throws EditAllowanceError when neither is left. Languages that fail are
  * reported and can be retried for free. Returns null when the menu isn't one of the restaurant's.
  */
-export async function syncTranslations({ userId, access, restaurant, menuId, translator }: SyncOptions): Promise<TranslationSyncResult | null> {
+export async function syncTranslations({ userId, access, restaurant, menuId, translator, requestId }: SyncOptions): Promise<TranslationSyncResult | null> {
   const loaded = await loadMenu(restaurant, menuId);
   if (!loaded) return null;
   await deleteTranslationRowsExcept(menuId, loaded.entries.map((entry) => entry.id));
@@ -227,15 +229,16 @@ export async function syncTranslations({ userId, access, restaurant, menuId, tra
 
   const translate = translator ?? defaultTranslator();
   const startedAt = Date.now();
+  const metrics = newAiCallMetrics();
   const languages = [...plan.work.keys()];
   const tasks = languages.flatMap((language) => {
     const entries = plan.work.get(language) ?? [];
     const chunks = Array.from({ length: Math.ceil(entries.length / entriesPerCall) }, (_, index) => entries.slice(index * entriesPerCall, (index + 1) * entriesPerCall));
     return chunks.map((chunk) => async () => {
       try {
-        return { language, chunk, result: await translate({ sourceLanguage: restaurant.sourceLanguage, targetLanguage: language, entries: chunk }) };
+        return { language, chunk, result: await translate({ sourceLanguage: restaurant.sourceLanguage, targetLanguage: language, entries: chunk, metrics }) };
       } catch (error: unknown) {
-        logError("menu_translation_failed", error, { menuId, language, entries: chunk.length, promptVersion: translationPromptVersion });
+        logError("menu_translation_failed", error, { requestId, menuId, language, entries: chunk.length, promptVersion: translationPromptVersion });
         return { language, chunk, result: null };
       }
     });
@@ -262,10 +265,12 @@ export async function syncTranslations({ userId, access, restaurant, menuId, tra
 
   if (rows.length === 0) {
     await release();
+    logEvent("menu_translation_failed_all", { requestId, menuId, languages: languages.length, elapsedMs: Date.now() - startedAt, promptVersion: translationPromptVersion, ...metrics });
     throw new TranslationFailedError("No translation succeeded.");
   }
   if (failed.size === 0) await clearUploadEntries(menuId);
   logEvent("menu_translation_completed", {
+    requestId,
     menuId,
     languages: languages.length,
     failedLanguages: failed.size,
@@ -273,6 +278,8 @@ export async function syncTranslations({ userId, access, restaurant, menuId, tra
     charged,
     elapsedMs: Date.now() - startedAt,
     promptVersion: translationPromptVersion,
+    // AI calls made, provider:model, and tokens used (input, output, total).
+    ...metrics,
   });
   return {
     translatedLanguages: languages.filter((language) => !failed.has(language)),

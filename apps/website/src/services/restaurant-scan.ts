@@ -10,11 +10,13 @@ import {
   type Restaurant,
   type RestaurantMenu,
 } from "@roamenu/contracts";
+import { logError } from "@/lib/observability";
 import { orderAiScanProviders, type AiScanProviderConfig } from "@/services/ai-scan-provider";
+import { recordAiCall, type AiCallMetrics } from "@/services/ai-usage";
 import { getAccountUsage, reserveUsage } from "@/services/account-usage";
-import { scanWithFallback } from "@/services/menu-scan-fallback";
+import { providerTimeoutMilliseconds, scanWithFallback } from "@/services/menu-scan-fallback";
 import { getMenuScanConfig } from "@/services/menu-scan-config";
-import { createGeminiMenuScanner } from "@/services/menu-scanner";
+import { createGeminiMenuScanner, menuPromptVersion } from "@/services/menu-scanner";
 import { createOpenAiMenuScanner } from "@/services/openai-menu-scanner";
 import { createMenuGrouper, type MenuGroup, type MenuGrouper } from "@/services/menu-grouper";
 import { readPdfPages, type PdfPage } from "@/services/pdf-menu";
@@ -48,17 +50,35 @@ function newEntryId(): string {
   return Array.from({ length: 8 }, () => idAlphabet[randomInt(idAlphabet.length)]).join("");
 }
 
+/** What a scan logs: the request it belongs to, and the totals of its AI calls (tokens, calls, models). */
+export type ScanLogContext = { requestId?: string; metrics?: AiCallMetrics };
+
 /** `textHint` is a PDF page's own text. */
-export type ScanPage = (input: { mimeType: string; dataBase64: string; language: Restaurant["sourceLanguage"]; deadline: number; textHint?: string }) => Promise<MenuScanResult>;
+export type ScanPage = (
+  input: { mimeType: string; dataBase64: string; language: Restaurant["sourceLanguage"]; deadline: number; textHint?: string } & ScanLogContext,
+) => Promise<MenuScanResult>;
 
 function createScanner(provider: AiScanProviderConfig) {
   return provider.provider === "gemini" ? createGeminiMenuScanner(provider.apiKey, provider.model) : createOpenAiMenuScanner(provider.apiKey, provider.model);
 }
 
-const defaultScanPage: ScanPage = async ({ deadline, ...input }) => {
+const defaultScanPage: ScanPage = async ({ deadline, requestId, metrics, ...input }) => {
   const ordered = orderAiScanProviders();
   const providers = getMenuScanConfig().providerFallbackEnabled ? ordered : ordered.slice(0, 1);
-  return (await scanWithFallback(providers, input, { deadline, createScanner })).result;
+  const outcome = await scanWithFallback(providers, input, {
+    deadline,
+    createScanner,
+    onAttemptFailed: ({ provider, error, elapsedMs }) => logError("restaurant_scan_provider_failed", error, {
+      requestId,
+      provider: provider.provider,
+      model: provider.model,
+      promptVersion: menuPromptVersion,
+      elapsedMs,
+      timeoutMs: providerTimeoutMilliseconds(provider),
+    }),
+  });
+  recordAiCall(metrics, outcome.provider, outcome.usage);
+  return outcome.result;
 };
 
 /**
@@ -105,7 +125,7 @@ type ScanOptions = {
   mode: "replace" | "append";
   deadline: number;
   scanPage?: ScanPage;
-};
+} & ScanLogContext;
 
 export type ScanOutcome = { menu: RestaurantMenu; draft: MenuDraft; draftVersion: number; uploadId: string; pagesLeft: number; addedItems: number; usage: AccountUsage };
 
@@ -136,7 +156,7 @@ export async function scanMenuPage(options: ScanOptions): Promise<ScanOutcome | 
 
   let scan: MenuScanResult;
   try {
-    scan = await (options.scanPage ?? defaultScanPage)({ ...options.image, language: restaurant.sourceLanguage, deadline: options.deadline });
+    scan = await (options.scanPage ?? defaultScanPage)({ ...options.image, language: restaurant.sourceLanguage, deadline: options.deadline, requestId: options.requestId, metrics: options.metrics });
   } catch (error: unknown) {
     await release();
     throw error;
@@ -187,7 +207,7 @@ function defaultGrouper(): MenuGrouper {
  * Scans every page. A page that fails is reported, not fatal, so one unreadable page doesn't cost the
  * whole PDF; when every page fails, the first page's error is thrown.
  */
-async function scanPdf(pages: PdfPage[], language: Restaurant["sourceLanguage"], deadline: number, scanPage: ScanPage): Promise<{ scans: MenuScanResult[]; failedPages: number[] }> {
+async function scanPdf(pages: PdfPage[], language: Restaurant["sourceLanguage"], deadline: number, scanPage: ScanPage, log: ScanLogContext): Promise<{ scans: MenuScanResult[]; failedPages: number[] }> {
   const outcomes: Array<{ scan: MenuScanResult } | { error: unknown }> = new Array(pages.length);
   let next = 0;
   const worker = async () => {
@@ -196,7 +216,7 @@ async function scanPdf(pages: PdfPage[], language: Restaurant["sourceLanguage"],
       next += 1;
       const page = pages[index] as PdfPage;
       try {
-        outcomes[index] = { scan: await scanPage({ ...page.image, language, deadline, ...(page.text ? { textHint: page.text } : {}) }) };
+        outcomes[index] = { scan: await scanPage({ ...page.image, language, deadline, ...log, ...(page.text ? { textHint: page.text } : {}) }) };
       } catch (error: unknown) {
         outcomes[index] = { error };
       }
@@ -242,7 +262,7 @@ export async function scanPdfIntoMenu(options: PdfScanOptions): Promise<PdfScanO
   const reservation = await reserveUsage(userId, access, "uploads", 1);
   if (!reservation.allowed) throw new ScanAllowanceError(reservation.limit);
   try {
-    const { scans, failedPages } = await scanPdf(pages, restaurant.sourceLanguage, options.deadline, options.scanPage ?? defaultScanPage);
+    const { scans, failedPages } = await scanPdf(pages, restaurant.sourceLanguage, options.deadline, options.scanPage ?? defaultScanPage, { requestId: options.requestId, metrics: options.metrics });
     const appending = options.mode === "append";
     const { draft, added, items, currency } = mergeScans(scans, appending ? found.draft : undefined);
     const uploadEntries = appending ? [...state.uploadEntries, ...added] : added;
@@ -301,7 +321,7 @@ type PdfImportOptions = {
   scanPage?: ScanPage;
   readPdf?: ReadPdf;
   groupMenus?: MenuGrouper;
-};
+} & ScanLogContext;
 export type PdfImportOutcome = { menus: RestaurantMenu[]; addedItems: number; failedPages: number[]; usage: AccountUsage };
 
 /**
@@ -318,7 +338,7 @@ export async function importPdfMenus(options: PdfImportOptions): Promise<PdfImpo
   if (!reservation.allowed) throw new ScanAllowanceError(reservation.limit);
   const created: RestaurantMenu[] = [];
   try {
-    const { scans, failedPages } = await scanPdf(pages, restaurant.sourceLanguage, options.deadline, options.scanPage ?? defaultScanPage);
+    const { scans, failedPages } = await scanPdf(pages, restaurant.sourceLanguage, options.deadline, options.scanPage ?? defaultScanPage, { requestId: options.requestId, metrics: options.metrics });
     const merged = mergeScans(scans);
     let groups: MenuGroup[] = [];
     if (merged.draft.sections.length >= 2 && room >= 2) {
@@ -330,6 +350,7 @@ export async function importPdfMenus(options: PdfImportOptions): Promise<PdfImpo
             dishes: merged.draft.items.filter((item) => item.sectionId === section.id).map((item) => item.name),
           })),
           timeoutMs: Math.max(5_000, Math.min(30_000, options.deadline - Date.now())),
+          metrics: options.metrics,
         });
       } catch {
         groups = []; // Grouping is a nicety: on failure the PDF becomes one menu.
