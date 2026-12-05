@@ -10,7 +10,10 @@
     "./translations": "./src/translations.ts",
     "./app-text": "./src/app-text.ts",
     "./dietary-labels": "./src/dietary-labels.ts",
-    "./auth-form": "./src/auth-form.ts"
+    "./auth-form": "./src/auth-form.ts",
+    "./biz-text": "./src/biz-text/index.ts",
+    "./draft-editing": "./src/draft-editing.ts",
+    "./prices": "./src/prices.ts"
   },
   "dependencies": {
     "@roamenu/contracts": "*"

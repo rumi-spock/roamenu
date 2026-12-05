@@ -1,5 +1,5 @@
 // English, the base language. Every other language in this folder must have every key except the
-// development-only ones (devOnlyKeys), with the same {placeholders}; TypeScript and tests/i18n.test.ts check.
+// development-only ones (devOnlyKeys), with the same {placeholders}; TypeScript and apps/roamenu-biz/tests/i18n.test.ts check.
 
 export const en = {
   appName: 'Roamenu Biz',

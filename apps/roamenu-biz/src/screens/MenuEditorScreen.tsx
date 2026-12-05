@@ -24,7 +24,7 @@ import {
   removeSection,
   renameSection,
   updateItem,
-} from '../draft-editing';
+} from '@roamenu/shared-utils/draft-editing';
 import { pickMenuPdf } from '../documents';
 import { isPdfTooLarge, maxPdfMegabytes } from '../pdf';
 import { pickMenuPhoto } from '../photos';
