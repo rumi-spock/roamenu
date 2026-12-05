@@ -17,6 +17,8 @@ All sign-in routes return `{ token, accessToken, profile }`. `accessToken` is th
 |---|---|---|
 | `POST /api/mobile-auth/password/register` | `{ email, password, displayName }` | Returns `201`. Password at least 12 characters; name 2–80 characters. Errors: `invalid_email`, `invalid_password`, `invalid_display_name`, `account_exists` |
 | `POST /api/mobile-auth/password/login` | `{ email, password }` | `invalid_credentials` for a wrong email or password (never says which) |
+| `POST /api/mobile-auth/password/reset-request` | `{ email, language? }` | Emails a reset link in `language` (an app language; default English). Returns `{ ok: true }` whether or not the email has an account, and sends nothing if it hasn't. 3 per address and 20 per network an hour (`rate_limited`). `email_unavailable` when email isn't configured in production |
+| `POST /api/mobile-auth/password/reset` | `{ token, password }` | Used by the `/reset-password` page that the email links to (`/reset-password?lang=xx#token=…`). Sets the new password and signs the account out everywhere. Links work once, for 1 hour, and only the newest one works. Errors: `invalid_reset_link`, `invalid_password` |
 | `POST /api/mobile-auth/google` | `{ accessToken }` | Google access token; its audience must be one of the configured Google client IDs |
 | `POST /api/mobile-auth/apple` | `{ identityToken, nonce, displayName? }` | `nonce` is the raw value; the identity token must contain its SHA-256 |
 | `POST /api/mobile-auth/mock` | `{ displayName }` | Development only (`ROAMENU_MOCK_AUTH=1`); otherwise `404` |
@@ -133,6 +135,8 @@ Defined in `packages/contracts/src/api.ts`. The app's translations live in `apps
 | `provider_rejected` | Google or Apple rejected the token |
 | `account_exists` | Email already registered |
 | `invalid_email`, `invalid_password`, `invalid_display_name` | A form field failed validation |
+| `invalid_reset_link` | The password reset link is unknown, already used, replaced by a newer one, or expired |
+| `email_unavailable` | The website can't send email (Resend isn't configured) |
 | `rate_limited` | Too many requests; try later |
 | `scan_limit_reached` | The user's daily scan limit |
 | `daily_capacity_reached` | The service-wide daily scan limit |

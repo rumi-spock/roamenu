@@ -11,6 +11,7 @@ import { getDatabaseClient } from "../src/services/database-client";
 import { createMenuShare, deleteExpiredMenuShares, getMenuShare, type SharedMenu } from "../src/services/menu-share-store";
 import { authenticateMobileRequest, createMobileAuthToken } from "../src/services/mobile-auth-token";
 import { authenticatePasswordAccount, createPasswordAccount, needsRehash } from "../src/services/password-auth";
+import { createPasswordResetToken, deleteExpiredPasswordResetTokens, resetPasswordWithToken } from "../src/services/password-reset";
 import { deleteStaleRateLimits, reserveRequest } from "../src/services/rate-limit";
 import {
   countOwnedRestaurants,
@@ -199,6 +200,35 @@ describe.skipIf(!databaseUrl)("Postgres-backed stores", () => {
     await expect(getUserProfile(account.userId)).resolves.toBeNull();
     await expect(getMenuShare(shareId)).resolves.toBeNull();
     await expect(authenticateMobileRequest(request)).resolves.toBeNull();
+  });
+
+  it("resets a password once, with only the newest link, and signs out old sessions", async () => {
+    const email = `${randomUUID()}@example.com`;
+    const account = await createPasswordAccount(email, "old-password-123");
+    const request = new Request("http://localhost/api/profile", { headers: { Authorization: `Bearer ${createMobileAuthToken({ id: account.userId, email })}` } });
+    const first = await createPasswordResetToken(email.toUpperCase());
+    const second = await createPasswordResetToken(email);
+    expect(first && second).toBeTruthy();
+    await expect(createPasswordResetToken(`${randomUUID()}@example.com`)).resolves.toBeNull();
+
+    await expect(resetPasswordWithToken(first?.token ?? "", "new-password-456")).resolves.toBe(false);
+    const attempts = await Promise.all([resetPasswordWithToken(second?.token ?? "", "new-password-456"), resetPasswordWithToken(second?.token ?? "", "other-password-789")]);
+    expect(attempts.filter(Boolean)).toHaveLength(1);
+    await expect(authenticatePasswordAccount(email, "old-password-123")).resolves.toBeNull();
+    await expect(authenticateMobileRequest(request)).resolves.toBeNull();
+
+    const sql = getDatabaseClient(databaseUrl ?? "");
+    const expired = await createPasswordResetToken(email);
+    await sql`UPDATE password_reset_tokens SET expires_at = NOW() - INTERVAL '1 minute' WHERE user_id = ${account.userId}`;
+    await expect(resetPasswordWithToken(expired?.token ?? "", "third-password-000")).resolves.toBe(false);
+    await createPasswordResetToken(email);
+    await sql`UPDATE password_reset_tokens SET expires_at = NOW() - INTERVAL '1 minute' WHERE user_id = ${account.userId}`;
+    await expect(deleteExpiredPasswordResetTokens()).resolves.toBeGreaterThanOrEqual(1);
+
+    await createPasswordResetToken(email);
+    await deleteUserAccount(account.userId);
+    const [left] = await sql<Array<{ count: number }>>`SELECT COUNT(*)::int AS count FROM password_reset_tokens WHERE user_id = ${account.userId}`;
+    expect(left.count).toBe(0);
   });
 
   it("creates one restaurant per account with a trial, even when requests race", async () => {

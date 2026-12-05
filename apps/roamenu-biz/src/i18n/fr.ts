@@ -21,6 +21,12 @@ export const fr: Translation = {
   displayName: 'Votre nom',
   switchToRegister: 'Nouveau ? Créez un compte',
   switchToSignIn: 'Déjà un compte ? Connectez-vous',
+  forgotPassword: 'Mot de passe oublié ?',
+  resetPasswordIntro: 'Saisissez votre e-mail et nous vous enverrons un lien pour choisir un nouveau mot de passe.',
+  sendResetLink: 'Envoyer le lien',
+  resetLinkSent:
+    'Si un compte utilise cet e-mail, nous lui avons envoyé un lien pour choisir un nouveau mot de passe. Vérifiez votre boîte de réception et vos spams.',
+  backToSignIn: 'Retour à la connexion',
   emailRequired: 'Saisissez votre adresse e-mail.',
   passwordTooShort: 'Utilisez un mot de passe d’au moins 12 caractères.',
   nameLength: 'Saisissez un nom de 2 à 80 caractères.',
@@ -160,6 +166,7 @@ export const fr: Translation = {
   error_invalid_email: 'Saisissez une adresse e-mail valide.',
   error_invalid_password: 'Utilisez un mot de passe d’au moins 12 caractères.',
   error_invalid_display_name: 'Saisissez un nom de 2 à 80 caractères.',
+  error_provider_rejected: 'La connexion a échoué. Réessayez.',
   error_rate_limited: 'Trop de tentatives. Réessayez plus tard.',
   error_subscription_required: 'Votre essai ou abonnement a pris fin. Renouvelez-le pour faire des modifications.',
   error_restaurant_limit_reached: 'Chaque abonnement couvre un restaurant.',
@@ -194,5 +201,5 @@ export const fr: Translation = {
   error_invalid_pdf: 'Impossible d’ouvrir ce PDF. Il est peut-être endommagé ou protégé par un mot de passe.',
   error_pdf_too_long: 'Utilisez un PDF de {limit} pages maximum, ou divisez-le en fichiers plus petits.',
   error_pdf_too_large: 'Le PDF est trop volumineux. Utilisez-en un de {limit} Mo maximum.',
-  error_default: 'Une erreur s’est produite. Veuillez réessayer.',
+  error_default: 'Une erreur s’est produite. Réessayez.',
 };

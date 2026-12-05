@@ -15,14 +15,18 @@
       "distribution": "internal",
       "environment": "preview",
       "env": {
-        "APP_VARIANT": "release"
+        "APP_VARIANT": "release",
+        "EXPO_PUBLIC_API_URL": "https://roamenu-git-preview-rumi-spock.vercel.app",
+        "EXPO_PUBLIC_PUBLIC_SITE_URL": "https://roamenu-git-preview-rumi-spock.vercel.app"
       }
     },
     "production": {
       "autoIncrement": true,
       "environment": "production",
       "env": {
-        "APP_VARIANT": "release"
+        "APP_VARIANT": "release",
+        "EXPO_PUBLIC_API_URL": "https://roamenu-git-preview-rumi-spock.vercel.app",
+        "EXPO_PUBLIC_PUBLIC_SITE_URL": "https://roamenu-git-preview-rumi-spock.vercel.app"
       }
     }
   },

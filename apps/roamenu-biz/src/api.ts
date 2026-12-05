@@ -128,6 +128,16 @@ export class BizApi {
     return this.signIn('/api/mobile-auth/password/register', { email, password, displayName });
   }
 
+  /** Asks for a password reset email. The answer is the same whether or not the email has an account. */
+  requestPasswordReset(email: string, language: string) {
+    return this.request<object>('POST', '/api/mobile-auth/password/reset-request', { email, language });
+  }
+
+  /** `nonce` is the raw value; Apple must have been given its SHA-256. */
+  appleLogin(identityToken: string, nonce: string, displayName?: string) {
+    return this.signIn('/api/mobile-auth/apple', { identityToken, nonce, ...(displayName ? { displayName } : {}) });
+  }
+
   mockLogin(displayName: string) {
     return this.signIn('/api/mobile-auth/mock', { displayName });
   }

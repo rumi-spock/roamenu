@@ -139,6 +139,24 @@ export function useAuthSession(language: SharedLanguage, text: AppText, onSigned
     }
   };
 
+  /** Emails a reset link. Returns true once the request was accepted; errors go to `error`. */
+  const requestPasswordReset = async (rawEmail: string): Promise<boolean> => {
+    setError('');
+    const email = rawEmail.trim().toLowerCase();
+    if (!email.includes('@')) {
+      setError(text.emailRequired);
+      return false;
+    }
+    setPasswordBusy(true);
+    try {
+      const result = await api.requestPasswordReset(email, language);
+      if (!result.sent) setError(apiErrorMessage(language, result));
+      return Boolean(result.sent);
+    } finally {
+      setPasswordBusy(false);
+    }
+  };
+
   const signInWithGoogle = async () => {
     setError('');
     if (!googleRequest) {
@@ -207,6 +225,7 @@ export function useAuthSession(language: SharedLanguage, text: AppText, onSigned
     appleAvailable,
     mockAuthEnabled,
     signInWithPassword,
+    requestPasswordReset,
     signInWithGoogle,
     signInWithApple,
     signInAsMockUser,

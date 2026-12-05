@@ -21,6 +21,12 @@ export const sk: Translation = {
   displayName: 'Vaše meno',
   switchToRegister: 'Ste tu nový? Vytvorte si účet',
   switchToSignIn: 'Máte účet? Prihláste sa',
+  forgotPassword: 'Zabudli ste heslo?',
+  resetPasswordIntro: 'Zadajte e-mail a pošleme vám odkaz na zvolenie nového hesla.',
+  sendResetLink: 'Poslať odkaz',
+  resetLinkSent:
+    'Ak existuje účet s týmto e-mailom, poslali sme naň odkaz na zvolenie nového hesla. Skontrolujte doručenú poštu aj spam.',
+  backToSignIn: 'Späť na prihlásenie',
   emailRequired: 'Zadajte svoju e-mailovú adresu.',
   passwordTooShort: 'Použite heslo s aspoň 12 znakmi.',
   nameLength: 'Zadajte meno s 2 až 80 znakmi.',
@@ -158,6 +164,7 @@ export const sk: Translation = {
   error_invalid_email: 'Zadajte platnú e-mailovú adresu.',
   error_invalid_password: 'Použite heslo s aspoň 12 znakmi.',
   error_invalid_display_name: 'Zadajte meno s 2 až 80 znakmi.',
+  error_provider_rejected: 'Prihlásenie sa nepodarilo. Skúste to znova.',
   error_rate_limited: 'Príliš veľa pokusov. Skúste to neskôr.',
   error_subscription_required:
     'Vaša skúšobná verzia alebo predplatné sa skončili. Obnovte ich, aby ste mohli robiť zmeny.',

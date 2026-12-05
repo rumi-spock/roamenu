@@ -190,6 +190,20 @@ export const migrations: Migration[] = [
       ALTER TABLE account_usage ADD COLUMN language_changes_used INTEGER NOT NULL DEFAULT 0;
     `,
   },
+  {
+    version: "0009",
+    description: "Password reset links",
+    sql: `
+      -- One live link per account: asking again replaces it. Only the SHA-256 of the token is stored,
+      -- so a database leak can't be used to reset passwords. Deleted with the account.
+      CREATE TABLE password_reset_tokens (
+        token_hash TEXT PRIMARY KEY,
+        user_id TEXT NOT NULL UNIQUE REFERENCES password_accounts (user_id) ON DELETE CASCADE,
+        expires_at TIMESTAMPTZ NOT NULL,
+        created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+      );
+    `,
+  },
 ];
 
 export const latestMigrationVersion = migrations[migrations.length - 1].version;

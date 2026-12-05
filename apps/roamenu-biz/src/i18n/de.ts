@@ -21,6 +21,13 @@ export const de: Translation = {
   displayName: 'Dein Name',
   switchToRegister: 'Neu hier? Konto erstellen',
   switchToSignIn: 'Schon ein Konto? Anmelden',
+  forgotPassword: 'Passwort vergessen?',
+  resetPasswordIntro:
+    'Geben Sie Ihre E-Mail-Adresse ein. Wir senden Ihnen einen Link, um ein neues Passwort zu wählen.',
+  sendResetLink: 'Link senden',
+  resetLinkSent:
+    'Falls es ein Konto mit dieser E-Mail-Adresse gibt, haben wir einen Link für ein neues Passwort gesendet. Sehen Sie im Posteingang und im Spam-Ordner nach.',
+  backToSignIn: 'Zurück zur Anmeldung',
   emailRequired: 'Gib deine E-Mail-Adresse ein.',
   passwordTooShort: 'Verwende ein Passwort mit mindestens 12 Zeichen.',
   nameLength: 'Gib einen Namen mit 2 bis 80 Zeichen ein.',
@@ -162,6 +169,7 @@ export const de: Translation = {
   error_invalid_email: 'Gib eine gültige E-Mail-Adresse ein.',
   error_invalid_password: 'Verwende ein Passwort mit mindestens 12 Zeichen.',
   error_invalid_display_name: 'Gib einen Namen mit 2 bis 80 Zeichen ein.',
+  error_provider_rejected: 'Die Anmeldung hat nicht geklappt. Versuch es erneut.',
   error_rate_limited: 'Zu viele Versuche. Versuch es später erneut.',
   error_subscription_required: 'Dein Test oder Abo ist abgelaufen. Verlängere es, um Änderungen vorzunehmen.',
   error_restaurant_limit_reached: 'Jedes Abo gilt für ein Restaurant.',

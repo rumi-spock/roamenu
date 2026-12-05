@@ -83,7 +83,8 @@ const withSingleTopActivity: ConfigPlugin = (config) =>
 // - release (EAS `preview` and `production`, which set APP_VARIANT=release): "Roamenu Biz", com.roamenu.biz;
 // - development (everything else, including `npx expo run:ios` and `run:android`): "Roamenu Biz Dev", with `.dev`
 //   added to the ID and its own link scheme.
-// Google and Apple sign-in are tied to the release ID, so the dev app uses email sign-in.
+// Google and Apple sign-in are tied to the release ID, so the dev app uses email and mock sign-in. The dev app is
+// built without the Sign in with Apple capability, and `extra.appleSignIn` tells the app not to offer the button.
 const releaseId = 'com.roamenu.biz';
 
 export default ({ config }: ConfigContext): ExpoConfig => {
@@ -98,9 +99,11 @@ export default ({ config }: ConfigContext): ExpoConfig => {
       ios: {
         ...config.ios,
         bundleIdentifier: id,
+        usesAppleSignIn: isRelease,
         infoPlist: { ...config.ios?.infoPlist, CFBundleLocalizations: iosLocales },
       },
       android: { ...config.android, package: id },
+      extra: { ...config.extra, appleSignIn: isRelease },
     }),
   );
 };

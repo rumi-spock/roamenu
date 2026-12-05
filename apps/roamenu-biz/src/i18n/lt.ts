@@ -21,6 +21,12 @@ export const lt: Translation = {
   displayName: 'Jūsų vardas',
   switchToRegister: 'Esate naujas? Sukurkite paskyrą',
   switchToSignIn: 'Jau turite paskyrą? Prisijunkite',
+  forgotPassword: 'Pamiršote slaptažodį?',
+  resetPasswordIntro: 'Įveskite el. pašto adresą ir atsiųsime nuorodą naujam slaptažodžiui pasirinkti.',
+  sendResetLink: 'Siųsti nuorodą',
+  resetLinkSent:
+    'Jei yra paskyra su šiuo el. pašto adresu, išsiuntėme nuorodą naujam slaptažodžiui pasirinkti. Patikrinkite gautus laiškus ir šlamštą.',
+  backToSignIn: 'Atgal į prisijungimą',
   emailRequired: 'Įveskite el. pašto adresą.',
   passwordTooShort: 'Naudokite bent 12 simbolių slaptažodį.',
   nameLength: 'Įveskite 2–80 simbolių vardą.',
@@ -159,6 +165,7 @@ export const lt: Translation = {
   error_invalid_email: 'Įveskite galiojantį el. pašto adresą.',
   error_invalid_password: 'Naudokite bent 12 simbolių slaptažodį.',
   error_invalid_display_name: 'Įveskite 2–80 simbolių vardą.',
+  error_provider_rejected: 'Nepavyko prisijungti. Bandykite dar kartą.',
   error_rate_limited: 'Per daug bandymų. Bandykite vėliau.',
   error_subscription_required:
     'Jūsų bandomasis laikotarpis arba prenumerata baigėsi. Atnaujinkite, kad galėtumėte daryti pakeitimus.',

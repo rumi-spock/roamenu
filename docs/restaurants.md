@@ -182,7 +182,7 @@ Until then, development builds can try every plan with the test subscriptions on
 
 Built in phase C: `apps/roamenu-biz`, with its pure logic tested in `apps/roamenu-biz/tests`.
 
-- **Sign-in:** email and password, plus mock sign-in in development builds (`EXPO_PUBLIC_MOCK_AUTH=1`, with the website started with `ROAMENU_MOCK_AUTH=1`; the server refuses it in production).
+- **Sign-in:** email and password; Sign in with Apple on iOS in release builds (Roamenu Biz, not Roamenu Biz Dev); mock sign-in in development builds (`EXPO_PUBLIC_MOCK_AUTH=1`, with the website started with `ROAMENU_MOCK_AUTH=1`; the server refuses it in production).
 - **First run:** create the restaurant (name, the menu's language, currency); this starts the trial.
 - **Restaurant:** plan and usage, menus (add, open, reorder), import a PDF as new menus, guest languages, QR code, delete restaurant.
 - **Menu editor:**
@@ -195,9 +195,9 @@ Built in phase C: `apps/roamenu-biz`, with its pure logic tested in `apps/roamen
 
 Not done yet:
 
-- **Google and Apple sign-in.** They need Google OAuth client IDs for `com.roamenu.biz` and the bundle ID accepted on the server.
-  - When adding them, move the consumer app's sign-in hook into a shared package rather than copying it.
-  - So far only the sign-in form checks moved (`packages/shared-utils/src/auth-form.ts`). The owner app has its own small API client and photo helper.
+- **Google sign-in.** It needs Google OAuth client IDs for `com.roamenu.biz`.
+  - Apple sign-in did not move the consumer app's sign-in hook into a shared package: the two apps' API clients and error handling differ, and the Apple part is about 30 lines (`src/session.ts`). Google's flow is longer (redirects, code exchange), so share it when adding Google.
+  - So far only the sign-in form checks are shared (`packages/shared-utils/src/auth-form.ts`). The owner app has its own small API client and photo helper.
 - **Interface languages:** the app speaks the owner's language, from the 32 app languages: their choice (sign-in and Account screens), otherwise the phone's, otherwise English. Strings live in `src/i18n/<code>.ts`; TypeScript rejects a missing one and `tests/i18n.test.ts` checks placeholders. Test-only strings (mock sign-in, test plans) stay in English. Arabic switches to right to left after a restart. The printed QR card speaks to guests instead: the menu's language, then English.
 - **Editing translations of headings and menu names.** The API allows it; the app only offers it for dishes.
 
@@ -205,8 +205,21 @@ Not done yet:
 
 - Run `eas init`.
 - Create Google OAuth client IDs for `com.roamenu.biz`.
-- Add the bundle ID as an accepted audience for Apple and Google sign-in on the server.
+- Add the bundle ID as an accepted audience for Google sign-in on the server. (Apple: done; the server accepts `com.roamenu.app` and `com.roamenu.biz` by default, see `APPLE_CLIENT_ID`.)
+- Sign in with Apple: see [Setting up Sign in with Apple](#setting-up-sign-in-with-apple).
 - Create store products for the subscription.
+
+## Setting up Sign in with Apple
+
+The code is done: the app shows Apple's button on iOS in release builds (`APP_VARIANT=release`, so EAS `preview` and `production`), and the server accepts tokens for `com.roamenu.biz`. What's left is on Apple's side and in the settings.
+
+1. **App ID.** In the Apple Developer portal (Certificates, Identifiers & Profiles > Identifiers), make sure `com.roamenu.biz` exists with **Sign in with Apple** ticked. EAS Build normally does this for you: with EAS-managed credentials it registers the App ID and turns on the capabilities `app.config.ts` asks for (`usesAppleSignIn`) on the first build. If you build with your own credentials, tick it by hand and make a new provisioning profile.
+2. **Group with Roamenu.** When ticking Sign in with Apple on `com.roamenu.biz`, choose **Group with an existing primary App ID** and pick `com.roamenu.app`. Owners then see one "Roamenu" entry under Apple ID > Sign in with Apple, and approve once. Apple gives a person the same user ID in every app of the team, so an owner who uses the consumer app with Apple signs in to the same Roamenu account either way.
+3. **Server setting.** Leave `APPLE_CLIENT_ID` unset in Vercel (the default accepts both apps). If it is set (for example to `com.roamenu.app`), change it to `com.roamenu.app,com.roamenu.biz` in every environment, or the server rejects owners' Apple sign-ins. Deploy the website before handing out a build.
+4. **Build and try.** `eas build --profile preview --platform ios` in `apps/roamenu-biz` (needs `eas init` first), install it, and sign in with Apple. Check the profile name, then sign out and in again: the name should stay (Apple sends it only the first time).
+5. **App Review.** Apple's button must stay as Apple draws it. Once Google sign-in is added, Apple sign-in must stay too (guideline 4.8).
+
+Roamenu Biz Dev (`com.roamenu.biz.dev`) is built without the capability and hides the button; use email or mock sign-in there.
 
 ## Phases
 
@@ -234,8 +247,9 @@ Open after phases A to F (2026-12-03), roughly in the order they're needed.
 
 **Sign-in**
 - [ ] Google sign-in for Roamenu Biz: create Google OAuth client IDs for `com.roamenu.biz`, add them to the app and to the website's `GOOGLE_*_CLIENT_ID` settings.
-- [ ] Apple sign-in for Roamenu Biz: enable it for `com.roamenu.biz` and accept that audience on the server (today `APPLE_CLIENT_ID` holds one value).
-- [ ] When adding them, move the consumer app's sign-in hook (`useAuthSession`) into a shared package instead of copying it.
+- [x] Apple sign-in for Roamenu Biz in the app and on the server (2026-12-04).
+- [ ] Apple sign-in, Apple's side: follow [Setting up Sign in with Apple](#setting-up-sign-in-with-apple), then sign in on a `preview` build.
+- [ ] When adding Google, move the Google part of the consumer app's sign-in hook (`useAuthSession`) into a shared package instead of copying it.
 
 **Store subscriptions** (see [Setting up the stores](#setting-up-the-stores))
 - [ ] Create the three subscriptions in App Store Connect and Google Play, set up RevenueCat (entitlement `biz`, current offering, webhook) and the website and app keys.
